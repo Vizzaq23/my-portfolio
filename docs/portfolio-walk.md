@@ -32,3 +32,9 @@ Scroll, ordinary page interaction, window blur and resizing pause exploration. K
 - Physical touchscreen and all browser engines have not been tested. CSS Custom Highlight support is required for individual-letter hiding.
 
 Accepted by the user as the gameplay base on 2026-11-17. This snapshot includes the existing homepage sections, refreshed Mario scenery, original hero level, map interactions, and reversible letter/card destruction. Production deployment is separate from saving this base in Git.
+
+## Original hero level spacing — 2026-11-17
+
+Follow-up local layout pass: a 1080px minimum course keeps jump distances consistent on narrow screens, with horizontal camera follow while playing. The three platforms are 120px wide with 65px clear gaps, at 112px / 168px / 120px above the ground; an 80px pipe opens the route and four steps lead to the flag. Skill blocks sit in two elevated groups, with artwork and collision boxes both 44px. Platforms and question blocks are stationary so their art matches measured collision geometry. Added vertical headroom and separated the profile from the level controls; all existing sections and Mario assets retained.
+
+Browser checks: completed the platform route to the flag at 774px and 390px widths; desktop 1440px opening jump/landing passed. Mobile camera followed the player with page width staying 375px inside a 390px viewport. Production build passed; final art-box refinements checked visually and with types/lint. Screenshot: `.playwright-mcp/hero-level-spacing.jpg`. This follow-up is local, after saved base `e3f2485`; not committed or pushed.

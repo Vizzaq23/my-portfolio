@@ -18,6 +18,7 @@ const fresh = () => ({ x: 20, y: 0, vy: 0, grounded: true, coyote: .1, buffer: 0
 
 /** Keyboard physics layered over the original scene components and their real bounds. */
 export default function PlayableHero() {
+  const viewport = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLDivElement>(null);
   const state = useRef(fresh());
@@ -32,8 +33,9 @@ export default function PlayableHero() {
   }, []);
   const pause = () => { inputs.current.clear(); setPlaying(false); };
   const start = () => {
+
     if (finished) { state.current = fresh(); setFinished(false); }
-    setPlaying(true); scene.current?.focus({ preventScroll: true });
+    setPlaying(true); viewport.current?.focus({ preventScroll: true });
   };
   const press = (code: string) => {
     if (bindings[code] === "jump" && !inputs.current.has(code)) state.current.buffer = .12;
@@ -66,7 +68,7 @@ export default function PlayableHero() {
     // Observe after initial size delivery without treating it as a user resize.
     let firstResize = true;
     const observer = new ResizeObserver(() => { if (firstResize) { firstResize = false; return; } measure(); inputs.current.clear(); setPlaying(false); });
-    observer.observe(root);
+    observer.observe(viewport.current ?? root);
     const tick = (now: number) => {
       accumulator += previous ? Math.min((now - previous) / 1000, .05) : 0;
       previous = now;
@@ -102,6 +104,8 @@ export default function PlayableHero() {
           }
         }
         if (s.y <= 0) { s.y = 0; s.vy = 0; s.grounded = true; }
+        const ceiling = root.clientHeight - 64 - 96;
+        if (s.y > ceiling) { s.y = ceiling; s.vy = Math.min(0,s.vy); }
         if (s.x + 40 >= finishX && s.grounded) { inputs.current.clear(); setFinished(true); setPlaying(false); }
       }
       if (player.current) {
@@ -109,6 +113,11 @@ export default function PlayableHero() {
         const moving = Array.from(inputs.current).some(key => ['left','right'].includes(bindings[key]));
         player.current.dataset.pose = !s.grounded ? "4" : moving ? String(Math.floor(s.time * 9) % 4) : "1";
         player.current.dataset.x = String(Math.round(s.x)); player.current.dataset.y = String(Math.round(s.y));
+      }
+      if(viewport.current) {
+        const camera=viewport.current;
+        const target=Math.max(0,Math.min(root.clientWidth-camera.clientWidth,s.x-camera.clientWidth*.38));
+        camera.scrollLeft=target;
       }
       frame = requestAnimationFrame(tick);
     };
@@ -128,23 +137,22 @@ export default function PlayableHero() {
       <button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}>Explore portfolio</button>
       <span id="original-level-controls" role="status">{finished ? "Flag reached!" : "← → / A D move · Space / ↑ / W jump · Esc pause"}</span>
     </div>
-    <div ref={scene} className={styles.scene} data-playing={playing} tabIndex={0} role="group" aria-label="Original Mario level" aria-describedby="original-level-controls"
+    <div ref={viewport} className={styles.scene} data-playing={playing} tabIndex={0} role="group" aria-label="Original Mario level" aria-describedby="original-level-controls"
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) pause(); }}
       onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.code === "Escape") { pause(); return; } if (playing && bindings[event.code]) { event.preventDefault(); if (!event.repeat) press(event.code); } }}
       onKeyUp={event => { if (playing && bindings[event.code]) { event.preventDefault(); lift(event.code); } }}>
+      <div ref={scene} className={styles.course}>
       <RetroOverworld />
-      <div className="level-skill-blocks absolute z-[40] flex gap-3 sm:gap-4">
-        <div className="hidden sm:block"><Block type="empty" /></div>
-        <Block type="question" skills={["TypeScript", "Next.js", "Python", "React", "Tailwind"]} />
-        <div className="hidden sm:block"><Block type="empty" /></div>
-        <Block type="question" skills={["APIs", "Supabase", "Git", "CI", "Hardware"]} />
-        <div className="hidden sm:block"><Block type="empty" /></div>
+      <div className={styles.blocks}>
+        <div className={styles.firstBlocks}><Block size={44} type="empty" /><Block size={44} type="question" skills={["TypeScript", "Next.js", "Python", "React", "Tailwind"]} /></div>
+        <div className={styles.secondBlocks}><Block size={44} type="question" skills={["APIs", "Supabase", "Git", "CI", "Hardware"]} /><Block size={44} type="empty" /><Block size={44} type="empty" /></div>
       </div>
       <Platforms />
       <div className="absolute bottom-0 w-full"><Ground /></div>
-      <WarpPipeLink href="#contact" label="Contact" className="runner-obstacle absolute bottom-[64px] left-[12%] z-[38] -translate-x-1/2 sm:left-[18%]" />
+      <WarpPipeLink href="#contact" label="Contact" className={`runner-obstacle ${styles.pipe}`} />
       <div ref={player} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0" aria-hidden="true"><PlayerSprite /></div>
       <div className="pointer-events-none absolute inset-0 z-[45]"><Staircase /><EndScene /></div>
+      </div>
     </div>
     <div className={styles.touch} aria-label="Touch game controls">
       {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
