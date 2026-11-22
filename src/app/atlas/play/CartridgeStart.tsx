@@ -60,7 +60,7 @@ export default function CartridgeStart({ frame }: { frame: RefObject<HTMLIFrameE
     className="start" href="/#top" target="_top" data-spring-start="true"
     style={{ transition: 'color 140ms, background 140ms', transformOrigin: '50% 50%' }}
     onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-    animate={{ scale: reduced ? 1 : pressed ? .95 : hovered ? 1.045 : focused ? 1.015 : 1, y: reduced ? 0 : pressed ? 1 : hovered ? -2 : 0 }}
+    animate={{ scale: reduced ? 1 : pressed ? .92 : hovered ? .97 : focused ? 1.015 : 1, y: reduced ? 0 : pressed ? 1 : hovered ? -2 : 0 }}
     transition={reduced ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 24, mass: .65 }}
   ><span aria-hidden="true">◆</span> START</motion.a>, host);
 }

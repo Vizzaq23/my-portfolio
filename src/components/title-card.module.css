@@ -1,0 +1,51 @@
+.surface { isolation:isolate; --font-heading:var(--font-body); }
+.surface > :not(.lightLayer) { position:relative; z-index:1; }
+.surface > .lightLayer { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; border-radius:inherit; opacity:0; transition:opacity 180ms ease; }
+.lightLayer[data-lit] { opacity:1; }
+.fieldCanvas { display:block; width:100%; height:100%; image-rendering:pixelated; }
+.skills { display:block; }
+.skillRow { display:flex; flex-wrap:wrap; column-gap:12px; row-gap:2px; }
+.skill { display:inline-flex; gap:5px; align-items:center; min-height:36px; padding:2px 0; border:0; border-radius:2px; background:transparent; color:var(--home-ink); font:700 13px/1.4 var(--font-body),sans-serif; cursor:pointer; text-decoration:underline; text-decoration-color:#232a4a35; text-underline-offset:4px; transition:color 140ms ease; }
+.skill:hover,.skill[data-selected] { color:#3c4370; text-decoration-color:currentColor; }
+.skill:focus-visible { outline:2px solid #5c5b8f; outline-offset:3px; }
+.skill:active { transform:translateY(1px); }
+.skillIcon { display:grid; place-items:center; width:20px; height:24px; flex-shrink:0; }
+.skillIcon svg { width:20px; height:20px; }
+.tsIcon { display:grid; place-items:center; width:19px; height:19px; background:#3c4370; color:#fdf5d8; font:700 10px/1 var(--font-body),sans-serif; }
+.skillIcon[data-kind="game"] svg { width:18px; height:24px; }
+.skillIcon :global(.runner-pose) { display:none; }
+.skillIcon :global(.runner-pose[data-pose="1"]) { display:inline; }
+.otherSkills { display:block; font-weight:700; font-size:13px; line-height:1.55; }
+.skillDetail { display:block; min-height:24px; padding-top:3px; color:#5c5b8f; font:400 12px/1.5 var(--font-body),sans-serif; }
+.skillDetail > span { display:inline-block; }
+@media(prefers-reduced-motion:no-preference) {
+  .skillIcon[data-kind="react"][data-animate] { animation:orbit 560ms cubic-bezier(.23,1,.32,1) both; }
+  .skillIcon[data-kind="typescript"][data-animate] { animation:snap 220ms cubic-bezier(.23,1,.32,1) both; }
+  .skillIcon[data-kind="game"][data-animate] { animation:hop 420ms cubic-bezier(.22,.7,.3,1) both; }
+  .skillDetail [data-typed] { animation:typed 280ms steps(18,end) both; }
+}
+@keyframes orbit { to { transform:rotate(180deg); } }
+@keyframes snap { from { transform:scale(.88); } to { transform:scale(1); } }
+@keyframes hop { 0%,100% { transform:translateY(0); } 45% { transform:translateY(-9px); } }
+@keyframes typed { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@media(prefers-reduced-motion:reduce) { .surface > .lightLayer { display:none; } .skill { transition:none; } }
+:global(html[data-portfolio-walking="true"]) .lightLayer { display:none; }
+:global(html[data-portfolio-walking="true"]) .skills * { animation:none; }
+
+/* A CRT-style power-on: a short line widens, then opens to the full frame. */
+@keyframes screenOpen {
+  0% { clip-path: inset(calc(50% - 2px) 43% round 2px); }
+  24% { clip-path: inset(calc(50% - 2px) 0 round 2px); }
+  100% { clip-path: inset(-6px round 4px); }
+}
+@keyframes copySettle {
+  from { opacity: .2; translate: 0 6px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .surface { animation: screenOpen 560ms cubic-bezier(.2,.75,.25,1); }
+  .surface > :is(:global(.hero-profile-main), :global(.hero-proof)) {
+    animation: copySettle 300ms 155ms ease-out backwards;
+  }
+
+}

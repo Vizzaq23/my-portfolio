@@ -5,7 +5,7 @@ import AboutFloor from "@/components/AboutFloor";
 import OnePieceEasterEgg from "@/components/OnePieceEasterEgg";
 import { HoverEffect } from "@/components/ui/card-hover-effect";
 
-export default function About() {
+export default function About({ playerStats = false }: { playerStats?: boolean }) {
   return (
     <section id="about" aria-labelledby="about-heading" className="about-sky-world relative overflow-hidden px-4">
       <RetroAbout />
@@ -13,7 +13,8 @@ export default function About() {
       <div className="about-profile-panel relative z-10 mx-auto">
         <div className="section-heading section-heading-dark">
           <WorldLabel world={3} subtitle="Player Profile" tone="light" />
-          <h2 id="about-heading">The engineer behind the projects.</h2>
+          {playerStats ? <h1 id="about-heading" className="font-display text-3xl font-bold">Player stats</h1> :
+            <h2 id="about-heading">The engineer behind the projects.</h2>}
         </div>
         <div className="profile-introduction">
           <p>I&apos;m a Computer Engineering graduate from Sacred Heart University with a Mathematics minor and production software experience at Sentari AI. I enjoy connecting the pieces of a system—from a clear interface to the data and hardware behind it.</p>
@@ -39,7 +40,7 @@ export default function About() {
             <p>I&apos;m seeking a full-time software engineering role where I can contribute across a product and grow through collaboration. Gaming, sports, collectibles, and consumer products are particular interests.</p>
             <div className="profile-career-actions">
               <a href="/resume" className="dev-button dev-button-dark no-underline">View résumé <span aria-hidden="true">↗</span></a>
-              <a href="#contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></a>
+              <a href="/contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></a>
             </div>
           </aside>
         </div>

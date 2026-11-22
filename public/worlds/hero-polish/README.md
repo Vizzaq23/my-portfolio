@@ -1,5 +1,21 @@
 # Hero artwork
 
+## Custom SVG refinement — 2026-11-17
+
+The first page now uses five directly authored SVG illustrations alongside the
+preserved WebP originals: `cloud.svg`, `landscape.svg`, `platform.svg`, `pipe.svg`
+and `castle.svg`. No image generation service or purchased art was used for this
+pass. Each file has a small shared palette, stepped shapes and warm highlights.
+The platform's inset diamond matches the gatehouse crest. Broad ridgelines and
+edge foliage keep the gameplay route clear of decorative clutter.
+
+The React SVG viewports, CSS dimensions, landing surfaces, pipe link and player
+physics are unchanged. The scenery remains decorative; these files do not
+flatten the interactive level into a background. Retain the WebP originals for
+comparison and rollback. This pass does not change the pending scramble reveal.
+
+## Earlier raster artwork
+
 Original generated pixel-art assets directed from the approved portfolio mockup, 2026-11-16. Transparent source images retained under C:/Users/Quintin/.codex/generated_images/01a1e786-c391-7970-b08f-7a4924afe3b6/.
 
 | WebP | Source PNG | Purpose |

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="260" viewBox="0 0 960 260" shape-rendering="crispEdges">
+  <!-- Three broad stepped ridges leave the sky and play route quiet. -->
+  <path fill="#94bdb7" d="M0 120h32v-8h32v-12h32V88h40V76h48v12h40v16h32v12h48v-12h32V88h32V76h32V64h48v12h32v12h32v16h40v16h40v-8h32V96h32V84h40v12h32v16h40v12h40v-16h32V92h32V80h48v12h40v20h40v16h40v132H0z"/>
+  <path fill="#bdd1bf" d="M96 88h40V76h48v12h-42v10H96zm272-12h32V64h48v12h-42v10h-38zm256 20h32V84h40v12h-36v8h-36z"/>
+  <path fill="#659a8d" d="M0 154h40v-12h40v-12h48v12h40v16h40v16h56v-12h40v-16h40v-12h48v-12h48v12h40v16h40v16h48v12h48v-16h40v-12h48v-12h56v12h48v16h40v12h48v-12h40v-12h40v-12h48v12h40v110H0z"/>
+  <path fill="#3d7b6a" d="M0 214h48v-8h48v-8h64v8h48v12h64v8h64v-8h48v-12h64v-8h64v8h64v12h56v8h56v-8h48v-12h64v-8h64v8h48v12h64v8h64v-8h72v42H0z"/>
+  <path fill="#83ad68" d="M0 240h64v-4h64v-4h80v4h80v8h80v-4h80v-4h80v4h64v8h80v-4h64v-8h96v4h64v4h64v-4h80v20H0z"/>
+  <!-- Framing trees stay at the edges, away from the platforms. -->
+  <path fill="#2e6556" d="M0 106h16v12h16v16h16v24h16v30H52v22H36v30H0zm960 8h-16v12h-16v18h-16v24h-16v30h12v22h16v28h36z"/>
+  <path fill="#4b865d" d="M0 108h12v16h16v18h16v24h16v12H40v-18H24v-18H12v-18H0zm960 8h-12v16h-16v20h-16v22h-16v12h20v-20h16v-18h12v-16h12z"/>
+  <path fill="#83ad68" d="M0 108h12v8H0zm12 16h12v8H12zm936 8h12v8h-12z"/>
+</svg>

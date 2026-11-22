@@ -137,3 +137,22 @@ export function PlayerSprite() {
       </svg>
   );
 }
+
+/** Portrait pose for the interactive player, drawn on the runner's native grid. */
+export function GreetingSprite() {
+  const portrait: PixelRow[] = [
+    [0, ""], [9, "OOOOOO"], [8, "OYYYYYYO"], [7, "OYHHYYYYYO"],
+    [7, "OYYYYYYYYO"], [7, "OYYOOOOYYO"], [7, "OYSSSSSSYO"],
+    [7, "OOSKSSKSOO"], [8, "OSSKSSKSO"], [8, "OSSSSTSSO"],
+    [8, "OSSTTTSOO"], [9, "OSSSSSO"], [10, "OTSSO"], [10, "OSSO"],
+    [7, "OOCCCCCCOO"], [6, "OLCCCCCCCLO"], [6, "OLCCCCCCCLO"],
+    [6, "OLOCCCCCOLO"], [6, "OSOCCCCCOOO"], [6, "OSOCCCCCO"],
+    [6, "OOOCCCCCO"], [8, "OOOOOOOO"],
+  ];
+  return <svg aria-hidden="true" viewBox="0 0 24 32" width="54" height="72" shapeRendering="crispEdges">
+    {pixels(strides[1], 22)}
+    {pixels(portrait)}
+    <path fill={palette.O} d="M16 17h1v-5h1v-2h2v4h3v4h-1v2h-5v-1h-1z" />
+    <path fill={palette.S} d="M18 12h1v3h3v2h-1v2h-3v-1h-1v-2h1z" />
+  </svg>;
+}

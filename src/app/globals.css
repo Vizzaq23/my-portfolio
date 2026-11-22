@@ -438,3 +438,38 @@ html {
 @media (prefers-reduced-motion: reduce) {
   .level-runner { will-change: auto; }
 }
+
+/* Give spare viewport height to the level when the homepage is short. */
+body:has(> main > #top) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+}
+main:has(> #top) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  flex: 1 0 auto;
+}
+
+body:has(> main > #top) {
+  --home-footer-band: 80px;
+}
+main:has(> #top) {
+  grid-template-rows: 1fr auto;
+}
+main:has(> #top)::after {
+  content: "";
+  height: calc(var(--home-footer-band) - 64px);
+  background: #977f6b url('/worlds/home-magicpixel/ground.svg') 0 -49px / 64px 48px repeat;
+  border-bottom: 3px solid #463932;
+  image-rendering: pixelated;
+}
+body:has(> main > #top) .site-footer {
+  min-height: var(--home-footer-band);
+  display: grid;
+  align-items: center;
+  padding: 8px 24px;
+}
+body:has(> main > #top) .site-footer > div { width: 100%; }
+body:has(> main > #top) .site-footer a[href="/#top"] { display: none; }
+body:has(> main > #top) .reading-progress { display: none; }

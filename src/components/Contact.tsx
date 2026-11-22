@@ -15,7 +15,7 @@ export default function Contact() {
       <div className="underground-atmosphere" aria-hidden="true" />
       <WorldAmbience world="underground" />
       <CaveFish />
-      <WarpPipeLink href="#top" label="Back to top" className="contact-home-pipe absolute z-[20] hidden sm:block" />
+      <WarpPipeLink href="/#top" label="Return to the level" className="contact-home-pipe absolute z-[20] hidden sm:block" />
       <div className="contact-vault-panel relative z-10 mx-auto">
         <div className="section-heading">
           <WorldLabel world={5} subtitle="Underground" tone="dark" />

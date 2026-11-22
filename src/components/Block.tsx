@@ -72,7 +72,7 @@ export default function Block({ type = "empty", size, skills }: BlockProps) {
           type === "question" && !used ? "question-idle motion-reduce:animate-none" : ""
         }`}
       >
-        <span className="block-model" style={size ? { "--block-size": `${size}px` } as CSSProperties : undefined} aria-hidden="true">
+        <span key={nextSkillIndex} data-hit={nextSkillIndex > 0 || undefined} className="block-model" style={size ? { "--block-size": `${size}px` } as CSSProperties : undefined} aria-hidden="true">
           {type === "question" && !used ? (
             <span className="block-gold">
               <span className="block-rivet" /><span className="block-rivet-bottom" />

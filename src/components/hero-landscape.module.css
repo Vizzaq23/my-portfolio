@@ -1,6 +1,59 @@
-/* Only the distant illustration moves; collision surfaces never move with it. */
-.far { animation: distantDrift 20s ease-in-out infinite alternate; }
-@keyframes distantDrift { from { transform: translateX(-3px); } to { transform: translateX(3px); } }
-:global(html[data-scenery-paused="true"]) .far,
-:global([data-world-active="false"]) .far { animation-play-state: paused; }
-@media (prefers-reduced-motion: reduce) { .far { animation: none; } }
+/* Decorative depth stays separate from the level's fixed collision geometry. */
+.landscape { --hill-x:0px; --hill-y:0px; overflow:hidden; pointer-events:none; }
+.horizon { transform:translate3d(var(--hill-x),var(--hill-y),0); }
+.ridge { transform:translate3d(calc(var(--hill-x) * .45),calc(var(--hill-y) * .45),0); }
+.woodland { transform:translate3d(calc(var(--hill-x) * .18),calc(var(--hill-y) * .2),0); }
+.tuft { transform-origin:0 0; animation:breeze 5.6s ease-in-out infinite; }
+.flight { animation:butterflyPath 20s ease-in-out infinite; }
+.butterfly { transform:scale(1.5); }
+.wings { transform-origin:0 0; animation:flutter 900ms ease-in-out infinite; }
+.secondButterfly .flight { animation-duration:26s; }
+.secondButterfly .wings { animation-duration:1100ms; }
+/* A broad, slow gust; the flag is the only existing object that bends. */
+:global(#top) .flag { animation:flagBreeze 5.6s ease-in-out infinite; transform-origin:left center; }
+@keyframes breeze { 0%,100% { transform:skewX(-7deg) scaleY(1.2); } 35% { transform:skewX(16deg) scaleY(1.2); } 65% { transform:skewX(5deg) scaleY(1.2); } }
+@keyframes flagBreeze { 0%,100% { transform:skewY(-4deg) scaleX(.9); } 35% { transform:skewY(7deg) scaleX(1.04); } 65% { transform:skewY(1deg) scaleX(.97); } }
+@keyframes flutter { 0%,100% { transform:scaleX(1); } 50% { transform:scaleX(.35); } }
+@keyframes butterflyPath {
+  0%,100% { transform:translate(0,0) rotate(-6deg); }
+  22% { transform:translate(38px,-26px) rotate(5deg); }
+  48% { transform:translate(90px,-10px) rotate(-3deg); }
+  72% { transform:translate(50px,18px) rotate(7deg); }
+}
+.landscape[data-alive="false"] *,
+:global(html[data-scenery-paused="true"]) .landscape *,
+:global([data-world-active="false"]) .landscape *,
+:global(html[data-scenery-paused="true"]) .flag,
+:global([data-world-active="false"]) .flag { animation-play-state:paused; }
+@media(max-width:767px) { .secondButterfly { display:none; } }
+@media(prefers-reduced-motion:reduce) {
+  .landscape *,:global(#top) .flag { animation:none; }
+  .horizon,.ridge,.woodland { transform:none; }
+  .flight { display:none; }
+}
+
+.leftDoor, .rightDoor {
+  transform-box: view-box;
+  transition: transform 280ms cubic-bezier(.22,.7,.3,1);
+}
+.leftDoor { transform-origin: 34px 73px; }
+.rightDoor { transform-origin: 47px 73px; }
+@media (hover: hover) {
+  .castleEntrance:hover .leftDoor { transform: skewY(12deg) scaleX(.19); }
+  .castleEntrance:hover .rightDoor { transform: skewY(-12deg) scaleX(.19); }
+}
+.castleEntrance:focus-visible .leftDoor { transform: skewY(12deg) scaleX(.19); }
+.castleEntrance:focus-visible .rightDoor { transform: skewY(-12deg) scaleX(.19); }
+@media (prefers-reduced-motion: reduce) {
+  .leftDoor, .rightDoor { transition: none; }
+}
+
+.leafLight { filter: brightness(1.18) saturate(1.08); }
+@media (prefers-reduced-motion: no-preference) {
+  .windBand { animation: passingGust 17s linear infinite; }
+  .landscape[data-alive="false"] .windBand { animation-play-state: paused; }
+}
+@keyframes passingGust {
+  0%, 74% { transform: translateX(0); }
+  100% { transform: translateX(1260px); }
+}

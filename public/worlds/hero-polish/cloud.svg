@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="32" viewBox="0 0 96 32" shape-rendering="crispEdges">
+  <!-- Quiet stepped silhouette; cream light above, lavender shade below. -->
+  <path fill="#969ac0" d="M4 24h8v-6h8V10h8V6h16v4h8v6h12v-4h12v6h8v6h8v4H4z"/>
+  <path fill="#c5bbd4" d="M4 22h12v-6h8V8h8V4h12v6h8v8h12v-4h12v6h8v4h8v2H4z"/>
+  <path fill="#f5e6cf" d="M12 20h8v-6h8V6h12v4h8v10h16v-4h8v4h8v4H12z"/>
+  <path fill="#fff5dc" d="M24 14V8h8V4h8v6h-8v4zm28 6h8v-4h8v4z"/>
+  <path fill="#dfc9cc" d="M20 22h12v-4h8v6h20v2H12v-2h8zm48 0h8v2h-8z"/>
+</svg>

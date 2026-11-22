@@ -1,0 +1,10 @@
+{
+  "sources": {
+    "meadow": "https://magicpixel.art/palettes/spring-meadow",
+    "light": "https://magicpixel.art/palettes/dawn-light",
+    "masonry": "https://magicpixel.art/palettes/stone-and-brick"
+  },
+  "meadow": ["#1f3320", "#2f5029", "#427035", "#5b9143", "#79b055", "#9dcd6d", "#c3e58e", "#e8f5b8", "#e2739a", "#f6b8cf"],
+  "light": ["#232a4a", "#3c4370", "#5c5b8f", "#8271a3", "#ab88a4", "#d0a49f", "#eec49f", "#f8e2b4", "#fdf5d8", "#ffffff"],
+  "masonry": ["#1c1613", "#2f2622", "#463932", "#5f4d43", "#7a6455", "#977f6b", "#b49a84", "#d3bda6"]
+}

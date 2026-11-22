@@ -1,8 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import { createPortal } from "react-dom";
 import PortfolioWalk from "./PortfolioWalk";
-import { PlayerSprite } from "./HeroIdleSprite";
+import { PlayerSprite, GreetingSprite } from "./HeroIdleSprite";
 import RetroOverworld from "./RetroOverworld";
 import Ground from "./Ground";
 import Block from "./Block";
@@ -12,20 +14,35 @@ import Staircase from "./Staircase";
 import EndScene from "./EndScene";
 import styles from "./playable-hero.module.css";
 
-const bindings: Record<string, string> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump" };
+const bindings: Record<string, string> = { ArrowLeft: "left", KeyA: "left", ArrowRight: "right", KeyD: "right", Space: "jump", ArrowUp: "jump", KeyW: "jump", ArrowDown: "enter", KeyS: "enter" };
 type Body = { x: number; right: number; top: number; bottom: number; oneWay: boolean; element: HTMLElement };
+// Visible body within the 54 × 72 runner sprite, excluding transparent padding.
+const runner = { width: 54, height: 72, left: 13.5, right: 40.5, head: 67.5, center: 27 };
 const fresh = () => ({ x: 20, y: 0, vy: 0, grounded: true, coyote: .1, buffer: 0, facing: 1, time: 0 });
 
 /** Keyboard physics layered over the original scene components and their real bounds. */
+const developmentSkills = ["TypeScript", "Next.js", "Python", "React", "Tailwind"];
+const toolingSkills = ["APIs", "Supabase", "Git", "CI", "Hardware"];
+
 export default function PlayableHero() {
   const viewport = useRef<HTMLDivElement>(null);
   const scene = useRef<HTMLDivElement>(null);
-  const player = useRef<HTMLDivElement>(null);
+  const player = useRef<HTMLAnchorElement>(null);
   const state = useRef(fresh());
   const inputs = useRef(new Set<string>());
   const [playing, setPlaying] = useState(false);
-  const [finished, setFinished] = useState(false);
+  const router = useRouter();
+  const collected = useRef(new Set<number>());
+  const [coinCount, setCoinCount] = useState(0);
+  const [exit, setExit] = useState<"/contact" | "/castle" | null>(null);
+  useEffect(() => {
+    if (!exit) return;
+    const timer = window.setTimeout(() => router.push(exit), 320);
+    return () => window.clearTimeout(timer);
+  }, [exit, router]);
   const [exploring, setExploring] = useState(false);
+  const [controlsTarget, setControlsTarget] = useState<HTMLElement | null>(null);
+  useEffect(() => { setControlsTarget(document.getElementById("hero-game-controls")); }, []);
   const exploreButton = useRef<HTMLButtonElement>(null);
   const exitExploration = useCallback(() => {
     setExploring(false);
@@ -34,7 +51,7 @@ export default function PlayableHero() {
   const pause = () => { inputs.current.clear(); setPlaying(false); };
   const start = () => {
 
-    if (finished) { state.current = fresh(); setFinished(false); }
+    if (exit) return;
     setPlaying(true); viewport.current?.focus({ preventScroll: true });
   };
   const press = (code: string) => {
@@ -51,18 +68,29 @@ export default function PlayableHero() {
     const root = scene.current;
     let frame = 0, previous = 0, accumulator = 0;
     let width = root.clientWidth, finishX = width - 110;
+    let cameraWidth = width, ceiling = 0;
     let bodies: Body[] = [];
+    let pipe: Body | undefined;
+    let coins: { id: number; x: number; y: number }[] = [];
     const measure = () => {
       const bounds = root.getBoundingClientRect();
       const floor = bounds.bottom - 64;
       width = root.clientWidth;
+      cameraWidth = viewport.current?.clientWidth ?? width;
+      ceiling = root.clientHeight - 64 - runner.height;
       bodies = Array.from(root.querySelectorAll<HTMLElement>(".level-pipe, .level-staircase > div, .world-block, .platform-pixel-tile")).flatMap(element => {
         const r = element.getBoundingClientRect();
         return r.width && r.height ? [{ x: r.left - bounds.left, right: r.right - bounds.left, top: floor - r.top, bottom: floor - r.bottom, oneWay: element.classList.contains("platform-pixel-tile"), element }] : [];
       });
-      const flag = root.querySelector('.level-flagpole')?.getBoundingClientRect();
-      finishX = flag ? flag.left - bounds.left : width - 110;
-      state.current.x = Math.max(0, Math.min(state.current.x, width - 72));
+      pipe = bodies.find(body => body.element.matches(".level-pipe"));
+      coins = Array.from(root.querySelectorAll<HTMLElement>(".level-coin"), (coin, id) => {
+        const platform = coin.parentElement!.getBoundingClientRect();
+        return { id, x: platform.left - bounds.left + coin.offsetLeft + coin.offsetWidth / 2,
+          y: floor - platform.top - coin.offsetTop - coin.offsetHeight / 2 };
+      });
+      const castle = root.querySelector(".level-castle")?.getBoundingClientRect();
+      finishX = castle ? castle.left + castle.width / 2 - bounds.left : width - 110;
+      state.current.x = Math.max(0, Math.min(state.current.x, width - runner.width));
     };
     measure();
     // Observe after initial size delivery without treating it as a user resize.
@@ -74,20 +102,20 @@ export default function PlayableHero() {
       previous = now;
       const s = state.current;
       const dt = 1 / 120;
+      const keys = inputs.current;
+      const direction = Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA"));
       while (accumulator >= dt) {
         accumulator -= dt;
-        const actions = new Set(Array.from(inputs.current, key => bindings[key]));
-        const direction = Number(actions.has("right")) - Number(actions.has("left"));
         s.time += dt; s.buffer -= dt;
         s.coyote = s.grounded ? .1 : s.coyote - dt;
         if (s.buffer > 0 && s.coyote > 0) { s.vy = 820; s.buffer = 0; s.coyote = 0; s.grounded = false; }
-        let nextX = Math.max(0, Math.min(width - 72, s.x + direction * 260 * dt));
+        let nextX = Math.max(0, Math.min(width - runner.width, s.x + direction * 260 * dt));
         // The artwork has transparent padding; collision follows its visible body.
         for (const b of bodies) {
-          if (b.oneWay || s.y >= b.top - .5 || s.y + 90 <= b.bottom + .5) continue;
-          if (nextX + 54 > b.x && nextX + 18 < b.right) {
-            if (direction > 0 && s.x + 54 <= b.x + 1) nextX = b.x - 54;
-            if (direction < 0 && s.x + 18 >= b.right - 1) nextX = b.right - 18;
+          if (b.oneWay || s.y >= b.top - .5 || s.y + runner.head <= b.bottom + .5) continue;
+          if (nextX + runner.right > b.x && nextX + runner.left < b.right) {
+            if (direction > 0 && s.x + runner.right <= b.x + 1) nextX = b.x - runner.right;
+            if (direction < 0 && s.x + runner.left >= b.right - 1) nextX = b.right - runner.left;
           }
         }
         s.x = nextX;
@@ -96,27 +124,42 @@ export default function PlayableHero() {
         s.vy -= (s.vy > 0 ? 1800 : 2400) * dt;
         s.y += s.vy * dt; s.grounded = false;
         for (const b of bodies) {
-          if (s.x + 54 <= b.x || s.x + 18 >= b.right) continue;
+          if (s.x + runner.right <= b.x || s.x + runner.left >= b.right) continue;
           if (s.vy <= 0 && oldY >= b.top - .5 && s.y <= b.top) { s.y = b.top; s.vy = 0; s.grounded = true; }
-          else if (!b.oneWay && s.vy > 0 && oldY + 90 <= b.bottom + .5 && s.y + 90 >= b.bottom) {
-            s.y = b.bottom - 90; s.vy = 0;
+          else if (!b.oneWay && s.vy > 0 && oldY + runner.head <= b.bottom + .5 && s.y + runner.head >= b.bottom) {
+            s.y = b.bottom - runner.head; s.vy = 0;
             if (b.element.matches('button[aria-label^="Question block"]')) b.element.click();
           }
         }
         if (s.y <= 0) { s.y = 0; s.vy = 0; s.grounded = true; }
-        const ceiling = root.clientHeight - 64 - 96;
+
         if (s.y > ceiling) { s.y = ceiling; s.vy = Math.min(0,s.vy); }
-        if (s.x + 40 >= finishX && s.grounded) { inputs.current.clear(); setFinished(true); setPlaying(false); }
+        for (const coin of coins) {
+          if (collected.current.has(coin.id) || coin.x + 9 < s.x + runner.left || coin.x - 9 > s.x + runner.right ||
+              coin.y + 18 < s.y || coin.y - 13 > s.y + runner.head) continue;
+          collected.current.add(coin.id);
+          setCoinCount(collected.current.size);
+        }
+        const center = s.x + runner.center;
+        const enterPipe = pipe && (keys.has("ArrowDown") || keys.has("KeyS")) && s.grounded && Math.abs(s.y - pipe.top) < 1 &&
+          center >= pipe.x + 8 && center <= pipe.right - 8;
+        if (enterPipe || (center >= finishX && s.grounded && s.y === 0)) {
+          inputs.current.clear();
+          setExit(enterPipe ? "/contact" : "/castle");
+          setPlaying(false);
+          return;
+        }
       }
       if (player.current) {
-        player.current.style.transform = `translate3d(${Math.round(s.x)}px,${-Math.round(s.y)}px,0) scaleX(${s.facing})`;
-        const moving = Array.from(inputs.current).some(key => ['left','right'].includes(bindings[key]));
-        player.current.dataset.pose = !s.grounded ? "4" : moving ? String(Math.floor(s.time * 9) % 4) : "1";
+        player.current.style.transform = `translate3d(${Math.round(s.x)}px,${-Math.round(s.y)}px,0)`;
+
+        player.current.style.setProperty("--runner-facing", String(s.facing));
+        player.current.dataset.pose = !s.grounded ? "4" : direction ? String(Math.floor(s.time * 9) % 4) : "1";
         player.current.dataset.x = String(Math.round(s.x)); player.current.dataset.y = String(Math.round(s.y));
       }
-      if(viewport.current) {
+      if (viewport.current && width > cameraWidth) {
         const camera=viewport.current;
-        const target=Math.max(0,Math.min(root.clientWidth-camera.clientWidth,s.x-camera.clientWidth*.38));
+        const target=Math.max(0,Math.min(width-cameraWidth,s.x-cameraWidth*.38));
         camera.scrollLeft=target;
       }
       frame = requestAnimationFrame(tick);
@@ -131,12 +174,14 @@ export default function PlayableHero() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect(); window.removeEventListener("blur", stop); document.removeEventListener("visibilitychange", visibility); };
   }, [playing]);
 
-  return <div className={styles.level}>
-    <div className={styles.controls}>
-      <button onClick={playing ? pause : start}>{finished ? "Play again" : playing ? "Pause level" : "Play level"}</button>
+  const gameControls = <div className={styles.controls}>
+      <button disabled={!!exit} onClick={playing ? pause : start}>{playing ? "Pause level" : "Play level"}</button>
       <button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}>Explore portfolio</button>
-      <span id="original-level-controls" role="status">{finished ? "Flag reached!" : "← → / A D move · Space / ↑ / W jump · Esc pause"}</span>
-    </div>
+      {(playing || coinCount > 0) && <span aria-live="polite">Coins {coinCount}/3</span>}
+      <span id="original-level-controls" role="status">{exit ? (exit === "/contact" ? "Entering pipe…" : "Entering castle…") : "← → / A D move · Space / ↑ / W jump · ↓ / S enter pipe · Esc pause"}</span>
+    </div>;
+  return <div className={styles.level}>
+    {controlsTarget && createPortal(gameControls, controlsTarget)}
     <div ref={viewport} className={styles.scene} data-playing={playing} tabIndex={0} role="group" aria-label="Original Mario level" aria-describedby="original-level-controls"
       onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) pause(); }}
       onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.code === "Escape") { pause(); return; } if (playing && bindings[event.code]) { event.preventDefault(); if (!event.repeat) press(event.code); } }}
@@ -144,18 +189,29 @@ export default function PlayableHero() {
       <div ref={scene} className={styles.course}>
       <RetroOverworld />
       <div className={styles.blocks}>
-        <div className={styles.firstBlocks}><Block size={44} type="empty" /><Block size={44} type="question" skills={["TypeScript", "Next.js", "Python", "React", "Tailwind"]} /></div>
-        <div className={styles.secondBlocks}><Block size={44} type="question" skills={["APIs", "Supabase", "Git", "CI", "Hardware"]} /><Block size={44} type="empty" /><Block size={44} type="empty" /></div>
+        <div className={styles.secondBlocks}>
+          <Block size={36} type="empty" />
+          <Block size={36} type="question" skills={developmentSkills} />
+          <Block size={36} type="empty" />
+          <Block size={36} type="question" skills={toolingSkills} />
+          <Block size={36} type="empty" />
+        </div>
       </div>
-      <Platforms />
+      <Platforms collected={collected.current} />
       <div className="absolute bottom-0 w-full"><Ground /></div>
-      <WarpPipeLink href="#contact" label="Contact" className={`runner-obstacle ${styles.pipe}`} />
-      <div ref={player} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0" aria-hidden="true"><PlayerSprite /></div>
+      <WarpPipeLink href="/contact" label="Contact" className={`runner-obstacle ${styles.pipe}`} />
+      <a href="/player-stats" aria-label="Player stats — about Quintin Vizza" title="View player stats" ref={player} data-exit={exit ?? undefined} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0">
+        <PlayerSprite />
+        {!playing && !exploring && !exit && <>
+          <span className={styles.greeting}><GreetingSprite /></span>
+          <span className={styles.invite} aria-hidden="true">Pick me!</span>
+        </>}
+      </a>
       <div className="pointer-events-none absolute inset-0 z-[45]"><Staircase /><EndScene /></div>
       </div>
     </div>
     <div className={styles.touch} aria-label="Touch game controls">
-      {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
+      {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"],["ArrowDown","Enter pipe","↓"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
         onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); press(code); }}
         onPointerUp={() => lift(code)} onPointerCancel={() => lift(code)} onLostPointerCapture={() => lift(code)}>{text}</button>)}
     </div>
