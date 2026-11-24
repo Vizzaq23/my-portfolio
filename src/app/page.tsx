@@ -27,6 +27,7 @@ export default function Home() {
         <OnePieceEasterEgg kind="nami" />
 
       </section>
+      <div id="hero-game-controls" className={styles.levelControls} role="group" aria-label="Level controls" />
 
     </>
   );

@@ -16,9 +16,16 @@ export default function EndScene() {
           </defs>
           <use href="#castle-art" />
           <path fill="#302c40" d="M34 73V54h2v-1h1v-1h1v-2h6v2h1v1h1v1h1v19Z" />
+          <g className={styles.cardPeek} aria-hidden="true">
+            <path fill="#ffc969" stroke="#483545" d="M37 66h8v6h-8z" />
+            <path fill="#43668b" d="M38 68h6v3h-6z" />
+            <path fill="#fff0bd" d="M39 69h2v1h-2z" />
+          </g>
           <g className={styles.leftDoor}><use href="#castle-art" clipPath="url(#castle-left-leaf)" /></g>
           <g className={styles.rightDoor}><use href="#castle-art" clipPath="url(#castle-right-leaf)" /></g>
         </svg>
+        <span className={styles.marquee} aria-hidden="true">Projects</span>
+        <span className={styles.spill} aria-hidden="true" />
       </a>
     </div>
   );

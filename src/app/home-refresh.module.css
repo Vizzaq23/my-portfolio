@@ -278,9 +278,27 @@
 .hero:global(#top) :global(.level-pennant i) { background:var(--home-paper); }
 
 /* A compact title screen: one clear introduction beside a cartridge-like profile. */
-.hero:global(#top) { min-height:0; padding:164px 32px 490px; }
-.hero:global(#top) .heroCopy { width:min(100%,920px); max-width:920px; grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr); column-gap:20px; row-gap:20px; align-items:start; padding:24px; background:linear-gradient(115deg, #fff3ce 8%, #fff4df 53%, #e6e1f6 100%); border:2px solid var(--home-ink); border-radius:4px; box-shadow:0 5px 0 #232a4a18; }
-.gameControlsSlot { grid-column:1 / -1; width:calc(100% + 48px); min-height:56px; margin:0 -24px -24px; }
+.hero:global(#top) { min-height:0; padding:142px 32px 410px; }
+.hero:global(#top) .heroCopy { width:min(100%,920px); max-width:920px; grid-template-columns:minmax(0,1.15fr) minmax(300px,1fr); column-gap:20px; row-gap:20px; align-items:start; padding:24px; background:#fff3d9 padding-box; border:solid #15161c;
+  border-width:2px 2px 9px;
+  border-radius:5px;
+  overflow:clip;
+  box-shadow:0 2px 0 #28213240;
+}
+.hero:global(#top) .heroCopy::after {
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  inset:0;
+  border:solid;
+  border-width:3px 3px 5px;
+  border-color:#e6bb82 #93633f #875632 #bf905f;
+  border-radius:2px;
+  box-shadow:inset 0 0 0 1px #54382677;
+  background:
+    radial-gradient(circle, #372c2e 0 1.5px, #f4d5a1 2px, transparent 3px) left 5px bottom 3px / 6px 6px no-repeat,
+    radial-gradient(circle, #372c2e 0 1.5px, #f4d5a1 2px, transparent 3px) right 5px bottom 3px / 6px 6px no-repeat; }
 .introLabel { display:flex; align-items:center; gap:12px; margin:0 0 18px; color:var(--home-ink); font:700 11px/1.5 var(--font-body),sans-serif; letter-spacing:.12em; text-transform:uppercase; }
 .hero:global(#top) .heroCopy h1 { font-size:clamp(2.5rem,4.3vw,3.5rem); margin-bottom:0; line-height:1.17; }
 .hero:global(#top) .role { margin-top:18px; gap:5px; }
@@ -312,18 +330,29 @@
 .hero:global(#top) :global(.retro-overworld) { height:280px; }
 @media(max-width:1000px) {
   .hero:global(#top) .heroCopy { gap:24px; padding:24px; grid-template-columns:minmax(0,1.2fr) minmax(280px,1fr); }
-  .gameControlsSlot { width:calc(100% + 48px); margin-inline:-24px; margin-bottom:-24px; }
   .hero:global(#top) .heroCopy h1 { font-size:clamp(2.5rem,5vw,3.25rem); }
 }
 @media(max-width:767px) {
-  .hero:global(#top) { padding:225px 24px 490px; }
+  .hero:global(#top) { padding:216px 24px 410px; }
   .hero:global(#top) .heroCopy { display:block; }
   .introLabel { font-size:10px; margin-bottom:22px; gap:10px; }
   .hero:global(#top) .heroCopy h1 { font-size:clamp(1.75rem,7.8vw,3rem); }
   .hero:global(#top) :global(.hero-proof) { margin-top:28px; padding:24px 0 0; border-inline-start:0; border-top:1px solid #232a4a30; }
-  .gameControlsSlot { margin-top:24px; min-height:80px; }
   .hero:global(#top) .role { margin-top:20px; }
   .hero:global(#top) :global(.hero-actions .dev-button) { padding:11px 12px; }
   .hero:global(#top) :global(.hero-description) { max-width:40ch; }
   .hero:global(#top) :global(.retro-overworld) { height:250px; }
+}
+
+.levelControls { background: #111b30; padding-inline: clamp(16px, 5vw, 72px); }
+
+.levelControls :global(.scenery-toggle) { background:transparent; color:inherit; box-shadow:none; }
+@media (min-width:1001px) {
+  .hero:global(#top) .heroCopy h1 { font-size:clamp(2.5rem,3.8vw,3.15rem); }
+  .hero:global(#top) .heroCopy { padding-block:18px; }
+  .hero:global(#top) .introLabel { margin-bottom:12px; }
+  .hero:global(#top) .role { margin-top:12px; }
+  .hero:global(#top) :global(.hero-actions) { margin-block:12px; }
+  .hero:global(#top) .profileHeader { margin-bottom:14px; }
+  .hero:global(#top) :global(.hero-proof dl) { gap:10px; }
 }

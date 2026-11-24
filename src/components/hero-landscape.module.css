@@ -38,14 +38,25 @@
 }
 .leftDoor { transform-origin: 34px 73px; }
 .rightDoor { transform-origin: 47px 73px; }
-@media (hover: hover) {
-  .castleEntrance:hover .leftDoor { transform: skewY(12deg) scaleX(.19); }
-  .castleEntrance:hover .rightDoor { transform: skewY(-12deg) scaleX(.19); }
+.castleEntrance { position:relative; --open:0; --door-width:1; --swing:0deg; }
+:global([data-finish="door"]) .castleEntrance,
+.castleEntrance:focus-visible,
+:global(#top:has([data-castle-preview]:focus-visible)) .castleEntrance {
+  --open:1; --door-width:.19; --swing:12deg;
 }
-.castleEntrance:focus-visible .leftDoor { transform: skewY(12deg) scaleX(.19); }
-.castleEntrance:focus-visible .rightDoor { transform: skewY(-12deg) scaleX(.19); }
-@media (prefers-reduced-motion: reduce) {
-  .leftDoor, .rightDoor { transition: none; }
+@media (hover:hover) {
+  .castleEntrance:hover,
+  :global(#top:has([data-castle-preview]:hover)) .castleEntrance {
+    --open:1; --door-width:.19; --swing:12deg;
+  }
+}
+.leftDoor { transform:skewY(var(--swing)) scaleX(var(--door-width)); }
+.rightDoor { transform:skewY(calc(-1 * var(--swing))) scaleX(var(--door-width)); }
+.marquee { position:absolute; left:51%; bottom:36%; transform:translateX(-50%); padding:4px 5px; background:#513d38; color:#ffdf93; border:2px solid #2d2539; box-shadow:inset 0 1px #a38557; font:8px/1.3 var(--font-pixel),monospace; pointer-events:none; }
+.cardPeek { opacity:var(--open); transform:translateY(calc((1 - var(--open)) * 2px)); transition:opacity 180ms,transform 240ms; }
+.spill { position:absolute; left:37%; bottom:-4%; width:29%; height:9%; pointer-events:none; opacity:var(--open); background:linear-gradient(#ffd17bc9,#ffd17b24); clip-path:polygon(25% 0,75% 0,100% 100%,0 100%); transition:opacity 240ms; }
+@media (prefers-reduced-motion:reduce) {
+  .cardPeek,.spill,.leftDoor,.rightDoor { transition:none; }
 }
 
 .leafLight { filter: brightness(1.18) saturate(1.08); }
@@ -56,4 +67,8 @@
 @keyframes passingGust {
   0%, 74% { transform: translateX(0); }
   100% { transform: translateX(1260px); }
+}
+:global([data-finish]) .flag { top:calc(100% - 35px); transition:top 420ms ease-out; }
+@media (prefers-reduced-motion:reduce) {
+  :global([data-finish]) .flag { transition:none; }
 }

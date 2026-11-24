@@ -8,9 +8,11 @@ import MapWaveSurface from "@/components/MapWaveSurface";
 import waveStyles from "./map-wave.module.css";
 import { projectLevels } from "@/lib/project-map-route";
 
-type Props = { currentIndex: number; onSelect: (index: number) => void };
+const mapArtwork = "/worlds/castle-ocean-map.webp";
 
-export default function ProjectWorldMap({ currentIndex, onSelect }: Props) {
+type Props = { currentIndex: number; onSelect: (index: number) => void; onOpen?: (index: number, button: HTMLButtonElement) => void };
+
+export default function ProjectWorldMap({ currentIndex, onSelect, onOpen }: Props) {
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
   const selected = projects[currentIndex];
 
@@ -29,13 +31,13 @@ export default function ProjectWorldMap({ currentIndex, onSelect }: Props) {
   return (
     <div className="project-map-canvas">
       <div className={`project-map-intro ${waveStyles.intro}`}>
-        <p className="map-world-label">World 02 / Project map</p>
-        <h2 id="projects-heading">Choose your next level.</h2>
-        <p>{projects.length} projects. Explore my latest builds and earlier work.</p>
+        <p className="map-world-label">World 02</p>
+        <h2 id="projects-heading">Project map</h2>
+        <p>{onOpen ? "Choose a level to reveal its project card." : "Choose a level to explore a project."}</p>
       </div>
 
-      <MapWaveSurface>
-        <Image src="/worlds/project-level-map.webp" alt="" fill sizes="100vw" className="project-level-art" />
+      <MapWaveSurface artwork={mapArtwork}>
+        <Image src={mapArtwork} alt="" fill sizes="100vw" className="project-level-art" />
         <nav className="project-levels" aria-label="Project levels">
           {projects.map((project, index) => {
             const level = projectLevels.find((item) => item.id === project.id)!;
@@ -48,8 +50,9 @@ export default function ProjectWorldMap({ currentIndex, onSelect }: Props) {
                 style={{ "--level-x": `${level.x}%`, "--level-y": `${level.y}%` } as CSSProperties}
                 aria-label={`Level ${index + 1}: ${project.title}`}
                 aria-pressed={index === currentIndex}
-                aria-controls={`project-panel-${project.id} project-map-preview`}
-                onClick={() => onSelect(index)}
+                aria-controls={onOpen ? undefined : "project-map-preview"}
+                aria-haspopup={onOpen ? "dialog" : undefined}
+                onClick={event => onOpen ? onOpen(index, event.currentTarget) : onSelect(index)}
                 onKeyDown={(event) => navigate(event, index)}
               >
                 <span className="project-level-disc" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
@@ -60,7 +63,7 @@ export default function ProjectWorldMap({ currentIndex, onSelect }: Props) {
         </nav>
         <ProjectMapRunner levelId={selected.id} />
 
-        <div className="map-project-preview" id="project-map-preview">
+        {!onOpen && <div className="map-project-preview" id="project-map-preview">
           <div className="map-preview-image">
             <Image src={selected.image} alt="" fill sizes="360px" className="object-contain" />
           </div>
@@ -68,10 +71,9 @@ export default function ProjectWorldMap({ currentIndex, onSelect }: Props) {
             <p className="map-preview-level">Level {String(currentIndex + 1).padStart(2, "0")} <span aria-hidden="true">/</span> {selected.year}</p>
             <h3>{selected.title}</h3>
             <p className="map-preview-category">{selected.category}</p>
-            <a className="map-details-link no-underline" href="#project-details">Explore this project <span aria-hidden="true">↓</span></a>
+            <a className="map-details-link no-underline" href={`#project-panel-${selected.id}`}>View project card ↓</a>
           </div>
-        </div>
-        <p className="project-map-hint">Select a numbered level to explore a project.</p>
+        </div>}
       </MapWaveSurface>
     </div>
   );

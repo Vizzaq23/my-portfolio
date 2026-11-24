@@ -25,7 +25,7 @@ float field(vec2 p){
 }
 void main(){
  vec2 uv=gl_FragCoord.xy/resolution;
- vec2 p=(uv-.5)*vec2(resolution.x/resolution.y,1.);
+ vec2 p=(uv-.5)*resolution/min(resolution.x,resolution.y);
  float reveal=0.,ripple=0.;
  for(int i=0;i<8;i++)reveal=max(reveal,trail[i].z*(1.-smoothstep(0.,.42,length(p-trail[i].xy))));
  for(int i=0;i<3;i++){
@@ -34,13 +34,20 @@ void main(){
  }
  vec2 drift=vec2(time*.058,-time*.035);
  vec2 warp=vec2(field(p*2.+drift),field(p*2.-drift+5.));
- float flow=field(p*2.3+warp*1.5+drift)+reveal*.13+ripple*.08;
- float shade=smoothstep(.31,.68,flow);
- // A warm contour catches the light as the peach and violet fields cross.
- float light=1.-smoothstep(.012,.075,abs(flow-.50));
- vec3 tint=mix(vec3(.98,.66,.39),vec3(.56,.47,.72),shade);
- tint=mix(tint,vec3(1.,.86,.49),light*.82);
- color=vec4(tint,min(.42,.15+shade*.16+light*.04+reveal*.08+ripple*.06));
+ float terrain=field(p*2.3+warp*1.5+drift);
+ float coast=sin(6.28318*(uv.x+uv.y*.85+warp.x*.7)+time*.10);
+ float flow=terrain+coast*.065+reveal*.13+ripple*.08;
+ // Four map elevations, with a narrow gold bank where the cursor lifts the field.
+ float height=smoothstep(.30,.69,flow);
+ vec3 tint=mix(vec3(.29,.54,.75),vec3(.52,.72,.74),smoothstep(.24,.27,height));
+ tint=mix(tint,vec3(.96,.77,.42),smoothstep(.46,.49,height));
+ tint=mix(tint,vec3(.54,.69,.43),smoothstep(.57,.60,height));
+ tint=mix(tint,vec3(.75,.78,.52),smoothstep(.78,.81,height));
+ float glint=(1.-smoothstep(.014,.035,abs(height-.53)))*(.45+reveal*.55);
+ tint=mix(tint,vec3(1.,.89,.51),glint);
+ vec2 edge=min(uv,1.-uv)*resolution/min(resolution.x,resolution.y);
+ float rim=1.-smoothstep(.012,.18,min(edge.x,edge.y));
+ color=vec4(tint,mix(.035,.27,rim)+rim*(.07*reveal+.05*ripple));
 }`;
 
 export default function TitleCardEffects() {
@@ -105,7 +112,11 @@ export default function TitleCardEffects() {
    canvas.width=Math.max(1,Math.ceil(surface.clientWidth/scale));canvas.height=Math.max(1,Math.ceil(surface.clientHeight/scale));
    gl.viewport(0,0,canvas.width,canvas.height);
   };
-  const local=(event:PointerEvent)=>{const r=surface.getBoundingClientRect();return{x:(event.clientX-r.left-r.width/2)/r.height,y:-(event.clientY-r.top-r.height/2)/r.height};};
+  const local=(event:PointerEvent)=>{
+   const rect=canvas.getBoundingClientRect();
+   const unit=Math.max(1,Math.min(rect.width,rect.height));
+   return {x:(event.clientX-rect.left-rect.width/2)/unit,y:(rect.top+rect.height/2-event.clientY)/unit};
+  };
   const move=(event:PointerEvent)=>{
    if(!allowed()||event.pointerType==="touch")return;pointer=local(event);
    if(!initialized){headX=pointer.x;headY=pointer.y;initialized=true;}

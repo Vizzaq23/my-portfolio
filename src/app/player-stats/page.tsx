@@ -1,3 +1,4 @@
+import Experience from "@/components/Experience";
 import About from "@/components/About";
 import WorldMotion from "@/components/WorldMotion";
 
@@ -8,6 +9,7 @@ export default function PlayerStatsPage() {
     <>
       <WorldMotion />
       <About playerStats />
+      <Experience />
     </>
   );
 }

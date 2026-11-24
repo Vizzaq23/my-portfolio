@@ -1,4 +1,5 @@
 "use client";
+import ScrambleReveal from "./ScrambleReveal";
 
 import { useId, useState } from "react";
 import { PlayerSprite } from "./HeroIdleSprite";
@@ -27,14 +28,14 @@ export default function TitleCardSkills() {
         onFocus={() => select(skill.id, false)} onClick={event => select(skill.id, event.detail > 0)}>
         <span key={active === skill.id ? pulse : "idle"} className={styles.skillIcon} aria-hidden="true" data-kind={skill.id} data-animate={active === skill.id && animate || undefined}>
           {skill.id === "react" ? <svg viewBox="-12 -12 24 24" fill="none" stroke="currentColor" strokeWidth="1.2"><circle r="1.7" fill="currentColor" stroke="none" /><ellipse rx="11" ry="4.2" /><ellipse rx="11" ry="4.2" transform="rotate(60)" /><ellipse rx="11" ry="4.2" transform="rotate(120)" /></svg>
-            : skill.id === "typescript" ? <span className={styles.tsIcon}>TS</span> : <PlayerSprite />}
+            : skill.id === "typescript" ? <span className={styles.tsIcon}><ScrambleReveal text="TS" /></span> : <PlayerSprite />}
         </span>
-        {skill.label}
+        <ScrambleReveal text={skill.label} />
       </button>)}
     </div>
-    <span className={styles.otherSkills}>Next.js · Python · C# · SQL</span>
+    <span className={styles.otherSkills}><ScrambleReveal text="Next.js · Python · C# · SQL" /></span>
     <span id={detailId} className={styles.skillDetail} role="status" aria-live="polite" aria-atomic="true">
-      <span key={`${active}-${pulse}`} data-typed={active === "typescript" && animate || undefined}>{skills.find(skill => skill.id === active)?.detail ?? "Explore the stack."}</span>
+      <span key={`${active}-${pulse}`} data-typed={active === "typescript" && animate || undefined}>{active ? skills.find(skill => skill.id === active)?.detail : <ScrambleReveal text="Explore the stack." />}</span>
     </span>
   </div>;
 }

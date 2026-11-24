@@ -1,186 +1,150 @@
 "use client";
 
 import { useEffect, useRef, type ReactNode } from "react";
+import { createCastleWater } from "@/lib/castle-water";
 import styles from "./map-wave.module.css";
 
-/** Original canvas strip deformation; no Aceternity Pro code or dependencies. */
-export default function MapWaveSurface({ children }: { children: ReactNode }) {
+const vertex = `attribute vec2 position;
+varying vec2 uv;
+void main(){uv=position*vec2(.5,-.5)+.5;gl_Position=vec4(position,0.,1.);}`;
+const fragment = `precision mediump float;
+varying vec2 uv;
+uniform sampler2D art;
+uniform sampler2D field;
+void main(){
+  vec4 sampleField=texture2D(field,uv);
+  float water=smoothstep(.60,.99,sampleField.a);
+  if(water==0.) discard;
+  vec2 slope=(sampleField.rg-vec2(128./255.))*2.;
+  vec2 bent=uv+slope*vec2(.009,.013)*water;
+  float safeShore=smoothstep(.60,.99,texture2D(field,bent).a);
+  vec3 base=texture2D(art,mix(uv,bent,safeShore)).rgb;
+  float sun=dot(slope,vec2(.6,-.8));
+  vec3 lit=base*(1.+sun*.48)+vec3(.73,.87,1.)*max(0.,sun)*.23;
+  gl_FragColor=vec4(lit,water);
+}`;
+
+function loadImage(src: string): Promise<HTMLImageElement> {
+  const image = new Image();
+  image.src = src;
+  return image.decode().then(() => image);
+}
+
+export default function MapWaveSurface({ children, artwork }: { children: ReactNode; artwork: string }) {
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
   useEffect(() => {
-    const surface = surfaceRef.current;
-    const canvas = canvasRef.current;
-    const context = canvas?.getContext("2d", { alpha: true });
-    if (!surface || !canvas || !context) return;
-
-    const image = new window.Image();
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const levels = Array.from(surface.querySelectorAll<HTMLElement>(".project-level"));
-    const runner = surface.querySelector<HTMLElement>(".project-map-runner");
-    let loaded = false;
-    let visible = false;
-    let keyboardFocus = false;
-    let targeting = false;
-    let disposed = false;
-    let frame = 0;
-    let last = 0;
-    let phase = 0;
-    let width = 0;
-    let height = 0;
-    let ratio = 1;
-    let rotateX = 0;
-    let rotateY = 0;
-    let targetX = 0;
-    let targetY = 0;
-    let dirty = true;
-    const strips = 112;
-
-    const enabled = () => loaded && pointer.matches && !reduced.matches && !keyboardFocus
-      && document.documentElement.dataset.sceneryPaused !== "true"
-      && document.documentElement.dataset.portfolioWalking !== "true";
-    const offset = (x: number) => Math.sin(x * Math.PI) * Math.sin(x * Math.PI * 2.2 - phase) * Math.min(13, width * 0.011);
-    const alignAnchors = (flat = false) => {
-      for (const level of levels) {
-        const x = parseFloat(level.style.getPropertyValue("--level-x")) / 100;
-        level.style.translate = flat ? "" : `0 ${offset(x).toFixed(2)}px`;
-      }
-      if (runner) {
-        const x = parseFloat(runner.style.left) / 100;
-        runner.style.translate = flat ? "" : `0 ${offset(x).toFixed(2)}px`;
-      }
-    };
-    const flatten = () => {
-      surface.dataset.waveReady = "false";
-      surface.dataset.waveState = "flat";
-      surface.style.transform = "";
-      alignAnchors(true);
-      rotateX = rotateY = targetX = targetY = 0;
-      dirty = true;
-    };
-    const paint = () => {
-      if (!width || !height) return;
-      context.setTransform(ratio, 0, 0, ratio, 0, 0);
-      context.clearRect(0, 0, width, height);
-      context.imageSmoothingEnabled = false;
-      const sourceWidth = image.naturalWidth / strips;
-      const stripWidth = width / strips;
-      for (let i = 0; i < strips; i++) {
-        const x = (i + 0.5) / strips;
-        const dy = offset(x);
-        context.drawImage(image, i * sourceWidth, 0, sourceWidth, image.naturalHeight,
-          i * stripWidth, dy, stripWidth + 0.6, height);
-        // A restrained crest highlight gives the sheet depth without recoloring the art.
-        const light = Math.cos(x * Math.PI * 2.2 - phase) * Math.sin(x * Math.PI);
-        context.fillStyle = light > 0 ? `rgba(255,248,215,${light * 0.045})` : `rgba(5,28,49,${-light * 0.065})`;
-        context.fillRect(i * stripWidth, dy, stripWidth + 0.6, height);
-      }
-      surface.style.transform = `perspective(1800px) rotateX(${rotateX.toFixed(3)}deg) rotateY(${rotateY.toFixed(3)}deg) scale(.988)`;
-      surface.dataset.waveReady = "true";
-      surface.dataset.waveState = targeting ? "held" : "waving";
-      dirty = false;
-    };
-    const tick = (now: number) => {
+    const surface = surfaceRef.current!, canvas = canvasRef.current!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const gl = canvas.getContext("webgl", { alpha:true, antialias:false, depth:false, premultipliedAlpha:false });
+    if (!gl) return;
+    const program = gl.createProgram(), buffer = gl.createBuffer();
+    const art = gl.createTexture(), field = gl.createTexture();
+    const shaders: WebGLShader[] = [];
+    let disposed = false, visible = false, ready = false, frame = 0, last = 0, bank = 0;
+    let simulation: ReturnType<typeof createCastleWater>;
+    let width = 0, height = 0;
+    function allowed() {
+      return ready && visible && !document.hidden && !reduced.matches &&
+        document.documentElement.dataset.sceneryPaused !== "true" &&
+        document.documentElement.dataset.portfolioWalking !== "true";
+    }
+    function paint(now: number) {
       frame = 0;
-      if (!enabled() || !visible || document.hidden || disposed) return;
-      if (now - last >= 1000 / 30) {
-        const seconds = last ? Math.min((now - last) / 1000, 0.08) : 0;
-        last = now;
-        if (!targeting) {
-          phase += seconds * 0.65;
-          rotateX += (targetX - rotateX) * 0.12;
-          rotateY += (targetY - rotateY) * 0.12;
-          dirty = true;
-        }
-        if (dirty) paint();
-        alignAnchors();
+      if (!allowed()) return;
+      bank += last ? Math.min((now-last)/1000,.1) : 1/30;
+      last = now;
+      if (bank >= 1/30) {
+        while (bank >= 1/60) { simulation.step(); bank -= 1/60; }
+        gl!.activeTexture(gl!.TEXTURE1);
+        gl!.texSubImage2D(gl!.TEXTURE_2D,0,0,0,width,height,gl!.RGBA,gl!.UNSIGNED_BYTE,simulation.normals());
+        gl!.clear(gl!.COLOR_BUFFER_BIT);
+        gl!.drawArrays(gl!.TRIANGLES,0,3);
       }
-      frame = requestAnimationFrame(tick);
-    };
-    const sync = () => {
+      frame = requestAnimationFrame(paint);
+    }
+    function sync() {
       cancelAnimationFrame(frame);
-      frame = 0;
-      last = 0;
-      if (!enabled()) flatten();
-      else if (visible && !document.hidden) {
-        dirty = true;
-        frame = requestAnimationFrame(tick);
-      } else surface.dataset.waveState = "paused";
-    };
-    const resize = new ResizeObserver(() => {
-      width = surface.clientWidth;
-      height = surface.clientHeight;
-      ratio = Math.min(window.devicePixelRatio || 1, 1.5);
-      canvas.width = Math.round(width * ratio);
-      canvas.height = Math.round(height * ratio);
-      dirty = true;
-      sync();
-    });
-    resize.observe(surface);
+      frame = last = 0;
+      canvas.hidden = !allowed();
+      if (!canvas.hidden) frame = requestAnimationFrame(paint);
+    }
+    function resize() {
+      const scale = Math.min(devicePixelRatio, 1.5, 1600 / surface.clientWidth);
+      canvas.width = Math.max(1,Math.round(surface.clientWidth*scale));
+      canvas.height = Math.max(1,Math.round(surface.clientHeight*scale));
+      gl!.viewport(0,0,canvas.width,canvas.height);
+    }
+    let lastWake = 0;
+    function ripple(event: PointerEvent) {
+      if (!allowed() || (event.target instanceof Element && event.target.closest("button,a"))) return;
+      if (event.type === "pointermove" && event.timeStamp-lastWake < 45) return;
+      lastWake = event.timeStamp;
+      const r = surface.getBoundingClientRect();
+      simulation.disturb((event.clientX-r.left)/r.width,(event.clientY-r.top)/r.height,
+        event.type === "pointerdown" ? 1.6 : .45);
+    }
     const visibility = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     visibility.observe(surface);
-    const scenery = new MutationObserver(sync);
-    scenery.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scenery-paused", "data-portfolio-walking"] });
+    const size = new ResizeObserver(resize);
+    size.observe(surface);
+    const prefs = new MutationObserver(sync);
+    prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-scenery-paused","data-portfolio-walking"]});
+    reduced.addEventListener("change",sync);
+    document.addEventListener("visibilitychange",sync);
+    surface.addEventListener("pointerdown",ripple,{passive:true});
+    surface.addEventListener("pointermove",ripple,{passive:true});
+    const lost = () => { ready=false; sync(); };
+    canvas.addEventListener("webglcontextlost",lost);
 
-    const onMove = (event: PointerEvent) => {
-      if (event.pointerType !== "mouse" || !enabled()) return;
-      targeting = event.target instanceof Element && !!event.target.closest("button, a");
-      if (targeting) { surface.dataset.waveState = "held"; return; }
-      const box = surface.getBoundingClientRect();
-      targetX = ((event.clientY - box.top) / box.height - 0.5) * -2;
-      targetY = ((event.clientX - box.left) / box.width - 0.5) * 2.6;
-    };
-    const onLeave = () => { targeting = false; targetX = targetY = 0; };
-    const onFocus = () => {
-      // Keyboard focus uses the original, undeformed surface and native button geometry.
-      if (surface.querySelector(":focus-visible")) { keyboardFocus = true; sync(); }
-    };
-    const onBlur = (event: FocusEvent) => {
-      if (!(event.relatedTarget instanceof Node) || !surface.contains(event.relatedTarget)) {
-        keyboardFocus = false;
-        sync();
+    Promise.all([loadImage(artwork), loadImage("/worlds/castle-water-mask.png")]).then(([image,mask]) => {
+      if (disposed || !program || !buffer || !art || !field) return;
+      for (const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]] as const) {
+        const shader=gl.createShader(kind);
+        if (!shader) return;
+        shaders.push(shader); gl.shaderSource(shader,source); gl.compileShader(shader);
+        if (!gl.getShaderParameter(shader,gl.COMPILE_STATUS)) return;
+        gl.attachShader(program,shader);
       }
-    };
-    const onKey = (event: KeyboardEvent) => {
-      if (["Tab", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(event.key)) {
-        keyboardFocus = true;
-        sync();
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
+      gl.useProgram(program);
+      gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
+      gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+      const position=gl.getAttribLocation(program,"position");
+      gl.enableVertexAttribArray(position); gl.vertexAttribPointer(position,2,gl.FLOAT,false,0,0);
+      width=mask.width; height=mask.height;
+      const grid=document.createElement("canvas"); grid.width=width; grid.height=height;
+      const ctx=grid.getContext("2d")!;
+      ctx.drawImage(mask,0,0);
+      const rgba=ctx.getImageData(0,0,width,height).data;
+      simulation=createCastleWater(Uint8Array.from({length:width*height},(_,i)=>rgba[i*4]),width,height);
+      for (const [unit,texture,name] of [[0,art,"art"],[1,field,"field"]] as const) {
+        gl.activeTexture(gl.TEXTURE0+unit); gl.bindTexture(gl.TEXTURE_2D,texture);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+        gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+        gl.uniform1i(gl.getUniformLocation(program,name),unit);
       }
-    };
-    surface.addEventListener("pointermove", onMove, { passive: true });
-    surface.addEventListener("pointerleave", onLeave);
-    surface.addEventListener("focusin", onFocus);
-    surface.addEventListener("focusout", onBlur);
-    surface.addEventListener("keydown", onKey);
-    reduced.addEventListener("change", sync);
-    pointer.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
-    image.onload = () => { if (!disposed) { loaded = true; sync(); } };
-    image.onerror = () => { loaded = false; sync(); };
-    image.src = "/worlds/project-level-map.webp";
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,width,height,0,gl.RGBA,gl.UNSIGNED_BYTE,simulation.normals());
+      gl.activeTexture(gl.TEXTURE0);
+      gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,image);
+      resize(); ready=true; sync();
+    }).catch(() => { /* The static artwork remains available. */ });
 
     return () => {
-      disposed = true;
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      visibility.disconnect();
-      scenery.disconnect();
-      reduced.removeEventListener("change", sync);
-      pointer.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
-      surface.removeEventListener("pointermove", onMove);
-      surface.removeEventListener("pointerleave", onLeave);
-      surface.removeEventListener("focusin", onFocus);
-      surface.removeEventListener("focusout", onBlur);
-      surface.removeEventListener("keydown", onKey);
-      image.onload = image.onerror = null;
-      flatten();
+      disposed=true; cancelAnimationFrame(frame); visibility.disconnect(); size.disconnect(); prefs.disconnect();
+      surface.removeEventListener("pointermove",ripple); surface.removeEventListener("pointerdown",ripple);
+      reduced.removeEventListener("change",sync); document.removeEventListener("visibilitychange",sync);
+      canvas.removeEventListener("webglcontextlost",lost);
+      gl.deleteTexture(art); gl.deleteTexture(field); gl.deleteBuffer(buffer);
+      shaders.forEach(shader=>gl.deleteShader(shader)); gl.deleteProgram(program);
     };
-  }, []);
+  },[artwork]);
 
-  return <div ref={surfaceRef} className={`project-map-artboard ${styles.surface}`} data-map-wave="" data-wave-ready="false">
-    <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
+  return <div ref={surfaceRef} className={`project-map-artboard ${styles.surface}`}>
+    <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" hidden />
     {children}
   </div>;
 }

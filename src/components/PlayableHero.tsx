@@ -1,4 +1,6 @@
 "use client";
+import SceneryToggle from "./SceneryToggle";
+import ScrambleReveal from "./ScrambleReveal";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -32,6 +34,7 @@ export default function PlayableHero() {
   const inputs = useRef(new Set<string>());
   const [playing, setPlaying] = useState(false);
   const router = useRouter();
+  const finish = useRef({ phase: "playing" as "playing" | "flag" | "door", elapsed: 0 });
   const collected = useRef(new Set<number>());
   const [coinCount, setCoinCount] = useState(0);
   const [exit, setExit] = useState<"/contact" | "/castle" | null>(null);
@@ -55,6 +58,7 @@ export default function PlayableHero() {
     setPlaying(true); viewport.current?.focus({ preventScroll: true });
   };
   const press = (code: string) => {
+    if (finish.current.phase !== "playing") return;
     if (bindings[code] === "jump" && !inputs.current.has(code)) state.current.buffer = .12;
     inputs.current.add(code);
   };
@@ -67,7 +71,7 @@ export default function PlayableHero() {
     if (!playing || !scene.current) return;
     const root = scene.current;
     let frame = 0, previous = 0, accumulator = 0;
-    let width = root.clientWidth, finishX = width - 110;
+    let width = root.clientWidth, finishX = width - 110, poleX = finishX;
     let cameraWidth = width, ceiling = 0;
     let bodies: Body[] = [];
     let pipe: Body | undefined;
@@ -90,6 +94,8 @@ export default function PlayableHero() {
       });
       const castle = root.querySelector(".level-castle")?.getBoundingClientRect();
       finishX = castle ? castle.left + castle.width / 2 - bounds.left : width - 110;
+      const pole = root.querySelector(".level-flagpole")?.getBoundingClientRect();
+      poleX = pole ? pole.left + pole.width / 2 - bounds.left : finishX - 100;
       state.current.x = Math.max(0, Math.min(state.current.x, width - runner.width));
     };
     measure();
@@ -103,13 +109,28 @@ export default function PlayableHero() {
       const s = state.current;
       const dt = 1 / 120;
       const keys = inputs.current;
-      const direction = Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA"));
+      const ending = finish.current;
+      let direction = Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA"));
       while (accumulator >= dt) {
         accumulator -= dt;
         s.time += dt; s.buffer -= dt;
         s.coyote = s.grounded ? .1 : s.coyote - dt;
         if (s.buffer > 0 && s.coyote > 0) { s.vy = 820; s.buffer = 0; s.coyote = 0; s.grounded = false; }
-        let nextX = Math.max(0, Math.min(width - runner.width, s.x + direction * 260 * dt));
+        let speed = 260;
+        let limit = width - runner.width;
+        if (ending.phase !== "playing") {
+          ending.elapsed += dt;
+          const doorstep = finishX - runner.center - 36;
+          if (ending.phase === "flag" && s.x >= doorstep && s.grounded && ending.elapsed >= .45) {
+            ending.phase = "door";
+            ending.elapsed = 0;
+            root.dataset.finish = "door";
+          }
+          limit = ending.phase === "flag" ? doorstep : finishX - runner.center;
+          speed = ending.phase === "flag" ? 200 : 80;
+          direction = s.x < limit && (ending.phase === "flag" || ending.elapsed >= .24) ? 1 : 0;
+        }
+        let nextX = Math.max(0, Math.min(limit, s.x + direction * speed * dt));
         // The artwork has transparent padding; collision follows its visible body.
         for (const b of bodies) {
           if (b.oneWay || s.y >= b.top - .5 || s.y + runner.head <= b.bottom + .5) continue;
@@ -143,7 +164,13 @@ export default function PlayableHero() {
         const center = s.x + runner.center;
         const enterPipe = pipe && (keys.has("ArrowDown") || keys.has("KeyS")) && s.grounded && Math.abs(s.y - pipe.top) < 1 &&
           center >= pipe.x + 8 && center <= pipe.right - 8;
-        if (enterPipe || (center >= finishX && s.grounded && s.y === 0)) {
+        if (ending.phase === "playing" && center >= poleX) {
+          ending.phase = "flag";
+          root.dataset.finish = "flag";
+          keys.clear();
+          s.buffer = 0;
+        }
+        if (enterPipe || (ending.phase === "door" && center >= finishX && s.grounded)) {
           inputs.current.clear();
           setExit(enterPipe ? "/contact" : "/castle");
           setPlaying(false);
@@ -154,7 +181,8 @@ export default function PlayableHero() {
         player.current.style.transform = `translate3d(${Math.round(s.x)}px,${-Math.round(s.y)}px,0)`;
 
         player.current.style.setProperty("--runner-facing", String(s.facing));
-        player.current.dataset.pose = !s.grounded ? "4" : direction ? String(Math.floor(s.time * 9) % 4) : "1";
+        const enteringDoor = ending.phase === "door" && ending.elapsed >= .24;
+        player.current.dataset.pose = enteringDoor ? String(Math.floor((ending.elapsed - .24) / .225) % 2 * 2) : !s.grounded ? "4" : direction ? String(Math.floor(s.time * 9) % 4) : "1";
         player.current.dataset.x = String(Math.round(s.x)); player.current.dataset.y = String(Math.round(s.y));
       }
       if (viewport.current && width > cameraWidth) {
@@ -175,10 +203,11 @@ export default function PlayableHero() {
   }, [playing]);
 
   const gameControls = <div className={styles.controls}>
-      <button disabled={!!exit} onClick={playing ? pause : start}>{playing ? "Pause level" : "Play level"}</button>
-      <button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}>Explore portfolio</button>
+      <button disabled={!!exit} onClick={playing ? pause : start}>{playing ? "Pause level" : <ScrambleReveal text="Play level" />}</button>
+      <SceneryToggle />
+      <button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}><ScrambleReveal text="Explore portfolio" /></button>
       {(playing || coinCount > 0) && <span aria-live="polite">Coins {coinCount}/3</span>}
-      <span id="original-level-controls" role="status">{exit ? (exit === "/contact" ? "Entering pipe…" : "Entering castle…") : "← → / A D move · Space / ↑ / W jump · ↓ / S enter pipe · Esc pause"}</span>
+      <span hidden={!playing && !exit} id="original-level-controls" role="status">{exit ? (exit === "/contact" ? "Entering pipe…" : "Entering castle…") : <ScrambleReveal text="← → / A D move · Space / ↑ / W jump · ↓ / S enter pipe · Esc pause" />}</span>
     </div>;
   return <div className={styles.level}>
     {controlsTarget && createPortal(gameControls, controlsTarget)}

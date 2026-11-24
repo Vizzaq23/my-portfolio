@@ -19,8 +19,8 @@ const secrets = {
   },
   nami: {
     number: "03",
-    label: "Open Nami’s project chart",
-    title: "Nami’s project chart",
+    label: "Open Nami’s navigator",
+    title: "Nami’s navigator",
     message: "“Where to, captain?”",
   },
 } as const;
@@ -74,13 +74,14 @@ export default function OnePieceEasterEgg({ kind, placement }: { kind: Secret; p
         <span className="secret-sparkle" aria-hidden="true">✦</span>}
     </button>
     {open && createPortal(<div ref={message} className="one-piece-secret-message" data-kind={kind} id={panelId} role="dialog" aria-label={secret.title}>
-      <div className="secret-message-top"><span>{kind === "nami" ? "Navigator · Straw Hat crew" : `One Piece · ${secret.number} / 03`}</span><button type="button" onClick={close} aria-label={kind === "nami" ? "Close project chart" : "Close Easter egg"}>×</button></div>
+      <div className="secret-message-top"><span>{kind === "nami" ? "Navigator · Straw Hat crew" : `One Piece · ${secret.number} / 03`}</span><button type="button" onClick={close} aria-label={kind === "nami" ? "Close navigator" : "Close Easter egg"}>×</button></div>
       <p className="secret-message-title">{secret.title}</p>
       <p>{secret.message}</p>
-      {kind === "nami" && <nav className="nami-routes" aria-label="Choose a project route">
-        <a href="/projects/tcg-shelf">One Piece TCG Shelf <small>Read the engineering case study</small></a>
-        <a href="/castle#all-projects" onClick={() => setOpen(false)}>Explore the project map <small>Choose your own level</small></a>
+      {kind === "nami" && <nav className="nami-routes" aria-label="Choose a destination">
+        <a href="/castle">Castle → Projects</a>
+        <a href="/contact">Pipe → Contact</a>
+        <a href="/player-stats">Player → About me</a>
       </nav>}
-    </div>, document.body)}
+    </div>, kind === "nami" && root.current ? root.current : document.body)}
   </div>;
 }
