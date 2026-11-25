@@ -2,11 +2,11 @@
 
 // Aceternity UI / Manu Arora: CLI-installed expandable-card-demo-standard.
 // Original source: vendor/ui/expandable-card-demo-standard.json.
-import { type CSSProperties } from "react";
+import { useEffect, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
 import { projects } from "@/data/projects";
 import styles from "./expandable-projects.module.css";
 
@@ -20,6 +20,31 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
   const active = open ? projects[currentIndex] : null;
   const reducedMotion = useReducedMotion();
   const reveal = !reducedMotion;
+  const rotateX = useSpring(0, { stiffness: 260, damping: 24 });
+  const rotateY = useSpring(0, { stiffness: 260, damping: 24 });
+  useEffect(() => {
+    if (!open || reducedMotion) { rotateX.jump(0); rotateY.jump(0); }
+  }, [open, reducedMotion, rotateX, rotateY]);
+  function release() { rotateX.set(0); rotateY.set(0); }
+  function tilt(event: PointerEvent<HTMLDivElement>) {
+    if (reducedMotion || !event.isPrimary) return;
+    if (event.pointerType !== "mouse" &&
+        (!event.buttons || !(event.target instanceof Element && event.target.closest("[data-card-art]")))) return;
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const axis = (value: number) => Math.max(-1, Math.min(1, value * 2 - 1));
+    const x = (event.clientX - bounds.left) / bounds.width;
+    const y = (event.clientY - bounds.top) / bounds.height;
+    const face = event.currentTarget;
+    face.style.setProperty("--foil-x", `${x * face.clientWidth}px`);
+    face.style.setProperty("--foil-y", `${y * face.clientHeight}px`);
+    face.dataset.foil = "active";
+    rotateY.set(axis(x) * 13);
+    rotateX.set(-axis(y) * 9);
+  }
+  function leaveCard(event: PointerEvent<HTMLDivElement>) {
+    delete event.currentTarget.dataset.foil;
+    release();
+  }
   const revealStyle = {
     "--deal-x": `${revealOffset.x}px`,
     "--deal-y": `${revealOffset.y}px`,
@@ -35,23 +60,25 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
             <Dialog.Content asChild forceMount onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
               <motion.div className={styles.dialog} data-map="true" data-reveal={reveal || undefined} style={reveal ? revealStyle : undefined} transition={{ duration: reducedMotion ? 0 : 0.25 }}>
                 {reveal && <div aria-hidden="true" className={styles.cardBack}><span><Image src="/worlds/home-magicpixel/castle.png" alt="" width={80} height={76} /></span></div>}
-                <div className={styles.face}>
+                <motion.div className={styles.face} style={{ rotateX, rotateY }}
+                  transformTemplate={(angles, transform) => parseFloat(String(angles.rotateX)) || parseFloat(String(angles.rotateY)) ? `perspective(900px) ${transform}` : "none"}
+                  onPointerEnter={tilt} onPointerMove={tilt} onPointerLeave={leaveCard} onPointerCancel={leaveCard}
+                  onPointerUp={event => { if (event.pointerType !== "mouse") leaveCard(event); }} onFocusCapture={release}>
                 <div className={styles.dialogBar}>
-                  <span className={styles.meta}>No. {String(currentIndex + 1).padStart(2, "0")} · {active.year}</span>
-                  <Dialog.Close className={styles.close} aria-label="Close project details">Close ×</Dialog.Close>
+                  <span className={styles.levelStamp}><Image src="/worlds/home-magicpixel/castle.png" alt="" width={26} height={25} />World 02 · Level {String(currentIndex + 1).padStart(2, "0")}</span>
+                  <Dialog.Close className={styles.close} aria-label="Close project details">×</Dialog.Close>
                 </div>
                 <div className={styles.scroll}>
-                  <motion.div className={styles.heroImage}>
-                    <Image src={active.image} alt={active.imageAlt} width={800} height={450} className={styles.image} />
-                  </motion.div>
+                  <header className={styles.artwork}>
+                    <Dialog.Title className={styles.cardName}>{active.title}</Dialog.Title>
+                    <div className={styles.artPlate} data-card-art="">
+                      <Image src={active.image} alt={active.imageAlt} draggable={false} width={800} height={450} sizes="(max-width: 464px) 94vw, 434px" className={styles.image} />
+                    </div>
+                    <p className={styles.typeLine}>{active.category} · {active.year}</p>
+                  </header>
                   <div className={styles.body}>
-                    <motion.p className={styles.meta}>{active.category}</motion.p>
-                    <Dialog.Title asChild><motion.h3 className={styles.dialogTitle}>{active.title}</motion.h3></Dialog.Title>
                     <Dialog.Description className={styles.summary}>{active.summary}</Dialog.Description>
                     <ul className={styles.tags} aria-label="Technologies">{active.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
-                    <h4 className={styles.subheading}>Engineering highlights</h4>
-                    <ul className={styles.highlights}>{active.highlights.map(item => <li key={item}>{item}</li>)}</ul>
-                    {active.detail && <p className={styles.summary}>{active.detail}</p>}
                     <div className={styles.actions}>
                       {active.link ? <a href={active.link} target="_blank" rel="noopener noreferrer">{active.linkLabel} ↗</a> : <p className={styles.status}>{active.status}</p>}
                       {active.id === "pinball" && <a href="https://www.linkedin.com/feed/update/urn:li:activity:7453827527732539392/" target="_blank" rel="noopener noreferrer">Watch showcase ↗</a>}
@@ -59,9 +86,14 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
                       {active.id === "tcg-shelf" && <a href="https://github.com/Vizzaq23/TCG" target="_blank" rel="noopener noreferrer">Source code ↗</a>}
                       {active.id === "tcg-shelf" && <Link href="/projects/tcg-shelf">Engineering case study →</Link>}
                     </div>
+                    <details className={styles.notes}>
+                      <summary>Engineering notes</summary>
+                      <ul className={styles.highlights}>{active.highlights.map(item => <li key={item}>{item}</li>)}</ul>
+                      {active.detail && <p className={styles.summary}>{active.detail}</p>}
+                    </details>
                   </div>
                 </div>
-                </div>
+                </motion.div>
               </motion.div>
             </Dialog.Content>
           </Dialog.Portal>

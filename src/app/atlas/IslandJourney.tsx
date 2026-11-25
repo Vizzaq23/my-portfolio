@@ -54,7 +54,7 @@ export default function IslandJourney() {
     const returning = previousView.current === 'project' && view !== 'project';
     previousView.current = view;
     if (returning) {
-      const level = document.querySelector<HTMLButtonElement>(`.atlas-world .project-level[aria-pressed="true"]`);
+      const level = document.querySelector<HTMLAnchorElement>(`.atlas-world [data-island="${project.id}"]`);
       const target = view === 'map' ? level : returnTrigger.current === 'doorway' ? doorway.current : entrance.current;
       // The prior screen is remounted, so use its corresponding new control.
       (returnElement.current?.isConnected ? returnElement.current : target)?.focus({ preventScroll: true });
@@ -63,10 +63,11 @@ export default function IslandJourney() {
       heading.current?.focus({ preventScroll: true });
       window.scrollTo({ top: 0, behavior: 'instant' });
     }
-  }, [view, selected]);
+  }, [view, selected, project.id]);
 
   function navigate(next: View, index = selected, trigger: 'doorway' | 'explore' = 'explore') {
     if (next === 'project') {
+      if (view === 'map') history.replaceState(history.state, '', `#map/${projects[index].id}`);
       returnView.current = view;
       returnScroll.current = window.scrollY;
       returnElement.current = document.activeElement as HTMLElement;
@@ -94,16 +95,8 @@ export default function IslandJourney() {
     </section>}
     {view === 'map' && <section className="atlas-overview" aria-label="All project islands">
       <div className="atlas-map-toolbar"><h1 ref={heading} tabIndex={-1}>Explore the islands</h1><a href="#island/pinball" className="atlas-text-link" onClick={event => { event.preventDefault(); navigate('island', pinballIndex); }}>Pinball arcade ↗</a></div>
-      <div onClick={event => {
-        if ((event.target as HTMLElement).closest('a[href="#project-details"]')) {
-          event.preventDefault();
-          navigate(selected === pinballIndex ? 'island' : 'project');
-        }
-      }}><ProjectWorldMap currentIndex={selected} onSelect={index => {
-        setSelected(index);
-        history.replaceState(null, '', `#map/${projects[index].id}`);
-      }} /></div>
-      <div className="atlas-directory"><h2>Take a direct route</h2><p>Every project is also available here. No movement or animation required.</p><ul>{projects.map((item, index) => <li key={item.id}><a href={`#project/${item.id}`} onClick={event => { event.preventDefault(); navigate('project', index); }}><span>{String(index + 1).padStart(2, '0')}</span>{item.title}<span aria-hidden="true">↗</span></a></li>)}</ul></div>
+      <ProjectWorldMap currentIndex={selected} returnedId={previousView.current === 'project' ? project.id : undefined}
+        onOpen={(index) => navigate('project',index)} />
     </section>}
     {view === 'project' && <article className="atlas-project" id="project-details">
       <div className="atlas-case-top"><a className="atlas-button atlas-button-secondary" href={`#${returnView.current}/${project.id}`} onClick={event => { event.preventDefault(); navigate(returnView.current); }}>← Back to {returnView.current === 'island' ? 'the island' : 'the map'}</a><span className="atlas-eyebrow">Level {String(selected + 1).padStart(2, '0')} / {project.year}</span></div>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { advanceAlongRoute, levelDistance, positionOnRoute } from "@/lib/project-map-route";
+import { itinerary, redirect, type MapPoint } from "@/lib/project-map-route";
 
 /** Classic Chopper: pink doctor hat, white X, antlers, and a blue nose. */
 function ChopperRunner() {
@@ -56,85 +56,49 @@ function ChopperRunner() {
   );
 }
 
-export default function ProjectMapRunner({ levelId }: { levelId: string }) {
-  const layer = useRef<HTMLDivElement>(null);
+export default function ProjectMapRunner({ levelId, onArrive, startId, snap }: { levelId: string; startId:string; snap:boolean; onArrive: (id: string) => void }) {
   const runner = useRef<HTMLDivElement>(null);
-  const travelled = useRef(levelDistance(levelId));
-  const selectTarget = useRef<((distance: number) => void) | null>(null);
-  const initial = positionOnRoute(travelled.current);
-
+  const start = itinerary(startId);
+  const spawn = start.at(-1)!;
+  const position = useRef<MapPoint>(spawn);
+  const walked = useRef<MapPoint[]>(start);
+  const arrive = useRef(onArrive);
+  useEffect(() => { arrive.current = onArrive; }, [onArrive]);
   useEffect(() => {
-    const element = runner.current;
-    const track = layer.current;
-    if (!element || !track) return;
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let target = travelled.current;
-    let frame = 0;
-    let previous = 0;
-    let elapsed = 0;
-    let visible = false;
-    let hopHeight = 32;
-
-    const paint = (moving: boolean, direction?: number) => {
-      const position = positionOnRoute(travelled.current);
-      element.style.left = `${position.x}%`;
-      element.style.top = `${position.y}%`;
-      element.style.setProperty("--map-hop", `${position.hop * hopHeight}px`);
-      element.dataset.moving = String(moving);
-      element.dataset.pose = moving ? (position.hop > .12 ? "3" : String(Math.floor(elapsed / 105) % 4)) : "1";
-      if (moving && direction) element.dataset.facing = position.facing * direction < 0 ? "left" : "right";
-    };
-    const tick = (now: number) => {
-      const delta = previous ? Math.min(now - previous, 48) : 0;
-      previous = now;
-      elapsed += delta;
-      const direction = Math.sign(target - travelled.current);
-      travelled.current = advanceAlongRoute(travelled.current, target, delta / 1000);
-      const moving = travelled.current !== target;
-      paint(moving, direction);
-      if (moving) frame = requestAnimationFrame(tick);
-      else frame = 0;
-    };
-    const sync = () => {
-      cancelAnimationFrame(frame);
-      frame = 0;
-      previous = 0;
-      if (motion.matches || document.documentElement.dataset.sceneryPaused === "true") {
-        travelled.current = target;
-        paint(false);
-      } else if (visible && !document.hidden && travelled.current !== target) {
-        frame = requestAnimationFrame(tick);
-      } else paint(travelled.current !== target);
-    };
-    selectTarget.current = (destination) => { target = destination; sync(); };
-    const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
-    observer.observe(track);
-    const resize = new ResizeObserver(() => { hopHeight = Math.min(40, track.clientWidth * .075); paint(travelled.current !== target); });
-    resize.observe(track);
-    motion.addEventListener("change", sync);
-    const sceneryObserver = new MutationObserver(sync);
-    sceneryObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scenery-paused"] });
-    document.addEventListener("visibilitychange", sync);
-    paint(false);
-    return () => {
-      cancelAnimationFrame(frame);
-      observer.disconnect();
-      resize.disconnect();
-      motion.removeEventListener("change", sync);
-      sceneryObserver.disconnect();
-      document.removeEventListener("visibilitychange", sync);
-      selectTarget.current = null;
-    };
-  }, []);
-
-  useEffect(() => { selectTarget.current?.(levelDistance(levelId)); }, [levelId]);
-
-  return (
-    <div ref={layer} className="project-map-runner-layer" aria-hidden="true">
-      <div ref={runner} className="project-map-runner" data-moving="false" data-pose="1" data-facing="right" style={{ left: `${initial.x}%`, top: `${initial.y}%` }}>
-        <span className="map-runner-shadow" />
-        <div className="map-runner-lift"><div className="map-runner-facing"><ChopperRunner /></div></div>
-      </div>
-    </div>
-  );
+    const sprite = runner.current;
+    if (!sprite) return;
+    const destination = itinerary(levelId);
+    const steps = redirect(walked.current, destination, position.current);
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let frame = 0, last = 0;
+    function paint(p: MapPoint) {
+      position.current = p;
+      sprite!.style.left = (p[0]/8.4) + "%";
+      sprite!.style.top = (p[1]/5.6) + "%";
+    }
+    function tick(now: number) {
+      const instant = snap || reduced.matches || document.documentElement.dataset.sceneryPaused === "true";
+      let budget = instant ? Infinity : Math.min(80,now-(last || now))*0.26;
+      last = now;
+      while (steps.length) {
+        const target = steps[0], [x,y] = position.current;
+        const dx = target[0]-x, dy = target[1]-y, length = Math.hypot(dx,dy);
+        if (dx) sprite!.dataset.facing = dx<0 ? "left" : "right";
+        if (budget < length) { paint([x+dx*budget/length,y+dy*budget/length]); break; }
+        paint(target); budget -= length; steps.shift();
+        const index = walked.current.indexOf(target);
+        if (index >= 0) walked.current.length = index+1;
+        else walked.current.push(target);
+      }
+      sprite!.dataset.moving = String(!!steps.length);
+      sprite!.dataset.pose = steps.length ? String(Math.floor(now/115)%4) : "1";
+      if (steps.length) frame = requestAnimationFrame(tick);
+      else if (!["dock","landing","gate"].includes(levelId)) arrive.current(levelId);
+    }
+    const timer = window.setTimeout(()=>{ frame=requestAnimationFrame(tick); },levelId==="landing" && !reduced.matches ? 340 : 0);
+    return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
+  }, [levelId,snap]);
+  return <div aria-hidden="true" className="project-map-runner-layer"><div ref={runner} className="project-map-runner" data-moving="false" data-pose="1" style={{left:spawn[0]/8.4+"%",top:spawn[1]/5.6+"%"}}>
+    <span className="map-runner-shadow"/><div className="map-runner-lift"><div className="map-runner-facing"><ChopperRunner/></div></div>
+  </div></div>;
 }

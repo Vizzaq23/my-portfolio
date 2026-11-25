@@ -4,6 +4,17 @@ export function createCastleWater(wet: Uint8Array, width: number, height: number
   const velocity = new Float32Array(wet.length);
   const pixels = new Uint8Array(wet.length * 4);
   const neighbors = new Int32Array(wet.length * 4);
+  // Distance in simulation cells to the nearest island, stored in the blue channel.
+  const distance = Uint8Array.from(wet, value => value ? 16 : 0);
+  for (let i = 0; i < wet.length; i++) {
+    if (i % width) distance[i] = Math.min(distance[i], distance[i - 1] + 1);
+    if (i >= width) distance[i] = Math.min(distance[i], distance[i - width] + 1);
+  }
+  for (let i = wet.length - 1; i >= 0; i--) {
+    if (i % width < width - 1) distance[i] = Math.min(distance[i], distance[i + 1] + 1);
+    if (i + width < wet.length) distance[i] = Math.min(distance[i], distance[i + width] + 1);
+    pixels[i * 4 + 2] = distance[i] * 15;
+  }
   // Mirror the center height across solid faces: zero normal flux at a cliff.
   for (let i = 0; i < wet.length; i++) {
     const x = i % width;

@@ -11,17 +11,38 @@ const fragment = `precision mediump float;
 varying vec2 uv;
 uniform sampler2D art;
 uniform sampler2D field;
+uniform float time;
+// Local coordinates follow each painted chute from its lip to the plunge pool.
+float waterfall(vec2 lip, vec2 foot, float halfWidth){
+  if (abs(uv.x-foot.x)>halfWidth*1.8 || uv.y<lip.y || uv.y>foot.y+.015) return 0.;
+  float t=(uv.y-lip.y)/(foot.y-lip.y);
+  float across=(uv.x-mix(lip.x,foot.x,clamp(t,0.,1.)))/halfWidth;
+  float sheet=(1.-smoothstep(.70,1.,abs(across)))*smoothstep(0.,.08,t)*(1.-smoothstep(.93,1.,t));
+  float strands=.5+.5*sin(across*16.+sin(t*8.-time*5.));
+  float pulse=.5+.5*sin(t*29.-time*12.+strands*4.);
+  vec2 pool=(uv-foot)/vec2(halfWidth*1.7,.015);
+  float radius=length(pool);
+  float splash=(1.-smoothstep(.15,1.,radius))*max(0.,sin(radius*15.-time*6.));
+  return sheet*(.12+.64*strands*pulse)+.60*splash;
+}
 void main(){
   vec4 sampleField=texture2D(field,uv);
   float water=smoothstep(.60,.99,sampleField.a);
-  if(water==0.) discard;
+  float falls=waterfall(vec2(.037,.467),vec2(.029,.578),.015)
+             +waterfall(vec2(.940,.430),vec2(.930,.546),.020);
+  if(water==0. && falls<.001) discard;
   vec2 slope=(sampleField.rg-vec2(128./255.))*2.;
-  vec2 bent=uv+slope*vec2(.009,.013)*water;
+  float swell=sin(uv.y*105.+uv.x*28.-time*2.4+sin(uv.x*21.));
+  vec2 bent=uv+(slope*vec2(.009,.013)+vec2(.0015,.0022)*swell)*water;
   float safeShore=smoothstep(.60,.99,texture2D(field,bent).a);
   vec3 base=texture2D(art,mix(uv,bent,safeShore)).rgb;
   float sun=dot(slope,vec2(.6,-.8));
   vec3 lit=base*(1.+sun*.48)+vec3(.73,.87,1.)*max(0.,sun)*.23;
-  gl_FragColor=vec4(lit,water);
+  float shore=sampleField.b*17.;
+  float crest=.5+.5*cos(shore*2.1+time*3.3+sin(uv.x*96.+uv.y*71.));
+  float foam=(1.-smoothstep(.4,5.,shore))*smoothstep(.49,.97,crest+sun*.3);
+  lit=mix(lit,vec3(.78,.95,.96),foam*.68*water);
+  gl_FragColor=vec4(mix(lit,vec3(.90,.98,1.),falls),max(water,step(.001,falls)));
 }`;
 
 function loadImage(src: string): Promise<HTMLImageElement> {
@@ -44,6 +65,8 @@ export default function MapWaveSurface({ children, artwork }: { children: ReactN
     let disposed = false, visible = false, ready = false, frame = 0, last = 0, bank = 0;
     let simulation: ReturnType<typeof createCastleWater>;
     let width = 0, height = 0;
+    let waterTime = 0;
+    let timeUniform: WebGLUniformLocation | null = null;
     function allowed() {
       return ready && visible && !document.hidden && !reduced.matches &&
         document.documentElement.dataset.sceneryPaused !== "true" &&
@@ -52,10 +75,13 @@ export default function MapWaveSurface({ children, artwork }: { children: ReactN
     function paint(now: number) {
       frame = 0;
       if (!allowed()) return;
-      bank += last ? Math.min((now-last)/1000,.1) : 1/30;
+      const delta = last ? (now-last)/1000 : 1/30;
+      waterTime += delta;
+      bank += Math.min(delta,.1);
       last = now;
       if (bank >= 1/30) {
         while (bank >= 1/60) { simulation.step(); bank -= 1/60; }
+        gl!.uniform1f(timeUniform,waterTime);
         gl!.activeTexture(gl!.TEXTURE1);
         gl!.texSubImage2D(gl!.TEXTURE_2D,0,0,0,width,height,gl!.RGBA,gl!.UNSIGNED_BYTE,simulation.normals());
         gl!.clear(gl!.COLOR_BUFFER_BIT);
@@ -109,6 +135,7 @@ export default function MapWaveSurface({ children, artwork }: { children: ReactN
       gl.linkProgram(program);
       if (!gl.getProgramParameter(program,gl.LINK_STATUS)) return;
       gl.useProgram(program);
+      timeUniform=gl.getUniformLocation(program,"time");
       gl.bindBuffer(gl.ARRAY_BUFFER,buffer);
       gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
       const position=gl.getAttribLocation(program,"position");

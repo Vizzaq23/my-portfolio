@@ -1,32 +1,37 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import ProjectCard from "@/components/expandable-card-demo-standard";
 import ProjectWorldMap from "@/components/ProjectWorldMap";
+import { projects } from "@/data/projects";
 
 export default function Projects() {
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const origin = useRef<HTMLButtonElement | null>(null);
-  const [revealOffset, setRevealOffset] = useState({ x: 0, y: 0 });
-  const [open, setOpen] = useState(false);
-  function openCard(index: number, button: HTMLButtonElement) {
-    origin.current = button;
-    const marker = button.querySelector(".project-level-disc") ?? button;
-    const rect = marker.getBoundingClientRect();
-    setRevealOffset({
-      x: rect.left + rect.width / 2 - document.documentElement.clientWidth / 2,
-      y: rect.top + rect.height / 2 - window.innerHeight / 2,
-    });
-    setCurrentIndex(index);
-    setOpen(true);
+  const [currentIndex,setIndex] = useState(0);
+  const [open,setOpen] = useState(false);
+  const [offset,setOffset] = useState({x:0,y:0});
+  const origin = useRef<HTMLAnchorElement|null>(null);
+  useEffect(()=>{
+    const read = () => {
+      const index=projects.findIndex(project=>location.hash==="#project/"+project.id);
+      setOpen(index!==-1);
+      if(index!==-1) { setIndex(index); origin.current=document.querySelector(`[data-island="${projects[index].id}"]`); }
+    };
+    read(); window.addEventListener("hashchange",read); window.addEventListener("popstate",read);
+    return ()=>{ window.removeEventListener("hashchange",read); window.removeEventListener("popstate",read); };
+  },[]);
+  function openCard(index:number,link:HTMLAnchorElement) {
+    origin.current=link;
+    const r=link.getBoundingClientRect();
+    setOffset({x:r.left+r.width/2-document.documentElement.clientWidth/2,y:r.top+r.height/2-window.innerHeight/2});
+    history.pushState({...history.state,fromProjectMap:true},"",link.href);
+    setIndex(index); setOpen(true);
   }
-  return (
-    <section className="project-world relative" aria-labelledby="projects-heading">
-      <div id="all-projects" className="scroll-mt-20" tabIndex={-1}>
-        <ProjectWorldMap currentIndex={currentIndex} onSelect={setCurrentIndex} onOpen={openCard} />
-      </div>
-      <ProjectCard currentIndex={currentIndex} open={open} revealOffset={revealOffset}
-        onClose={() => setOpen(false)} restoreFocus={() => origin.current?.focus({ preventScroll: true })} />
-    </section>
-  );
+  function closeCard() {
+    if(history.state?.fromProjectMap) history.back();
+    else { history.replaceState(history.state,"",location.pathname+location.search); setOpen(false); }
+  }
+  return <section className="project-world relative" aria-labelledby="projects-heading">
+    <div id="all-projects"><ProjectWorldMap currentIndex={currentIndex} onOpen={openCard}/></div>
+    <ProjectCard currentIndex={currentIndex} open={open} revealOffset={offset} onClose={closeCard} restoreFocus={()=>origin.current?.focus({preventScroll:true})}/>
+  </section>;
 }
