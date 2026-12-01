@@ -50,3 +50,21 @@
   .retro-overworld { height: 210px; }
   #top .level-castle { width: 116px; }
 }
+
+#top { isolation: isolate; }
+#top .ny-sky { position: absolute; inset: 0; z-index: -2; pointer-events: none; }
+#top .hero-sun { display: block; z-index: -1; right: auto; }
+#top .ny-clock {
+  position: absolute;
+  top: 5.25rem;
+  right: clamp(1rem, 4vw, 4rem);
+  z-index: 5;
+  padding: .55rem .75rem;
+  border: 2px solid #d5be7e;
+  background: #123147;
+  color: #fff0bc;
+  box-shadow: 3px 3px #173e55;
+  font: 10px/1.6 var(--font-pixel), monospace;
+  font-variant-numeric: tabular-nums;
+}
+#top .level-hint { color: white; text-shadow: 0 1px 3px #102033, 0 0 4px #102033; }
