@@ -34,6 +34,8 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
     let router:ReturnType<typeof createSailingRouter>|undefined,route:MapPoint[]=[],routeAim:MapPoint=[Infinity,Infinity],lastRoute=-Infinity;
     let smoothAim:MapPoint|undefined,mouseThrottle=0;
     let cameraX:CameraAxis|undefined,cameraY:CameraAxis|undefined,writtenX=0,writtenY=0;
+    let boardWidth=0,manualCamera=false;
+    const mapTouches=new Set<number>();
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
     const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;setVisible(active);if(!active)keys.current.clear();},{threshold:.15});
     observer.observe(view);
@@ -45,8 +47,13 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
       const x=Math.max(area.left,Math.min(area.right,position.current[0]));
       const y=Math.max(area.top,Math.min(area.bottom,position.current[1]));
       if(navigable(x,y,area)){position.current=[x,y];motion.current={...motion.current,x,y};}
-      view.scrollLeft=board.offsetLeft+position.current[0]/840*board.offsetWidth-view.clientWidth/2;
-      cameraX=undefined;cameraY=undefined;
+      // Mobile browser chrome changes viewport height while scrolling. Only
+      // recenter for initial layout or a real map-scale/width change.
+      if(boardWidth!==board.offsetWidth){
+        view.scrollLeft=board.offsetLeft+position.current[0]/840*board.offsetWidth-view.clientWidth/2;
+        cameraX=undefined;cameraY=undefined;
+        boardWidth=board.offsetWidth;
+      }
     });
     resize.observe(board);resize.observe(view);
     const blocked=()=>document.hidden||!!document.querySelector('[role="dialog"]');
@@ -60,7 +67,12 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
     };
     const clear=()=>{releasePointer();keys.current.clear();motion.current.vx=0;motion.current.vy=0;};
     const pointerDown=(event:PointerEvent)=>{
-      if(!active||blocked()||event.button!==0||!event.isPrimary||event.pointerType==="touch")return;
+      if((event.target as Element).closest('[aria-label="Boat controls"]'))return;
+      if(event.pointerType==="touch"){
+        mapTouches.add(event.pointerId);manualCamera=true;
+        clear();return;
+      }
+      if(!active||blocked()||event.button!==0||!event.isPrimary)return;
       if((event.target as Element).closest('a,button,input,select,textarea,[role="dialog"],[aria-label="Boat controls"]'))return;
       event.preventDefault();
       view.focus({preventScroll:true});
@@ -74,7 +86,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
       if(!(event.buttons&1)){releasePointer();return;}
       pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY};
     };
-    const pointerUp=(event:PointerEvent)=>{if(pointer.current?.id===event.pointerId)releasePointer();};
+    const pointerUp=(event:PointerEvent)=>{mapTouches.delete(event.pointerId);if(pointer.current?.id===event.pointerId)releasePointer();};
     const down=(event:KeyboardEvent)=>{
       if(!active||blocked()||event.ctrlKey||event.metaKey||event.altKey)return;
       const focused=document.activeElement;
@@ -130,7 +142,9 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
       position.current=[x,y];
       moved=x!==prevX||y!==prevY;
       if(moved)lastSteer=time;
-      const following=active&&!blocked()&&time-lastSteer<1800;
+      // A swipe owns the camera until the next deliberate steering input.
+      if(!mapTouches.size&&(keys.current.size||pointer.current))manualCamera=false;
+      const following=active&&!blocked()&&!manualCamera&&time-lastSteer<1800;
       element.dataset.following=String(following);
       if(following){
         // Preserve subpixel spring state instead of feeding rounded scroll values
@@ -180,9 +194,9 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
       frame=requestAnimationFrame(tick);
     }
     window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);document.addEventListener("visibilitychange",clear);
-    view.addEventListener("pointerdown",pointerDown);view.addEventListener("pointermove",pointerMove);view.addEventListener("pointerup",pointerUp);view.addEventListener("pointercancel",pointerUp);view.addEventListener("lostpointercapture",pointerUp);
+    view.addEventListener("pointerdown",pointerDown);view.addEventListener("pointermove",pointerMove);window.addEventListener("pointerup",pointerUp);window.addEventListener("pointercancel",pointerUp);view.addEventListener("lostpointercapture",pointerUp);
     frame=requestAnimationFrame(tick);
-    return()=>{clear();cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",clear);view.removeEventListener("pointerdown",pointerDown);view.removeEventListener("pointermove",pointerMove);view.removeEventListener("pointerup",pointerUp);view.removeEventListener("pointercancel",pointerUp);view.removeEventListener("lostpointercapture",pointerUp);};
+    return()=>{clear();cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",clear);view.removeEventListener("pointerdown",pointerDown);view.removeEventListener("pointermove",pointerMove);window.removeEventListener("pointerup",pointerUp);window.removeEventListener("pointercancel",pointerUp);view.removeEventListener("lostpointercapture",pointerUp);};
   },[viewport]);
   const destination=ports.find(port=>port.id===near);
 

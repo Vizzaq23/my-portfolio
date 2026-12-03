@@ -1,5 +1,5 @@
 import sceneryStyles from "./playable-hero.module.css";
-import { IconBuildingCastle, IconArrowUpRight } from "@tabler/icons-react";
+import { IconBuildingCastle, IconArrowUpRight, IconBriefcase, IconCode, IconSchool } from "@tabler/icons-react";
 import ScrambleReveal from "@/components/ScrambleReveal";
 
 import styles from "@/app/home-refresh.module.css";
@@ -37,15 +37,15 @@ export default function HeroProfile() {
         </div>
         <dl>
           <div>
-            <dt>Sentari AI</dt>
+            <dt><IconBriefcase size={20} stroke={1.8} aria-hidden="true" />Sentari AI</dt>
             <dd><span>Software Engineering Intern · 2025</span><p>Helped build a platform serving <strong>500+ active users.</strong></p></dd>
           </div>
           <div>
-            <dt>Tools I build with</dt>
+            <dt><IconCode size={20} stroke={1.8} aria-hidden="true" />Tools I build with</dt>
             <dd><p>TypeScript · React · Next.js<br />Python · C# · SQL</p><span>Full-stack apps &amp; game systems</span></dd>
           </div>
           <div>
-            <dt>B.S. Computer Engineering</dt>
+            <dt><IconSchool size={20} stroke={1.8} aria-hidden="true" />B.S. Computer Engineering</dt>
             <dd><span>Sacred Heart University · 2026</span></dd>
           </div>
         </dl>

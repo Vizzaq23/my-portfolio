@@ -22,7 +22,6 @@ function position(island: Island): CSSProperties {
 export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballReveal}: Props) {
   const [pinballHits,setPinballHits] = useState(0);
   const [target,setTarget] = useState(returnedId || "gate");
-  const [near,setNear] = useState("gate");
   const [sound,setSound] = useState(false);
   const [music,setMusic] = useState(false);
   const [closeUp,setCloseUp] = useState(true);
@@ -79,7 +78,6 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0) return;
     event.preventDefault();
     const id = projects[index].id;
-    if (near !== id) { setTarget(id); return; }
     if (pinballReveal && id === "pinball") {
       setPinballHits(count => count+1);
       if (sound && audio.current) {
@@ -140,7 +138,7 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
             <button type="button" aria-label="Map sound" aria-pressed={sound} onClick={()=>{audio.current?.pause();setSound(!sound);}}>Effects {sound?"on":"off"}</button>
           </div>
           <p>Hold the mouse on the water to steer toward your cursor; release to slow down. WASD / arrows also sail · Space brakes · E docks. On touchscreens, use Steer and swipe the map to look around.</p>
-        </>} onNear={id=>{setNear(id);if(id)visit(id);}} onDock={id=>{
+        </>} onNear={id=>{if(id)visit(id);}} onDock={id=>{
           const link=viewport.current?.querySelector<HTMLAnchorElement>(`[data-island="${id}"]`);
           link?.click();
         }}/>
