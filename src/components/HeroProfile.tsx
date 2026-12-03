@@ -5,7 +5,6 @@ import ScrambleReveal from "@/components/ScrambleReveal";
 import styles from "@/app/home-refresh.module.css";
 import HeroRender from "@/components/HeroRender";
 import TitleCardEffects from "./TitleCardEffects";
-import TitleCardSkills from "./TitleCardSkills";
 import cardStyles from "./title-card.module.css";
 
 export default function HeroProfile() {
@@ -32,17 +31,24 @@ export default function HeroProfile() {
         <a href="/contact" className={styles.availabilityButton}><span className={styles.availabilityDot} aria-hidden="true" />Open to software engineering roles<IconArrowUpRight size={16} stroke={1.8} aria-hidden="true" /></a>
         <p className={`${styles.location} hero-location`}><ScrambleReveal text="NYC · Long Island · Remote" /></p>
       </div>
-      <aside className="hero-proof" aria-label="Engineering at a glance">
-        <div>
+      <aside className={`hero-proof ${styles.profileDetails}`} aria-label="Engineering at a glance">
         <div className={styles.profileHeader}>
-          <p className={styles.proofTitle}><ScrambleReveal text="A little about the player" /></p>
+          <p className={styles.proofTitle}>A little about me</p>
         </div>
         <dl>
-          <div><dt><ScrambleReveal text="Production experience" /></dt><dd><strong><ScrambleReveal text="Sentari AI" /></strong><span><ScrambleReveal text="Software Engineering Intern · 2025" /></span><span><ScrambleReveal text="Contributed to a platform serving 500+ active users." /></span></dd></div>
-          <div><dt><ScrambleReveal text="Core stack" /></dt><dd><TitleCardSkills /></dd></div>
-          <div><dt><ScrambleReveal text="Engineering foundation" /></dt><dd><strong><ScrambleReveal text="B.S. Computer Engineering" /></strong><span><ScrambleReveal text="Sacred Heart University · 2026" /></span></dd></div>
+          <div>
+            <dt>Sentari AI</dt>
+            <dd><span>Software Engineering Intern · 2025</span><p>Helped build a platform serving <strong>500+ active users.</strong></p></dd>
+          </div>
+          <div>
+            <dt>Tools I build with</dt>
+            <dd><p>TypeScript · React · Next.js<br />Python · C# · SQL</p><span>Full-stack apps &amp; game systems</span></dd>
+          </div>
+          <div>
+            <dt>B.S. Computer Engineering</dt>
+            <dd><span>Sacred Heart University · 2026</span></dd>
+          </div>
         </dl>
-        </div>
       </aside>
     </HeroRender>
   );
