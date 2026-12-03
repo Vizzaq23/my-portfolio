@@ -381,3 +381,11 @@
 .hero:global(#top) .profileDetails dd strong { font-size:inherit; font-weight:600; }
 .hero:global(#top) :global(.hero-description) { font-weight:500; font-size:17px; }
 .hero:global(#top) .roleTitle { font-weight:800; }
+
+/* Midnight Bloom ink: stronger separation from the animated dither. */
+.hero:global(#top) .heroCopy { --home-ink:#0a0a1f; --home-muted:#0a0a1f; }
+.hero:global(#top) .heroCopy :global(.hero-description),
+.hero:global(#top) .heroCopy .roleTitle,
+.hero:global(#top) .heroCopy .roleScope,
+.hero:global(#top) .heroCopy .location,
+.hero:global(#top) .heroCopy :global(.hero-contact-link) { color:var(--home-ink); }
