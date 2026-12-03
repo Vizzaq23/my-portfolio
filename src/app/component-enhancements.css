@@ -34,3 +34,19 @@
 @media (forced-colors: active) {
   .timeline-track, .timeline-beam, .reading-progress { background: Highlight; }
 }
+
+/* Independent scale keeps each control's existing translate and rotate effects. */
+@media (prefers-reduced-motion: no-preference) {
+  :where(button:enabled, a.dev-button, a[role="button"], .site-header nav li a, .site-header a[href="/resume"]):not([aria-disabled="true"]) {
+    transition: scale 110ms ease-out, transform 110ms ease-out, color 140ms, background-color 140ms, box-shadow 140ms;
+  }
+  @media (hover: hover) {
+    :where(button:enabled, a.dev-button, a[role="button"], .site-header nav li a, .site-header a[href="/resume"]):not([aria-disabled="true"]):hover {
+      scale: .97;
+    }
+  }
+  :where(button:enabled, a.dev-button, a[role="button"], .site-header nav li a, .site-header a[href="/resume"]):not([aria-disabled="true"]):active {
+    scale: .92;
+    transition-duration: 65ms;
+  }
+}

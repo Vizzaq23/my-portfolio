@@ -1,0 +1,21 @@
+.scenery{pointer-events:none}.surf{opacity:.55;stroke-dasharray:11 4 3 8}.flag{transform-origin:0 -20px}.tornSail{transform-origin:3px -25px}
+.pixelArt,.reefArt,.rockArt{image-rendering:pixelated}.rockArt{mask-image:linear-gradient(to bottom,#000 72%,#000b 87%,transparent 97%)}.reefArt{opacity:.72;filter:saturate(.82);mask-image:linear-gradient(to bottom,#000 35%,#0009 80%,transparent 100%)}.kingSpray{opacity:0;mix-blend-mode:screen}.kingRing{opacity:.35;mix-blend-mode:screen}.kingFoam{opacity:.65}.kingBody{transform:translateY(0)}
+@media(prefers-reduced-motion:no-preference){
+.wreckDebris{animation:wreckDrift 6s ease-in-out infinite}
+@keyframes wreckDrift{0%,100%{transform:translate(-1px,0) rotate(-2deg)}50%{transform:translate(2px,2px) rotate(2deg)}}
+.kingBody{animation:kingSurface 14s ease-in-out infinite}.kingRing{animation:kingRing 14s ease-out infinite}.kingFoam{animation:kingFoam 14s ease-in-out infinite}.kingSpray{animation:kingSpray 14s ease-out infinite}
+.youngKing :is(.kingBody,.kingRing,.kingFoam,.kingSpray){animation-delay:-7s}
+@keyframes kingSurface{0%,100%{transform:translateY(78px);opacity:.3}23%,58%{transform:translateY(0);opacity:1}38%{transform:translateY(-4px);opacity:1}82%{transform:translateY(48px);opacity:.65}}
+@keyframes kingRing{0%{transform:scale(.6);opacity:0}16%{opacity:.8}48%{transform:scale(1.65);opacity:0}60%{transform:scale(.7);opacity:0}78%{opacity:.5}100%{transform:scale(1.7);opacity:0}}
+@keyframes kingFoam{0%,100%{opacity:.2;stroke-dashoffset:0}20%,65%{opacity:.9;stroke-dashoffset:22}85%{opacity:.5;stroke-dashoffset:35}}
+@keyframes kingSpray{0%,36%,100%{opacity:0;transform:translateY(5px) scale(.65)}12%{opacity:.85;transform:translateY(-7px) scale(1.05)}23%{opacity:.5;transform:translateY(-2px) scale(1.3)}32%{opacity:0;transform:translateY(8px) scale(1.5)}}
+.surf{animation:foam 4.6s ease-in-out infinite}.bob{animation:bob 3.8s ease-in-out infinite}.drift{animation:drift 7s ease-in-out infinite}.flag{animation:flag 2s ease-in-out infinite}.tornSail{animation:flag 3.2s ease-in-out infinite}.ripple{animation:ripple 3.8s ease-out infinite}
+.scenery>g:nth-child(2n) :is(.surf,.bob){animation-delay:-1.8s}
+:global([data-world-active="false"]) .scenery *,:global([data-scenery-paused="true"]) .scenery *{animation-play-state:paused!important}
+@keyframes foam{0%,100%{opacity:.25;stroke-dashoffset:0}50%{opacity:.8;stroke-dashoffset:14}}
+@keyframes bob{0%,100%{transform:translateY(-1px) rotate(-3deg)}50%{transform:translateY(2px) rotate(3deg)}}
+@keyframes drift{0%,100%{transform:translate(-3px,0) rotate(-4deg)}50%{transform:translate(4px,2px) rotate(5deg)}}
+
+@keyframes flag{0%,100%{transform:skewY(-5deg) scaleX(.9)}50%{transform:skewY(6deg) scaleX(1.06)}}
+@keyframes ripple{from{transform:scale(.7);opacity:.7}to{transform:scale(1.5);opacity:0}}
+}

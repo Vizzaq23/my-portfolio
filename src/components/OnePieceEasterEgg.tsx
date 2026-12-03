@@ -19,9 +19,9 @@ const secrets = {
   },
   nami: {
     number: "03",
-    label: "Discover Nami riding Zeus",
-    title: "The forecast: adventure",
-    message: "Nami and Zeus are scouting the next island. Clear skies… for now.",
+    label: "Open Nami’s navigator",
+    title: "Nami’s navigator",
+    message: "“Where to, captain?”",
   },
 } as const;
 
@@ -69,13 +69,19 @@ export default function OnePieceEasterEgg({ kind, placement }: { kind: Secret; p
       aria-controls={open ? panelId : undefined}
       onClick={() => { setDiscovered(true); setOpen((value) => !value); }}
     >
-      <span className="secret-sprite-motion"><OnePieceSprites kind={kind} /></span>
-      <span className="secret-sparkle" aria-hidden="true">✦</span>
+      <span className="secret-sprite-motion">{kind === "nami" ? <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true"><image href="/worlds/home-magicpixel/nami-cloud.png" width="128" height="128" /></svg> : <OnePieceSprites kind={kind} />}</span>
+      {kind === "nami" ? <span className="nami-compass" aria-hidden="true"><i /></span> :
+        <span className="secret-sparkle" aria-hidden="true">✦</span>}
     </button>
-    {open && createPortal(<div ref={message} className="one-piece-secret-message" id={panelId} role="dialog" aria-label={secret.title}>
-      <div className="secret-message-top"><span>One Piece · {secret.number} / 03</span><button type="button" onClick={close} aria-label="Close Easter egg">×</button></div>
+    {open && createPortal(<div ref={message} className="one-piece-secret-message" data-kind={kind} id={panelId} role="dialog" aria-label={secret.title}>
+      <div className="secret-message-top"><span>{kind === "nami" ? "Navigator · Straw Hat crew" : `One Piece · ${secret.number} / 03`}</span><button type="button" onClick={close} aria-label={kind === "nami" ? "Close navigator" : "Close Easter egg"}>×</button></div>
       <p className="secret-message-title">{secret.title}</p>
       <p>{secret.message}</p>
-    </div>, document.body)}
+      {kind === "nami" && <nav className="nami-routes" aria-label="Choose a destination">
+        <a href="/castle">Castle → Projects</a>
+        <a href="/contact">Pipe → Contact</a>
+        <a href="/player-stats">Player → About me</a>
+      </nav>}
+    </div>, kind === "nami" && root.current ? root.current : document.body)}
   </div>;
 }

@@ -1,0 +1,11 @@
+.world.world:global(#top) { isolation: isolate; padding-top: 112px; }
+/* Remove the old fixed daytime light source; the sun now follows NY daylight. */
+.world:global(#top)::before { display: none; }
+.sun { position: absolute; z-index: 0; width: 48px; height: 48px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 0 24px #ffd3a5); }
+.sun :global(.hero-sun) { position: static !important; display: block !important; width: 48px !important; height: 48px !important; animation: none !important; }
+.sun svg { width: 100%; height: 100%; }
+.stars { position: absolute; inset: 0; pointer-events: none; opacity: var(--night); z-index: 0; background-image: radial-gradient(1px 1px at 9% 16%, #e9f4fd 98%, transparent), radial-gradient(2px 2px at 21% 30%, #d7c3d3 98%, transparent), radial-gradient(1px 1px at 37% 10%, #e9f4fd 98%, transparent), radial-gradient(1px 1px at 57% 25%, #e9f4fd 98%, transparent), radial-gradient(2px 2px at 72% 13%, #e9f4fd 98%, transparent), radial-gradient(1px 1px at 91% 40%, #d7c3d3 98%, transparent); background-size: 390px 310px; }
+.world:global(#top) :global(.world-clouds), .world:global(#top) :global(.retro-cloud-drift) { opacity: calc(1 - var(--night) * .7); }
+.world:global(#top) :global([aria-label="Original Mario level"]) { filter: brightness(calc(1 - var(--night) * .38)); }
+@media (max-width: 767px) { .world.world:global(#top) { padding-top: 120px; } }
+

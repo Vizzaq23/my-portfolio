@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="28" viewBox="0 0 64 28" shape-rendering="crispEdges">
+  <!-- Full-width top matches the existing one-way landing surface. -->
+  <path fill="#553c35" d="M0 0h64v22h-2v4H2v-4H0z"/>
+  <path fill="#b77945" d="M2 6h60v16h-2v2H4v-2H2z"/>
+  <path fill="#d69b56" d="M2 7h60v5H2z"/>
+  <path fill="#965c3c" d="M2 19h12v3h16v-2h18v2h12v2H4v-2H2z"/>
+  <path fill="#3b7150" d="M0 0h64v6h-4v3h-6V7h-8v3h-6V7H28v3h-6V7h-8v2H6V6H0z"/>
+  <path fill="#78ad58" d="M0 0h64v3h-4v2H46v2h-4V5H26v2h-4V5H6V3H0z"/>
+  <path fill="#d7e9a0" d="M0 0h64v1H0z"/>
+  <path fill="#aed078" d="M2 1h22v2H2zm34 0h26v2H36z"/>
+  <path fill="#f0cc86" d="M8 13h6v3H8zm38 1h8v3h-8z"/>
+  <!-- Small inset diamond repeats the finish gate crest. -->
+  <path fill="#754b35" d="m32 11 5 5-5 5-5-5z"/>
+  <path fill="#dfb36b" d="m32 13 3 3-3 3-3-3z"/>
+  <path fill="#ffe2a1" d="m32 13 3 3h-3z"/>
+</svg>

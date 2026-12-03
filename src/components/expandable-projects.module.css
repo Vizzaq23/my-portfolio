@@ -1,0 +1,199 @@
+.list { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr)); gap:clamp(16px,2vw,28px); padding:clamp(14px,2.5vw,32px); margin:0; list-style:none; background:#253947; }
+.card {
+  --rim:#e2b765; --enamel:#466882;
+  position:relative; display:flex; flex-direction:column; width:100%; max-width:350px; min-height:100%; margin:auto; scroll-margin-top:100px;
+  padding:10px; text-align:left; color:#222b43; cursor:pointer;
+  background:linear-gradient(135deg,#fff0bb,var(--rim) 27%,#856837 52%,var(--rim) 75%,#fff4c8);
+  border:3px solid #17223a; border-radius:13px; box-shadow:inset 0 0 0 2px #fff4c880,0 4px 0 #101c2b;
+}
+.list li:nth-child(3n+2) .card { --enamel:#416955; }
+.list li:nth-child(3n) .card { --enamel:#674e73; }
+.card[data-selected="true"] { outline:2px solid #ffd85f; outline-offset:2px; }
+.card:focus-visible,.close:focus-visible,.actions a:focus-visible { outline:3px solid #55c9ff; outline-offset:4px; }
+.cardHeader,.imprint { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.cardHeader { min-height:3.4rem; padding:3px 7px 7px; }
+.title { font:700 clamp(18px,1.6vw,23px)/1.09 var(--font-heading),sans-serif; }
+.serial { font:400 10px/1 var(--font-pixel),monospace; color:#fff7da; background:var(--enamel); border:1px solid #263447; padding:8px 5px; }
+.thumbnail { position:relative; display:grid; place-items:center; aspect-ratio:1.62; overflow:hidden; border:3px solid #283445; background:#172230; }
+.image { display:block; width:100%; height:auto; object-fit:contain; }
+.thumbnail .image { height:100%; min-height:0; }
+.thumbnail::after { content:""; position:absolute; inset:0; pointer-events:none; background:linear-gradient(115deg,transparent 34%,#fff6cb50 49%,transparent 64%); transform:translateX(-150%); }
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .card:hover .thumbnail::after { transform:translateX(150%); transition:transform 600ms ease-out; }
+}
+.category { padding:5px 9px; color:#fff7e8; background:var(--enamel); font:700 12px/1.4 var(--font-body),sans-serif; }
+.rules { flex:1; min-height:6.5rem; padding:12px 10px; background:#fff6df; border:1px solid #8a784f; font:400 14px/1.45 var(--font-body),sans-serif; }
+.imprint { padding:8px 4px 0; font:700 11px/1.3 var(--font-body),sans-serif; }
+.meta { font:700 11px/1.5 var(--font-body),sans-serif; text-transform:uppercase; letter-spacing:.09em; color:#655021; }
+.overlay { position:fixed; inset:0; z-index:2000; background:rgb(7 16 32 / .76); }
+.dialog { position:fixed; top:50%; left:50%; translate:-50% -50%; z-index:2001; width:min(720px,calc(100vw - 32px)); max-height:calc(100dvh - 40px); display:flex; flex-direction:column; font-family:var(--font-body),sans-serif; }
+.face { position:relative; display:flex; flex-direction:column; min-height:0; max-height:inherit; background:#fffaf0; color:#17243b; border:3px solid #26344d; border-radius:12px; box-shadow:8px 8px 0 rgb(0 0 0 / .3); font-family:var(--font-body),sans-serif; overflow:hidden; }
+.dialogBar { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-shrink:0; padding:10px 18px; border-bottom:1px solid #d9cfb8; }
+.close { min-height:44px; padding:8px 12px; font:700 14px var(--font-body),sans-serif; border:1px solid #b5a67f; border-radius:5px; background:#fff1c9; cursor:pointer; color:#17243b; }
+.scroll { overflow-y:auto; overscroll-behavior:contain; min-height:0; }
+.body { padding:24px 28px 30px; }
+.dialogTitle { margin:8px 0 14px; font-size:clamp(23px,4vw,32px); line-height:1.2; font-weight:750; }
+.summary { font-size:16px; line-height:1.7; margin:14px 0; }
+.tags { display:flex; flex-wrap:wrap; gap:7px; padding:0; margin:18px 0; list-style:none; }
+.tags li { font-size:13px; font-weight:600; color:#514838; }
+.tags li:not(:last-child)::after { content:"·"; margin-left:7px; color:#866737; }
+.subheading { font-size:16px; font-weight:750; margin:24px 0 10px; }
+.highlights { padding-left:20px; font-size:15px; line-height:1.7; }
+.highlights li + li { margin-top:8px; }
+.actions { display:flex; flex-wrap:wrap; gap:12px; align-items:center; margin-top:24px; }
+.actions a { display:inline-flex; align-items:center; min-height:44px; color:#25314a; font-size:14px; font-weight:700; text-decoration:underline; text-underline-offset:4px; }
+.actions a:first-child { background:#ffce69; border:2px solid #202941; padding:8px 12px; box-shadow:2px 2px 0 #202941; text-decoration:none; }
+.actions a:hover { color:#70421a; }
+.notes { margin-top:18px; border-top:1px solid #bbae92; }
+.notes summary { width:fit-content; padding:12px 0; font-weight:700; cursor:pointer; }
+.notes summary:focus-visible { outline:2px solid currentColor; }
+.status { margin:0; font-size:13px; color:#5d4d2d; }
+@media(max-width:600px) { .body { padding:18px; } .dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 24px); } }
+
+.dialog[data-map] {
+  width: min(396px, calc(100vw - 24px));
+  inset: 0; margin: auto; translate: none; height: min(558px, calc(100dvh - 32px));
+}
+.dialog[data-map] .face {
+  height: 100%;
+
+  border-color: #222a41;
+  border-radius: 5px;
+  background: #fff3d9;
+  box-shadow: 4px 5px 0 #121c2d;
+}
+.dialog[data-map] .dialogBar {
+  padding: 2px 4px 2px 14px;
+  background: #fbefcc;
+  color: #222a41;
+  border-bottom: 2px solid #222a41;
+}
+.levelStamp { display:inline-flex; align-items:center; gap:10px; font: 9px/1.5 var(--font-pixel), monospace; }
+.levelStamp img { image-rendering:pixelated; }
+.dialogBar .close { width:44px; background:transparent; border:0; font-size:24px; }
+.artwork { margin: 0 10px; }
+.cardName {
+  margin: 0;
+  padding: 9px 3px 10px;
+  color: #232c43;
+  font: 400 clamp(14px, 3vw, 18px)/1.45 var(--font-pixel), monospace;
+  text-wrap: balance;
+}
+.artPlate {
+  touch-action: pan-y pinch-zoom;
+  height: clamp(120px, 21dvh, 158px);
+  padding: 2px;
+  border: 2px solid #28324b;
+  background: repeating-linear-gradient(135deg,#25374a 0 8px,#293c50 8px 10px);
+  box-shadow: 0 2px 0 #b69863;
+}
+.artPlate img { width: 100%; height: 100%; object-fit: contain; }
+.typeLine {
+  margin: 0;
+  padding: 8px 2px 6px;
+  border-bottom: 2px solid #ac9163;
+  color: #3d3840;
+  font: 700 13px/1.4 var(--font-body),sans-serif;
+}
+.dialog[data-map] .body { padding: 0 14px 16px; }
+.dialog[data-map] .scroll { scrollbar-width: thin; scrollbar-color: #aa9872 #fff3d9; }
+.body > .summary { margin: 10px 0; line-height: 1.5; }
+.body > .tags { margin: 8px 0; }
+.body > .actions { margin-top: 10px; }
+.cardBack {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+
+  visibility: hidden; backface-visibility: hidden; transform: rotateY(180deg);
+  pointer-events: none;
+  color: #f0d698;
+  background: repeating-linear-gradient(45deg, transparent 0 9px, #f4dda312 9px 10px),
+    repeating-linear-gradient(-45deg, transparent 0 9px, #f4dda312 9px 10px),
+    linear-gradient(140deg, #38576b, #192c41 60%, #30485b);
+  border: 4px solid #c4a362;
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 4px #233549, inset 0 0 0 5px #bcaa78;
+}
+.cardBack span {
+  display: grid;
+  place-items: center;
+  width: 32%;
+  aspect-ratio: 1;
+  border: 4px double currentColor;
+  border-radius: 4px;
+  background: #23374b;
+  font: 400 clamp(19px, 4vw, 32px)/1 var(--font-pixel), monospace;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .face::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: 0;
+    left: 0;
+    width: 240px;
+    height: 190px;
+    pointer-events: none;
+    transform: translate(calc(var(--foil-x, 0px) - 50%), calc(var(--foil-y, 0px) - 50%));
+    background: linear-gradient(115deg, transparent 18%, #a1e5dd73 38%, #ffe6a2aa 47%, #fff9dfc4 50%, #f6cda38a 53%, #a8cfeb61 64%, transparent 82%);
+    mask-image: radial-gradient(ellipse, black 4%, transparent 70%);
+    opacity: 0;
+    transition: opacity 140ms ease-out;
+  }
+  .face[data-foil="active"]::before { opacity: .7; }
+  .dialog[data-reveal] { animation: dealCard 760ms, depthDuringDeal 760ms; }
+  .dialog[data-reveal] .cardBack { animation: showBack 760ms; }
+  .dialog[data-reveal] .face { animation: hideReverse 760ms; }
+  .dialog[data-reveal] .face::after {
+    content: "";
+    position: absolute;
+    inset: -30% -45%;
+    pointer-events: none;
+    background: linear-gradient(110deg, transparent 43%, #e9bc662e 47%, #fff5d480 50%, #badcdb36 52%, transparent 56%);
+    opacity: 0; animation: foilPass 340ms 440ms ease-out;
+  }
+}
+@keyframes depthDuringDeal { from, to { transform-style: preserve-3d; } }
+@keyframes showBack { from, to { visibility: visible; } }
+@keyframes hideReverse { from, to { backface-visibility: hidden; } }
+@keyframes dealCard {
+  0% { transform: translate(var(--deal-x), var(--deal-y)) perspective(1200px) rotateZ(-8deg) rotateY(-180deg) scale(.06); }
+  22% {
+    transform: translate(var(--deal-x), calc(var(--deal-y) - 32px)) perspective(1200px) rotateZ(-11deg) rotateY(-170deg) scale(.22);
+    animation-timing-function: cubic-bezier(.32,.08,.22,1);
+  }
+  76% {
+    transform: translate(0,-7px) perspective(1200px) rotateZ(1deg) rotateY(6deg) scale(1.008);
+    animation-timing-function: ease-out;
+  }
+  100% { transform: translate(0,0) perspective(1200px) rotateZ(0) rotateY(0) scale(1); }
+}
+@keyframes foilPass {
+  from { opacity: 1; transform: translateX(-85%); }
+  to { opacity: 1; transform: translateX(85%); }
+}
+
+.cardBack img { width:72%; height:auto; image-rendering:pixelated; }
+.artPlate:has(.playfield) { height:auto; }
+.playfield { position:relative; aspect-ratio:596/318; overflow:hidden; }
+.playfield video { position:absolute; inset:0; width:100%; height:100%; }
+.matchBall {
+  position:absolute; left:69%; top:38%; width:9px; height:9px; opacity:0;
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 33% 24%,white 12%,#dfe8eb 27%,#617786 60%,#243645 84%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dialog[data-pinball-launch], .dialog[data-pinball-launch] .cardBack, .dialog[data-pinball-launch] .face {
+    animation-delay:145ms; animation-fill-mode:backwards;
+  }
+  .dialog[data-pinball-launch] .matchBall { animation:playfieldShot 270ms 490ms linear; }
+}
+@keyframes playfieldShot {
+  0% { opacity:0; transform:translate(-96px,44px) scale(.8); }
+  14% { opacity:1; }
+  67% { opacity:1; transform:translate(-4px,-4px); }
+  100% { opacity:0; transform:translate(-29px,-15px) scale(.78); }
+}
+.dialogTitle { font-family:var(--font-heading),sans-serif; }

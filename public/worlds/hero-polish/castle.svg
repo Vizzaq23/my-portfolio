@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="80" height="76" viewBox="0 0 80 76" shape-rendering="crispEdges">
+  <!-- Compact gatehouse; broad stone planes rather than noisy masonry. -->
+  <path fill="#334958" d="M0 76V10h4V2h10v8h8V2h10v10h16V2h10v8h8V2h10v8h4v66z"/>
+  <path fill="#758b96" d="M4 12h24v60H4zm48 0h24v60H52zM28 22h24v50H28z"/>
+  <path fill="#aec1c1" d="M4 4h8v10h12V4h6v14H4zm48 0h4v10h12V4h6v14H52z"/>
+  <path fill="#d4decf" d="M4 4h8v2H4zm20 0h6v2h-6zm28 0h4v2h-4zm16 0h6v2h-6zM30 22h20v2H30z"/>
+  <path fill="#596d81" d="M4 18h24v4H4zm48 0h24v4H52zM24 22h4v50h-4zm48 0h4v50h-4z"/>
+  <path fill="#92a8af" d="M4 24h4v44H4zm48 0h4v44h-4zM30 26h4v14h-4z"/>
+  <path fill="#536878" d="M12 28h8v12h-8zm48 0h8v12h-8z"/>
+  <path fill="#233f4c" d="M14 28h4v10h-4zm48 0h4v10h-4zM28 72V50h4v-6h4v-2h8v2h4v6h4v22z"/>
+  <path fill="#d9bc79" d="M30 72V50h4v-4h4v-2h4v2h4v4h4v22h-3V52h-4v-4h-6v4h-4v20z"/>
+  <path fill="#795942" d="M34 72V54h4v-4h4v4h4v18z"/>
+  <path fill="#ac8555" d="M36 54h2v16h-2zm6 0h2v16h-2z"/>
+  <path fill="#f3d68e" d="M42 62h2v2h-2z"/>
+  <path fill="#334958" d="m40 26 6 6-6 6-6-6z"/>
+  <path fill="#f3d68e" d="m40 28 4 4-4 4-4-4z"/>
+  <path fill="#fff0bd" d="m40 28 4 4h-4z"/>
+  <path fill="#596d81" d="M8 46h12v2H8zm52 0h12v2H60zM12 58h12v2H12zm44 0h12v2H56z"/>
+  <path fill="#334958" d="M0 72h80v4H0z"/>
+  <path fill="#aec1c1" d="M2 70h26v2H2zm50 0h26v2H52z"/>
+</svg>

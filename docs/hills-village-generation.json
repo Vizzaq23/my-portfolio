@@ -1,0 +1,20 @@
+{
+  "date": "2026-12-01",
+  "provider": "MagicPixel",
+  "hill": {
+    "asset": "c82a36aa-df03-42cc-ba2c-c022439ee55b",
+    "run": "5f626b96-6204-48bc-8eee-c212f0caa23e",
+    "prompt": "Enrich this exact meadow landscape with detailed 16-bit natural materials while preserving the low wide silhouette, transparent sky, open center valley and all hill placements. Lavender-blue distant mountains gain layered rocky ledges, subtle crags and atmospheric facets. Green nearer hills gain terraced grass, tiny shrub clusters, weathered stone outcrops and softly highlighted winding ridges. Match a painterly woodland platformer with warm taupe stone, muted moss greens, cream light from upper right and blue-violet shadows. Keep the distant left ridge clear for village buildings composited separately. No trees, buildings, sky, sun, characters or text. Preserve the flat lower edge and transparent exterior. Detailed terrain, not flat bands."
+  },
+  "village": {
+    "asset": "a6f63e8b-9274-407b-95d9-430bdbd381cf",
+    "prompt": "A small distant hillside village for a side-scrolling 16-bit woodland platformer. One connected horizontal row of ten varied miniature medieval stone cottages and a slender bell tower, on a gentle ridge descending from left to right. Front elevation, no isometric view. Warm taupe stone walls, muted moss green and dusty mauve slate pitched roofs, little chimneys, wooden shutters, recessed dark windows and cream sunlit cornices. Detailed weathered stone and roof tiles, painterly pixel shading like the reference meadow and its stone clock tower. Cool lavender atmospheric shadows keep it distant. Transparent background, no sky, no trees, no terrain slab, no text. Buildings share a narrow continuous baseline, wide low silhouette, taller bell tower near center. Isolated village strip with all buildings fully visible."
+  },
+  "credits": {
+    "starting": 24,
+    "successfulAssets": 16,
+    "failedVariantDeduction": 8,
+    "lastObserved": 0
+  },
+  "processing": "Trim hill transparent margins, mirror alternating three panels to preserve pixel proportions, split blue-violet distance from green foreground using existing palette rule. Village original PNG retained and viewBox cropped."
+}

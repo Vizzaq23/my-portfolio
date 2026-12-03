@@ -1,4 +1,5 @@
 "use client";
+import ScrambleReveal from "./ScrambleReveal";
 
 import { useEffect, useState } from "react";
 
@@ -25,5 +26,5 @@ export default function SceneryToggle() {
     setPaused(next);
     document.documentElement.dataset.sceneryPaused = String(next);
     try { sessionStorage.setItem("portfolio-scenery-paused", String(next)); } catch { /* The control still works without storage. */ }
-  }}>{reducedMotion ? "Reduced motion enabled" : "Pause scenery"}</button>;
+  }}>{reducedMotion ? "Reduced motion enabled" : <ScrambleReveal text="Pause scenery" />}</button>;
 }

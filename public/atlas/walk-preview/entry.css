@@ -1,0 +1,12 @@
+body[data-phase="quick-wake"] #room-ui > header,
+body[data-phase="quick-wake"] #room-ui > footer,
+body[data-phase="quick-wake"] #prompt,
+body[data-phase="quick-wake"] #progress,
+body[data-phase="quick-home"] #room-ui > header,
+body[data-phase="quick-home"] #room-ui > footer,
+body[data-phase="quick-home"] #prompt,
+body[data-phase="quick-home"] #progress { display: none; }
+.managed-entry #room-ui > footer,.managed-entry #room-ui > header > div,.managed-entry #room-ui > header a,.managed-entry #progress{display:none}
+.managed-entry #room-ui > header{right:auto;background:none;padding:20px}
+.managed-entry #phase{display:none}
+.managed-entry #prompt{bottom:100px}

@@ -1,0 +1,25 @@
+.passage { animation: passage linear both; }
+.dart { animation: dart .88s ease-in-out alternate infinite; }
+.ray { animation: glide 1.7s ease-in-out alternate infinite; }
+.leap { animation: leap 2.3s var(--lag) ease-in-out both; }
+.ring { transform-box:fill-box; transform-origin:center; animation: foam 1s calc(1.55s + var(--lag)) ease-out both; }
+@keyframes passage {
+  0% {opacity:0;transform:translate(-19px,3px)}
+  18% {opacity:.96}
+  76% {opacity:.91}
+  100% {opacity:0;transform:translate(22px,-3px)}
+}
+@keyframes dart { to { transform:translate(2px,-1px) rotate(6deg) } }
+@keyframes glide { to { transform:scaleY(.72) rotate(-7deg) } }
+@keyframes leap {
+  0%,19% {opacity:0; transform:translate(-5px,2px) rotate(-22deg)}
+  32% {opacity:1}
+  48% {transform:translate(0,-8px) rotate(-4deg)}
+  70% {opacity:1}
+  83%,100% {opacity:0;transform:translate(8px,2px) rotate(28deg)}
+}
+@keyframes foam {
+  0% {opacity:0;scale:.25}
+  18% {opacity:.88}
+  100% {opacity:0;scale:1.55}
+}

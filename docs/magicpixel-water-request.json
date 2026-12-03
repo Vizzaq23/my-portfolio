@@ -1,0 +1,139 @@
+{
+  "tool": "magicpixel.generate_pixel_art",
+  "approval": "User approved 24 credits",
+  "estimatedCredits": 24,
+  "scope": "Rocks, coral, and sea monster; supersedes ocean texture request",
+  "requests": [
+    {
+      "outputPath": "public/worlds/archipelago/scenery/rocks.png",
+      "request": {
+        "name": "Castle sea scenery - weathered rock cluster",
+        "prompt": "A compact cluster of three weathered coastal boulders rising from the sea, warm sandstone tops matching island cliffs, deep blue-violet shaded faces, moss and tiny barnacles at the waterline. Three-quarter overhead view matching an isometric island map. Isolated object on transparent background, no ocean rectangle or landscape, upper-right sunlight, irregular natural silhouette.",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "project_style": "project",
+        "size": 256,
+        "color_policy": "64",
+        "save": true
+      },
+      "receipt": {
+        "assetId": "09440525-123c-431b-bbee-a814d5ab44c3",
+        "creditsCharged": 8,
+        "sha256": "f8a3f9aa58496d13a8d49f4b08af509ea75b705d2c047a74b992cbc1082d667d",
+        "dimensions": [
+          256,
+          256
+        ],
+        "source": "MagicPixel get_asset original PNG"
+      }
+    },
+    {
+      "outputPath": "public/worlds/archipelago/scenery/coral.png",
+      "request": {
+        "name": "Castle sea scenery - coral garden",
+        "prompt": "A compact underwater coral garden on a low rocky shelf, branching lavender and peach coral, small golden tube sponges and flowing seaweed, muted turquoise submerged edges. Three-quarter overhead view matching an isometric island map. Isolated reef on transparent background without an ocean rectangle, upper-right sunlight, natural uneven silhouette.",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "project_style": "project",
+        "size": 256,
+        "color_policy": "64",
+        "save": true
+      },
+      "receipt": {
+        "assetId": "d804d302-1f70-4955-adf0-cdff8152353d",
+        "creditsCharged": 8,
+        "sha256": "4520c36a769813f4350020e9a2e62b1f1c67473be9c4ca8bed39f92d1a026d78",
+        "dimensions": [
+          256,
+          256
+        ],
+        "source": "MagicPixel get_asset original PNG"
+      }
+    },
+    {
+      "outputPath": "public/worlds/archipelago/scenery/sea-monster.png",
+      "request": {
+        "name": "Castle sea scenery - friendly sea dragon",
+        "prompt": "A whimsical One Piece inspired sea dragon surfacing, expressive curious face, teal scaled neck curling into two low sea-serpent humps, cream belly, small peach fins and mossy horns. Three-quarter overhead view matching an isometric island map, facing left. Isolated creature on transparent background without a sea rectangle, upper-right sunlight. Lower body disappears below the waterline.",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "project_style": "project",
+        "size": 256,
+        "color_policy": "64",
+        "save": true
+      },
+      "receipt": {
+        "assetId": "4a4e4627-6a73-4d9b-9b40b972e94d",
+        "creditsCharged": 8,
+        "sha256": "c24cd32126be42485de815b792010ebfd74c55681dda8fa43536ea6ec038bf2a",
+        "dimensions": [
+          256,
+          256
+        ],
+        "source": "MagicPixel get_asset original PNG"
+      }
+    }
+  ],
+  "integration": "Retain rock collision footprints. Transparent sprites with nearest scaling, waterline foam, submerged reef tint, and a monster shadow. Preserve original bytes and receipts.",
+  "creditsCharged": 24,
+  "balanceAfter": 224,
+  "revisionRequest": {
+    "approval": "User approved additional 8 credits",
+    "reason": "User rejected gentle dragon and requested One Piece Sea Kings",
+    "outputPath": "public/worlds/archipelago/scenery/sea-king.png",
+    "request": {
+      "name": "Castle sea scenery - One Piece Sea King",
+      "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+      "project_style": "project",
+      "size": 256,
+      "color_policy": "64",
+      "save": true,
+      "prompt": "A Sea King from One Piece, like the Lord of the Coast: an enormous ferocious eel-like sea beast with a massive broad head, very wide open jaws full of irregular sharp ivory teeth, tiny angry eyes, heavy thick curved neck, brown and ochre hide with dark mottled markings, a short spiny dorsal ridge. Exaggerated expressive One Piece anime anatomy. Only the head, thick upper neck and one broad back hump emerge above the sea. Three-quarter overhead view facing left, matching a pixel-art island map. Isolated creature on transparent background. Upper-right warm sunlight, deep blue-violet shadows. No legs, no wings, no antlers, no elegant dragon horns, no cute smiling face, no ocean rectangle."
+    },
+    "receipt": {
+      "assetId": "16f26071-d556-473e-bf57-99cdb973e36b",
+      "creditsCharged": 8,
+      "balanceAfter": 216,
+      "sha256": "35cdbdc392bd4975f2cbca040188da5dd65d8643c0bbff47421989ecfacf2036"
+    }
+  },
+  "totalCreditsChargedIncludingRevision": 32,
+  "vfxRequests": {
+    "approval": "User approved 16 credits for both",
+    "librarySearch": "No matches for water, splash, vfx category, animated listings, or personal water assets",
+    "requests": [
+      {
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "project_style": "project",
+        "size": 256,
+        "color_policy": "32",
+        "save": true,
+        "name": "Castle VFX - sea beast emergence splash",
+        "prompt": "An isolated ocean splash effect at its crest: a broad shallow elliptical crown of turquoise water bursting upward around an empty center, irregular white foam tips and scattered droplets. Three-quarter overhead camera matching a pixel-art island map. Transparent background, no creature, no boat, no background water rectangle, no text. Deep blue shadows, cyan water, icy white highlights. Water sheets sweep outwards with a strong readable silhouette."
+      },
+      {
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "project_style": "project",
+        "size": 256,
+        "color_policy": "32",
+        "save": true,
+        "name": "Castle VFX - broken sea foam ripple",
+        "prompt": "An isolated broad elliptical ocean ripple effect, broken irregular arcs of white foam and cyan water with gaps and tiny bubbles, seen from a three-quarter overhead island-map camera. Empty transparent center and transparent background. Soft natural asymmetric foam silhouette, no object, no ocean rectangle, no text. Icy white highlights and restrained blue shadows."
+      }
+    ],
+    "creditsCharged": 16,
+    "balanceAfter": 200,
+    "receipts": [
+      {
+        "assetId": "71bc865a-b16a-4dab-97a0-988ce0557333",
+        "outputPath": "public/worlds/archipelago/scenery/splash.png",
+        "creditsCharged": 8,
+        "sha256": "a7a32ef23f51f32a822c3f72be4e5ff84c828c366e9e101c164497b144599162"
+      },
+      {
+        "assetId": "5e4143a3-439e-4d66-90bf-c57c4a539bf8",
+        "outputPath": "public/worlds/archipelago/scenery/foam.png",
+        "creditsCharged": 8,
+        "sha256": "847f9b53e796eac507a1a1b147c1a98c2cd5034157f0453da32b300be758f1f8"
+      }
+    ],
+    "renderRepair": "Original bytes preserved. Foam has baked grayscale checkerboard at 69 and 132. SVG sRGB alpha key clamps (4B-3R-0.6)*2.5; both gray levels become transparent, cyan/white retained. Splash center removed with runtime ellipse mask."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "provider": "MagicPixel",
+  "date": "2026-12-01",
+  "runId": "5e61b84f-dcaa-4c1a-acf1-3e4b144ed369",
+  "assetId": "79539f1f-0efb-4729-b58d-1727b67f9097",
+  "referenceId": "064191ed-28f8-4d9a-b350-9c0557b0dc07",
+  "prompt": "A single tall slender medieval village clock tower for the existing side-view woodland platformer meadow. Straight-on front elevation, only a subtle right side visible, no isometric view. Weathered warm gray-taupe sandstone masonry, chunky carved cornices, muted moss-green and dark teal pitched slate roof with small brass finial, cream circular clock dial on upper story with dark hour tick marks but NO HANDS (live hands added in game). Narrow arched windows below, ivy at the lower stone foundation. Painterly 16-bit foliage-world material shading, lavender-blue recessed shadows and restrained cream light from upper right, matching the reference meadow. One isolated complete building on transparent background, no ground patch, no sky, no surrounding trees, no writing or signs. Tower fills height, roughly twice as tall as wide. The lower third will be hidden behind an existing foreground tree.",
+  "size": 256,
+  "colorPolicy": "64",
+  "creditsCharged": 8,
+  "remainingCredits": 24,
+  "path": "public/worlds/home-magicpixel/clock-tower.png"
+}

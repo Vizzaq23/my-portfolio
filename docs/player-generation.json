@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "provider": "MagicPixel",
+  "asset": "c965e595-4932-4696-bded-49a77700eb6d",
+  "run": "9b393fdf-3a78-45c1-820b-38ece7b25503",
+  "prompt": "One full-body young blond male adventurer for a side-scrolling woodland platformer, facing RIGHT in strict side profile, neutral relaxed standing pose with straight legs and arms hanging down. Short tousled golden blond hair, warm fair skin, teal blue long-sleeve jacket over cream collar, brown belt, dark slate trousers, sturdy brown ankle boots with light soles. Friendly confident face, subtle seams and folds, layered painterly 16-bit shading and carefully readable silhouette matching the reference meadow and medieval stone village. Warm cream light from upper right, muted moss and lavender reflected shadows. Full figure from hair to boots, no accessories, weapon, hat, backpack, scenery, ground or text. Transparent background. Compact game character proportions, head about one quarter of total height. Legs slightly separated and front arm visibly distinct from torso, suitable for articulated animation.",
+  "reference": "064191ed-28f8-4d9a-b350-9c0557b0dc07",
+  "size": 128,
+  "creditsCharged": 8,
+  "remaining": 376,
+  "integration": "Original PNG retained; SVG viewport crops supply head, torso, upper legs, lower legs and arms to existing articulated rig. Existing physics and smoothing unchanged. Hover/focus portrait uses full generated sprite."
+}

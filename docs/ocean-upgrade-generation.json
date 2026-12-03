@@ -1,0 +1,178 @@
+{
+  "date": "2026-12-02",
+  "provider": "MagicPixel",
+  "initialBalance": 328,
+  "expectedCredits": 120,
+  "jobs": [
+    {
+      "name": "wreck",
+      "size": 256,
+      "prompt": "A genuine ruined wooden pirate shipwreck, broken open hull with exposed ribs and planks, snapped mast, small torn cream sail, algae, rope and tiny treasure chest caught in hull. Half-submerged waterline but no ocean background. Long horizontal silhouette, not a whole intact ship. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "debris",
+      "size": 128,
+      "prompt": "Small floating nautical debris cluster: waterlogged planks, one rope-bound wooden barrel on its side and a cracked shipping crate. Loosely grouped with transparent gaps, distinct recognizable materials, short low horizontal silhouette. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "pirate-flag",
+      "size": 128,
+      "prompt": "A single weathered black pirate Jolly Roger flag with readable ivory skull and crossed bones, rippling to the right from a slender wooden pole, mounted on a little floating wooden buoy. Entire pole, flag and buoy included. Cloth has folds and a lightly frayed fly edge, cream rope ties. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "skiff",
+      "size": 128,
+      "prompt": "A small wooden sailing dinghy seen elevated from starboard side, bow pointing right, empty brown hull with cross benches, short mast and one little cream triangular sail, rope and oar lashed inside, detailed small boat. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "thousand-sunny",
+      "size": 256,
+      "prompt": "The Thousand Sunny ship from One Piece, recognizable large round lion sun figurehead facing right, red and cream striped mainsail, grassy upper deck, orange timber hull, white circular gunports, small green trees and rear cabin. Whole compact three-quarter starboard side silhouette facing right. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "going-merry",
+      "size": 256,
+      "prompt": "The Going Merry ship from One Piece, recognizable cute white sheep figurehead with curled horns at the right bow, warm honey timber hull, single large white sail bearing straw-hat skull pirate emblem, small rear cabin, red roof. Whole compact three-quarter starboard side silhouette facing right. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "polar-tang",
+      "size": 256,
+      "prompt": "The Polar Tang yellow submarine from One Piece, Trafalgar Law Heart Pirates, rounded yellow riveted hull, dark portholes, white heart-pirate emblem on side, raised conning tower, short periscope, red-orange rudder. Whole compact starboard side silhouette facing right, surfaced submarine. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "red-force",
+      "size": 256,
+      "prompt": "The Red Force ship of Shanks from One Piece, recognizable red dragon figurehead at right bow, dark mahogany hull, red trim, large cream sails with red-haired pirate skull and crossed swords, elegant stern cabin. Whole compact three-quarter starboard side silhouette facing right. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "moby-dick",
+      "size": 256,
+      "prompt": "The Moby Dick ship of Whitebeard from One Piece, unmistakable huge smiling white whale-shaped rounded hull and whale head at right bow, multiple tall masts with cream sails and Whitebeard crescent moustache skull emblem, timber upper decks. Whole compact three-quarter starboard side silhouette facing right. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "kuja-ship",
+      "size": 256,
+      "prompt": "The Kuja Pirates ship of Boa Hancock from One Piece, red Chinese-inspired pagoda cabins, dark red hull, purple-red sails with snake-haired skull motif, two decorative large green sea-serpent heads curving along the right bow, ornate gold trim. Whole compact three-quarter starboard side silhouette facing right. Detailed handcrafted 16-bit isometric game sprite matching a vivid One Piece ocean archipelago. Elevated three-quarter camera looking down at 30 degrees, warm cream highlights from upper left, navy blue-violet shadows, weathered wood and brass, clean pixel clusters, transparent background. Entire subject visible with padding, no text or labels, no rectangular water tile or background."
+    },
+    {
+      "name": "crew-strawhat",
+      "size": 256,
+      "prompt": "Three separate full-body One Piece character sprites standing in gentle walking-ready poses, arranged left, center, right in three equal-width columns with wide transparent gaps. EXACTLY THREE figures, each wholly within its own third of canvas, feet aligned on same baseline, same head height except naturally taller characters. No scenery, no ground tiles, no labels, no frame. LEFT: Monkey D Luffy, straw hat red band, red open vest, blue shorts, sandals. CENTER: Roronoa Zoro, short green hair, white shirt, green haramaki sash, three swords at hip. RIGHT: Nami, long orange hair, teal and cream summer top, fitted blue jeans, blue Clima Tact staff. Recognizable faces, hair, signature outfits and accessories. Three-quarter front view, slightly top-down to match island pedestrians. Detailed 16-bit pixel-art chibi proportions, about three heads tall, warm cream light, navy shadows. Transparent background."
+    },
+    {
+      "name": "crew-heart",
+      "size": 256,
+      "prompt": "Three separate full-body One Piece character sprites standing in gentle walking-ready poses, arranged left, center, right in three equal-width columns with wide transparent gaps. EXACTLY THREE figures, each wholly within its own third of canvas, feet aligned on same baseline, same head height except naturally taller characters. No scenery, no ground tiles, no labels, no frame. LEFT: Trafalgar Law, spotted white fur hat, yellow hoodie with black Heart Pirates emblem, long sheathed sword. CENTER: Bepo, white polar bear mink, orange boiler suit, rounded ears and black nose. RIGHT: Shachi, orange hair, blue cap and sunglasses, white Heart Pirates boiler suit. Recognizable faces, hair, signature outfits and accessories. Three-quarter front view, slightly top-down to match island pedestrians. Detailed 16-bit pixel-art chibi proportions, about three heads tall, warm cream light, navy shadows. Transparent background."
+    },
+    {
+      "name": "crew-redhair",
+      "size": 256,
+      "prompt": "Three separate full-body One Piece character sprites standing in gentle walking-ready poses, arranged left, center, right in three equal-width columns with wide transparent gaps. EXACTLY THREE figures, each wholly within its own third of canvas, feet aligned on same baseline, same head height except naturally taller characters. No scenery, no ground tiles, no labels, no frame. LEFT: Shanks, red hair, three scars at left eye, white open shirt, dark cape, patterned knee-length pants, sword. CENTER: Benn Beckman, swept-back gray hair, dark shirt and pale trousers, rifle over shoulder. RIGHT: Lucky Roux, round stocky build, green and white striped shirt, goggles bandana, holding meat. Recognizable faces, hair, signature outfits and accessories. Three-quarter front view, slightly top-down to match island pedestrians. Detailed 16-bit pixel-art chibi proportions, about three heads tall, warm cream light, navy shadows. Transparent background."
+    },
+    {
+      "name": "crew-whitebeard",
+      "size": 256,
+      "prompt": "Three separate full-body One Piece character sprites standing in gentle walking-ready poses, arranged left, center, right in three equal-width columns with wide transparent gaps. EXACTLY THREE figures, each wholly within its own third of canvas, feet aligned on same baseline, same head height except naturally taller characters. No scenery, no ground tiles, no labels, no frame. LEFT: Edward Newgate Whitebeard, tall muscular, crescent white mustache, white captain coat gold shoulders, black bandana, bisento polearm. CENTER: Marco, blond pineapple-shaped hair, open purple jacket, blue trousers, blue flame around one hand. RIGHT: Portgas D Ace, orange hat with smile and frown badges, black shorts, orange bead necklace, bare muscular torso, small flame. Recognizable faces, hair, signature outfits and accessories. Three-quarter front view, slightly top-down to match island pedestrians. Detailed 16-bit pixel-art chibi proportions, about three heads tall, warm cream light, navy shadows. Transparent background."
+    },
+    {
+      "name": "crew-kuja",
+      "size": 256,
+      "prompt": "Three separate full-body One Piece character sprites standing in gentle walking-ready poses, arranged left, center, right in three equal-width columns with wide transparent gaps. EXACTLY THREE figures, each wholly within its own third of canvas, feet aligned on same baseline, same head height except naturally taller characters. No scenery, no ground tiles, no labels, no frame. LEFT: Boa Hancock, long straight black hair, gold snake earrings, red patterned high-slit dress, white cape. CENTER: Boa Sandersonia, very long wavy green hair, ornate gold headpiece and green Kuja outfit. RIGHT: Boa Marigold, stocky powerful build, long orange hair, gold ornaments and red Kuja outfit. Recognizable faces, hair, signature outfits and accessories. Three-quarter front view, slightly top-down to match island pedestrians. Detailed 16-bit pixel-art chibi proportions, about three heads tall, warm cream light, navy shadows. Transparent background."
+    }
+  ],
+  "creditsUsed": 120,
+  "remainingBalanceVerified": 208,
+  "receiptNote": "Recovered from MagicPixel library and confirmed balance after all fifteen generations. Prompts above record intent; final Whitebeard/Kuja requests were shortened to fit provider limits.",
+  "receipts": [
+  {
+    "name": "crew-kuja",
+    "assetId": "c971ef04-75ca-40f5-a7fe-e9d3a99727d4",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "crew-whitebeard",
+    "assetId": "33e5229e-aaff-4cac-b980-fc3343d0e767",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "crew-redhair",
+    "assetId": "41df8cda-6642-493a-9f77-4d26a55935fd",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "crew-heart",
+    "assetId": "b36a9f79-3bbc-4ff8-b33d-361425135175",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "kuja-ship",
+    "assetId": "b28b7699-3acd-4ff0-8ac2-29bfcb528243",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "moby-dick",
+    "assetId": "96ded469-92ed-4d87-9514-bcee9e5d4420",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "red-force",
+    "assetId": "9ae6dd15-65de-4cef-bd75-f04e9e3b40b1",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "polar-tang",
+    "assetId": "0f806498-4d85-4b02-83b4-9c732c9c35f8",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "going-merry",
+    "assetId": "1460ae2a-8652-4d02-9212-850599cc4995",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "thousand-sunny",
+    "assetId": "2e2bf3ae-273c-466b-a73e-f6a3501c7ecc",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "skiff",
+    "assetId": "453f4028-831c-4191-8c90-9e007ee8ffe8",
+    "size": 128,
+    "credits": 8
+  },
+  {
+    "name": "pirate-flag",
+    "assetId": "9c957545-8a54-4733-81e3-a7a37ebacc11",
+    "size": 128,
+    "credits": 8
+  },
+  {
+    "name": "debris",
+    "assetId": "da00dfa0-bf92-4bed-ae38-503f086e7899",
+    "size": 128,
+    "credits": 8
+  },
+  {
+    "name": "crew-strawhat",
+    "assetId": "51db5b00-87fd-43cf-93c1-55eee7c61a8a",
+    "size": 256,
+    "credits": 8
+  },
+  {
+    "name": "wreck",
+    "assetId": "1d86a1ac-8f4e-4e0f-9867-819858b07f1c",
+    "size": 256,
+    "credits": 8
+  }
+]
+}
