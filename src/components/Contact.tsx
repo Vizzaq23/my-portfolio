@@ -23,7 +23,10 @@ export default function Contact() {
         </div>
         <p className="contact-lead">Open to full-time software engineering opportunities.</p>
         <p className="contact-description">Looking for an engineer who enjoys product work, data, and interactive systems? I&apos;d be glad to learn about your team.</p>
-        <a href="mailto:qmviz23@gmail.com" className="contact-email no-underline" aria-label="Email Quintin at qmviz23@gmail.com">qmviz23@gmail.com <span aria-hidden="true">↗</span></a>
+        <a href="mailto:qmviz23@gmail.com" className="contact-email no-underline" aria-label="Email Quintin at qmviz23@gmail.com">
+          <span className="contact-gmail-icon" aria-hidden="true" />
+          qmviz23@gmail.com <span aria-hidden="true">↗</span>
+        </a>
         <div className="contact-actions">
           <StatefulButton
             className="dev-button dev-button-primary"

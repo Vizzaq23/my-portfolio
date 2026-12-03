@@ -69,7 +69,7 @@ export default function OnePieceEasterEgg({ kind, placement }: { kind: Secret; p
       aria-controls={open ? panelId : undefined}
       onClick={() => { setDiscovered(true); setOpen((value) => !value); }}
     >
-      <span className="secret-sprite-motion"><OnePieceSprites kind={kind} /></span>
+      <span className="secret-sprite-motion">{kind === "nami" ? <svg viewBox="0 0 128 128" width="128" height="128" aria-hidden="true"><image href="/worlds/home-magicpixel/nami-cloud.png" width="128" height="128" /></svg> : <OnePieceSprites kind={kind} />}</span>
       {kind === "nami" ? <span className="nami-compass" aria-hidden="true"><i /></span> :
         <span className="secret-sparkle" aria-hidden="true">✦</span>}
     </button>

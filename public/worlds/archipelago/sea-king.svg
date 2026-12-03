@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="96" viewBox="0 0 128 48">
+  <!-- Broad armored neck, hooked snout, swept fins and a forked tail. -->
+  <path fill="#0a1a4a" d="M3 12Q12 13 18 21Q26 29 36 25Q48 18 58 18L54 12L66 16L65 9L76 15L79 8L86 15Q96 15 103 18L112 13L110 19L119 21L126 26L124 29L113 29L119 32Q110 34 100 30L92 29Q87 30 81 31L72 41L63 44L68 32Q55 28 46 30Q29 37 20 29L14 25Q9 27 2 24L10 21Z"/>
+  <path fill="#0a1a4a" d="M85 20Q80 11 70 4L80 6L96 18Z"/>
+</svg>

@@ -2,24 +2,36 @@
 
 // Aceternity UI / Manu Arora: CLI-installed expandable-card-demo-standard.
 // Original source: vendor/ui/expandable-card-demo-standard.json.
-import { useEffect, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
-import { AnimatePresence, motion, useReducedMotion, useSpring } from "motion/react";
+import { motion, useSpring } from "motion/react";
 import { projects } from "@/data/projects";
 import styles from "./expandable-projects.module.css";
+
+function observeMotion(change: () => void) {
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  const observer = new MutationObserver(change);
+  observer.observe(document.documentElement, { attributes:true, attributeFilter:["data-scenery-paused"] });
+  media.addEventListener("change", change);
+  return () => { observer.disconnect(); media.removeEventListener("change", change); };
+}
+function motionPaused() {
+  return matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.sceneryPaused === "true";
+}
 
 export default function ProjectCard({ currentIndex, open, revealOffset, onClose, restoreFocus }: {
   currentIndex: number;
   open: boolean;
-  revealOffset: { x: number; y: number };
+  revealOffset: { x: number; y: number } | null;
   onClose: () => void;
   restoreFocus: () => void;
 }) {
   const active = open ? projects[currentIndex] : null;
-  const reducedMotion = useReducedMotion();
+  const reducedMotion = useSyncExternalStore(observeMotion, motionPaused, () => true);
   const reveal = !reducedMotion;
+  const pinballLaunch = reveal && active?.id === "pinball" && revealOffset !== null;
   const rotateX = useSpring(0, { stiffness: 260, damping: 24 });
   const rotateY = useSpring(0, { stiffness: 260, damping: 24 });
   useEffect(() => {
@@ -46,19 +58,18 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
     release();
   }
   const revealStyle = {
-    "--deal-x": `${revealOffset.x}px`,
-    "--deal-y": `${revealOffset.y}px`,
+    "--deal-x": `${revealOffset?.x ?? 0}px`,
+    "--deal-y": `${revealOffset?.y ?? 0}px`,
   } as CSSProperties;
   return (
     <Dialog.Root open={active !== null} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <AnimatePresence>
         {active && (
           <Dialog.Portal forceMount>
             <Dialog.Overlay asChild forceMount>
-              <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.18 }} />
+              <motion.div className={styles.overlay} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reducedMotion ? 0 : 0.18, delay: pinballLaunch ? .14 : 0 }} />
             </Dialog.Overlay>
             <Dialog.Content asChild forceMount onCloseAutoFocus={(event) => { event.preventDefault(); restoreFocus(); }}>
-              <motion.div className={styles.dialog} data-map="true" data-reveal={reveal || undefined} style={reveal ? revealStyle : undefined} transition={{ duration: reducedMotion ? 0 : 0.25 }}>
+              <motion.div className={styles.dialog} data-map="true" data-pinball-launch={pinballLaunch || undefined} data-reveal={reveal || undefined} style={reveal ? revealStyle : undefined} transition={{ duration: reducedMotion ? 0 : 0.25 }}>
                 {reveal && <div aria-hidden="true" className={styles.cardBack}><span><Image src="/worlds/home-magicpixel/castle.png" alt="" width={80} height={76} /></span></div>}
                 <motion.div className={styles.face} style={{ rotateX, rotateY }}
                   transformTemplate={(angles, transform) => parseFloat(String(angles.rotateX)) || parseFloat(String(angles.rotateY)) ? `perspective(900px) ${transform}` : "none"}
@@ -72,7 +83,12 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
                   <header className={styles.artwork}>
                     <Dialog.Title className={styles.cardName}>{active.title}</Dialog.Title>
                     <div className={styles.artPlate} data-card-art="">
-                      <Image src={active.image} alt={active.imageAlt} draggable={false} width={800} height={450} sizes="(max-width: 464px) 94vw, 434px" className={styles.image} />
+                      {active.id === "pinball" ? <div className={styles.playfield}>
+                        <Image src="/demos/pinball-reveal.webp" alt="Red bumpers and hockey rink markings on the team's physical pinball machine" width={596} height={318} unoptimized />
+                        {reveal && <video src="/demos/pinball-reveal.mp4" poster="/demos/pinball-reveal.webp" aria-label="Pinball playfield in action" autoPlay muted playsInline
+                          onError={event => { event.currentTarget.hidden = true; }}/>}
+                        {pinballLaunch && <i className={styles.matchBall} aria-hidden="true"/>}
+                      </div> : <Image src={active.image} alt={active.imageAlt} draggable={false} width={800} height={450} sizes="(max-width: 464px) 94vw, 434px" className={styles.image} />}
                     </div>
                     <p className={styles.typeLine}>{active.category} · {active.year}</p>
                   </header>
@@ -98,7 +114,6 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
             </Dialog.Content>
           </Dialog.Portal>
         )}
-      </AnimatePresence>
     </Dialog.Root>
   );
 }

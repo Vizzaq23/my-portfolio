@@ -1,0 +1,38 @@
+.layer{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:5;overflow:visible}
+:global(html:has([data-player-boat][data-following="true"])){scroll-behavior:auto!important}
+.boatBody{transform-origin:0 0}
+.helm{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:15;display:flex;flex-direction:column;gap:6px;padding:6px;background:#0a1a4af2;color:#e0f7ff;border:1px solid #7fd4f580;border-radius:8px;box-shadow:0 3px 10px #0a1a4a50;width:max-content;max-width:calc(100vw - 24px);font:600 12px var(--font-body),sans-serif;pointer-events:auto}
+.toolbar{display:flex;gap:5px;align-items:center;justify-content:space-between}
+.helm button{border:1px solid transparent;background:transparent;color:#e0f7ff;cursor:pointer;border-radius:4px;min-height:44px;padding:6px 10px;font:inherit}
+.helm button:hover,.helm button[aria-expanded="true"],.options button[aria-pressed="true"]{background:#1446a0;border-color:#7fd4f580}
+.helm button:focus-visible{outline:2px solid #f2dba5;outline-offset:1px}
+.helm .dock{color:#f2dba5;border-color:#f2dba580;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pad{display:flex;justify-content:center;gap:4px;touch-action:none;border-top:1px solid #7fd4f533;padding-top:6px}
+.pad button{width:44px;height:44px;padding:0;font-size:22px;background:#1446a0;touch-action:none;user-select:none}
+.pad .brake{font-size:14px}
+.options{width:280px;max-width:calc(100vw - 38px);border-bottom:1px solid #7fd4f533;padding:4px 3px 8px}
+.options>div{display:flex;gap:6px}.options>div>button{flex:1}
+.options p{font-size:11px;line-height:1.6;color:#7fd4f5;margin:8px 4px 0;max-width:36ch}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:global(body:has([role="dialog"])) .helm{display:none}
+@media(max-width:600px){.helm{bottom:10px;max-width:calc(100vw - 16px)}.helm button{padding-inline:8px}.helm .dock{max-width:175px}}
+.mooring{color:#7fd4f5;opacity:0;visibility:hidden;transition:opacity .3s,color .3s,visibility .3s}
+.mooring[data-approaching="true"]{opacity:.72;visibility:visible}
+.mooring[data-ready="true"][data-approaching="true"]{color:#f2dba5;opacity:1}
+.harborGlow{fill:currentColor;opacity:.05}
+.harborRing{fill:none;stroke:currentColor;stroke-width:.8;stroke-dasharray:18 5 3 5}
+.harborBrackets{fill:none;stroke:currentColor;stroke-width:1.4}
+.harborAnchor{fill:none;stroke:currentColor;stroke-width:1;opacity:.65}
+.mooring[data-ready="true"] .harborGlow{opacity:.13}
+@media(prefers-reduced-motion:no-preference){
+ .mooring[data-approaching="true"] .harborRing{animation:harborTide 3s ease-in-out infinite,harborFlow 9s linear infinite}
+ :global([data-world-active="false"]) .harborRing,:global([data-scenery-paused="true"]) .harborRing{animation-play-state:paused!important}
+ @keyframes harborTide{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:scale(1.05)}}
+}
+
+@keyframes harborFlow{to{stroke-dashoffset:-62}}
+
+/* Keep the closed helm a small edge control; retain44px touch targets. */
+.helm{padding:2px;gap:2px;background:#0a1a4ad9;border-color:#7fd4f540;box-shadow:0 2px 6px #0a1a4a30;font-size:11px}
+.toolbar{gap:0}
+.helm button{padding-inline:8px}

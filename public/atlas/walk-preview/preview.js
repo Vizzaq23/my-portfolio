@@ -5,6 +5,13 @@ import {buildRoom} from './room.js';
 import {loadHeroAssets} from './hero-assets.js';
 import {RoomAudio} from './audio.js';
 
+const entryStyle = document.createElement('link');
+entryStyle.rel = 'stylesheet'; entryStyle.href = './entry.css'; document.head.append(entryStyle);
+const fullIntro = parent === window || new URLSearchParams(location.search).get('intro') === 'full';
+if(parent!==window)document.body.classList.add('managed-entry');
+let secretSignal=false;
+addEventListener('message',event=>{if(event.origin===location.origin&&event.source===parent&&event.data?.type==='inspect-signal')secretSignal=true;});
+
 
 const $=id=>document.getElementById(id), scene=new T.Scene();
 scene.background=new T.Color('#070b13');scene.fog=new T.Fog('#101823',6,13);
@@ -114,7 +121,7 @@ const initial=[0,1.68,3.6],near=[-.45,1.68,-.65],low=[-.9,.82,-1.35],front=[.04,
 const tv=[.04,1,-2],socket=[-1.08,.25,-2.1];const v=a=>new T.Vector3(...a),mix=(a,b,t)=>v(a).lerp(v(b),t),ease=t=>t*t*(3-2*t),clamp=t=>Math.max(0,Math.min(1,t));
 let previewLight=false;
 $('lighting').onclick=()=>{previewLight=!previewLight;$('lighting').setAttribute('aria-pressed',String(previewLight));};
-let state='doorway',elapsed=0,total=0,last=performance.now(),paused=false;const durations={walk:3.5,notice:1.2,plug:3.2,rise:1,wake:3.6,enter:2.5};
+let state='doorway',elapsed=0,total=0,last=performance.now(),paused=false;const durations={walk:3.5,notice:1.2,plug:3.2,rise:1,wake:3.6,enter:2.5,'quick-wake':.8};
 const reduced=$('motion');reduced.checked=matchMedia('(prefers-reduced-motion: reduce)').matches;
 $('start-motion').checked=reduced.checked;
 function syncStartMotion(){reduced.checked=$('start-motion').checked;document.body.classList.toggle('motion-reduced',reduced.checked);}
@@ -130,10 +137,27 @@ $('start').onclick=()=>{
 function setState(s){if(parent!==window)parent.postMessage({type:'room-phase',phase:s},location.origin);if(s==='walk')audio.sound('walk');if(s!=='explore')for(const [id,o]of Object.entries(room.interactables))o.position.y=originalObjectY[id];if(s==='notice')audio.endWalk();if(s==='rise')audio.sound('click');if(s==='wake')audio.sound('static');if(s==='enter'){audio.sound('chime');audio.startAmbience();}coastSound.hidden=!['title','explore'].includes(s);coastReplay.hidden=s!=='title';if(s==='doorway'||s==='done')audio.stop();state=s;elapsed=0;if(s==='explore'){document.body.dataset.phase=s;document.getElementById('room-ui').hidden=false;$('view').style.visibility='visible';$('view').style.opacity='1';homepage.inert=true;homepage.tabIndex=-1;homepage.setAttribute('aria-hidden','true');homepage.style.pointerEvents='none';return;}if(s==='done'){location.assign('/#top');return;}if(s==='title'){audio.startAmbience();document.body.dataset.phase='title';document.getElementById("room-ui").hidden=true;homepage.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;transform-origin:0 0;border:0;z-index:3;background:#060a15';sizeSurface();fitTitle();$('view').style.visibility='hidden';homepage.inert=false;homepage.removeAttribute('aria-hidden');homepage.tabIndex=0;homepage.contentWindow.postMessage({type:'tv-interactive',externalControls:true},location.origin);homepage.contentDocument?.querySelector('.start')?.focus();return;}document.body.dataset.phase=s;const texts={doorway:'01 / At the doorway',walk:'02 / Walking toward the TV',notice:'03 / The cord is unplugged',ready:'Your turn · plug in the TV',plug:'04 / Reach · lift · insert',rise:'The power light catches your eye',wake:'05 / The room wakes up',enter:'06 / Into your world',done:'Motion study complete'};$('phase').textContent=texts[s];$('action').hidden=!['doorway','ready'].includes(s);$('action').disabled=false;$('action').textContent=s==='ready'?'Plug in · Enter / Click':'Approach TV';$('end').style.display=s==='done'?'block':'none';if((s==='ready'||s==='doorway')&&$('start-screen').hidden)$('action').focus({preventScroll:true});}
 function reset(){tvBooted=false;$('view').style.opacity='1';$('view').style.visibility='visible';document.getElementById("room-ui").hidden=false;homepage.inert=true;homepage.tabIndex=-1;homepage.setAttribute('aria-hidden','true');homepage.style.cssText='position:fixed;left:0;top:0;width:1280px;height:720px;border:0;pointer-events:none;transform-origin:0 0;display:none;background:#060a15;z-index:1';sizeSurface();homepage.contentWindow.postMessage({type:'tv-reset'},location.origin); $('study').value='walk';previewLight=false;$('lighting').setAttribute('aria-pressed','false');total=0;plug.position.copy(loose);plug.rotation.set(0,0,0);hand.rotation.set(0,0,0);gripRig?.pose(0);hand.visible=false;glow.intensity=0;warmBounce.intensity=0;led.material.color.set('#302414');updateCable();setState('doorway');}
 $('study').onchange=()=>{const choice=$('study').value;reset();$('study').value=choice;if(choice!=='walk'){$('action').hidden=true;$('phase').textContent=choice==='corner'?'TV + Chopper · asset study':'Articulated hand · grip study';}if(choice==='grip'){plug.position.copy(inserted);updateCable();}};
-$('action').onclick=()=>{if(state==='doorway')setState('walk');else if(state==='ready')setState('plug');};$('replay').onclick=reset;$('skip').onclick=()=>{total=15.0;plug.position.copy(inserted);hand.visible=false;updateCable();setState('done');};
+$('action').onclick=()=>{if(state==='doorway')setState('walk');else if(state==='ready')setState('plug');};$('replay').onclick=reset;$('skip').onclick=()=>{reset();setState('quick-wake');};
 document.addEventListener('visibilitychange',()=>{paused=document.hidden;last=performance.now();if(paused)audio.stop();else if(state==='walk')audio.sound('walk');else if(['enter','title','explore'].includes(state))audio.startAmbience();});
 function animate(now){requestAnimationFrame(animate);const dt=Math.min((now-last)/1000,.05);last=now;if(paused)return;if(state==='done'||state==='title')return;const duration=durations[state];if(duration){elapsed+=dt;total+=dt;}
 if(state==='explore'){renderExplore(dt,now);return;}
+if(state==='quick-wake'||state==='quick-home'){
+ const progress=state==='quick-home'||reduced.checked?1:ease(clamp(elapsed/.8));
+ const portrait=innerWidth<650;
+ camera.position.copy(v(portrait?[.3,1.35,.7]:[1.35,1.45,.65]));
+ camera.lookAt(v(portrait?[.15,.6,-1.8]:[-.05,1,-1.8]));
+ hand.visible=false;plug.position.copy(inserted);led.material.color.set('#b6c7c5');
+ ctx.fillStyle='#090e17';ctx.fillRect(0,0,256,180);
+ ctx.fillStyle=`rgba(167,197,198,${progress*.6})`;
+ const height=reduced.checked?180:Math.max(1,180*progress);
+ ctx.fillRect(0,(180-height)/2,256,height);
+ ctx.fillStyle=`rgba(24,39,48,${progress})`;ctx.font='10px monospace';ctx.textAlign='center';ctx.fillText(secretSignal?'STAY CURIOUS':'QV / ONLINE',128,94);
+ if(secretSignal){ctx.fillStyle='#ccd7c8';for(const [x,y]of [[92,52],[110,43],[128,56],[147,38],[165,51]])ctx.fillRect(x,y,2,2);}
+ screenTex.needsUpdate=true;glow.color.set('#a7c5c6');glow.intensity=progress*.65;
+ renderer.render(scene,camera);projectHomepage(false);
+ if(state==='quick-wake'&&progress>=1)setState('quick-home');
+ return;
+}
 let p=duration?clamp(elapsed/duration):0,e=ease(p),pos=v(initial),target=v(tv),mode='off';
 if(state==='walk'){audio.tickWalk(elapsed);pos=mix(initial,near,reduced.checked?1:e);if(!reduced.checked)pos.y+=Math.sin(p*Math.PI*8)*.014*Math.sin(p*Math.PI);}
 if(state==='notice'){pos=mix(near,low,reduced.checked?1:e);target=mix(tv,socket,reduced.checked?1:e);}
@@ -165,7 +189,7 @@ cable.update(dt,reduced.checked);drawScreen(mode,now/1000);camera.position.copy(
 $('time').textContent=`${Math.min(total,15.0).toFixed(1)} / 15.0 seconds`;$('progress').style.width=`${Math.min(total/15.0,1)*100}%`;
 if(duration&&p>=1&&(state!=='wake'||(tvReady&&tvBooted))){const next={walk:'notice',notice:'ready',plug:'rise',rise:'wake',wake:'enter',enter:'title'};setState(next[state]);}
 }
-addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent)return;if(event.data?.type==='explore-room'){exploreSelection=null;exploreCamera.copy(camera.position);setState('explore');}if(event.data?.type==='return-title')setState('title');if(event.data?.type==='inspect-object'&&state==='explore')selectObject(event.data.id);if(event.data?.type==='scene-settings')homepage.contentWindow.postMessage(event.data,location.origin);if(event.data?.type==='replay-intro'){reset();setState('walk')}});
+addEventListener('message',event=>{if(event.origin!==location.origin||event.source!==parent)return;if(event.data?.type==='request-phase'&&document.body.dataset.assets){parent.postMessage({type:'room-phase',phase:state},location.origin);}if(event.data?.type==='explore-room'){exploreSelection=null;exploreCamera.copy(camera.position);setState('explore');}if(event.data?.type==='return-title')setState('title');if(event.data?.type==='inspect-object'&&state==='explore')selectObject(event.data.id);if(event.data?.type==='scene-settings')homepage.contentWindow.postMessage(event.data,location.origin);if(event.data?.type==='replay-intro'){reset();setState('walk')}});
 // Optional inspection mode leaves the guided sequence unchanged.
 let exploreSelection=null,hotspotAt=0;
 const exploreCamera=new T.Vector3(),exploreTarget=new T.Vector3(.2,1,-1.5);
@@ -185,5 +209,5 @@ const pickRay=new T.Raycaster();
 renderer.domElement.addEventListener('pointerdown',event=>{if(state!=='explore')return;pickRay.setFromCamera(new T.Vector2(event.clientX/innerWidth*2-1,1-event.clientY/innerHeight*2),camera);const hit=pickRay.intersectObjects(Object.values(room.interactables))[0];if(hit){const id=Object.entries(room.interactables).find(([,o])=>o===hit.object||o===hit.object.parent)?.[0];selectObject(id);parent.postMessage({type:'room-object',id},location.origin);}});
 try{gripRig=await loadHeroAssets(scene,room,hand);$('asset-status').textContent='Blender models · CC0 textures · optional sound';document.body.dataset.assets='loaded';}
 catch(error){console.error('Hero asset load failed',error);$('asset-status').textContent='Asset loading failed · fallback geometry';document.body.dataset.assets='fallback';}
-document.body.classList.remove('starting');$('start-screen').hidden=true;$('room-ui').inert=false;reset();setState('walk');requestAnimationFrame(animate);
+document.body.classList.remove('starting');$('start-screen').hidden=true;$('room-ui').inert=false;reset();setState(fullIntro?'walk':'quick-wake');requestAnimationFrame(animate);
 

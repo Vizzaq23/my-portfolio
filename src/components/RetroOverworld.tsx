@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import styles from "./hero-landscape.module.css";
+import ClockTower from "./ClockTower";
 
 /** Decorative image layer; game objects and their collision bounds remain separate. */
 export default function RetroOverworld() {
@@ -50,29 +51,21 @@ export default function RetroOverworld() {
   }, []);
 
   return (
-    <svg ref={landscape} className={`retro-overworld ${styles.landscape}`} data-alive="false" viewBox="0 0 960 260" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <svg ref={landscape} className={`retro-overworld ${styles.landscape}`} data-alive="false" viewBox="0 0 960 260" preserveAspectRatio="none" focusable="false">
       <g className={styles.horizon}>
         {/* The ridge paints over the foundations so the village follows its skyline. */}
-        <g data-scenery="ridge-village" shapeRendering="crispEdges">
-          {[[65, 27, .87], [81, 27, 1.12], [101, 28, .81], [118, 31, 1.25], [141, 31, .94], [176, 37, .87], [196, 40, .78], [213, 44, 1.02], [233, 49, .74], [250, 53, .78]].map(([x, y, size]) => (
-            <g key={x} transform={`translate(${x} ${y}) scale(${size})`}>
-              <path fill="#ccbab2" d="M0 0v-9h13v9z" />
-              <path fill="#aaa0b4" d="M9 0v-9h4v9z" />
-              <path fill="#ad909b" d="M-1-8v-2h2v-2h2v-2h8v2h2v2h2v2z" />
-              <path fill="#d5aca2" d="M1-10v-2h2v-2h8v2H5v2z" />
-              <path fill="#938da8" d="M3-6h2v3H3zm5 1h2v5H8z" />
-            </g>
-          ))}
-          <g transform="translate(160 37) scale(1.15)">
-            <path fill="#c9b7ae" d="M0 0v-18h8V0z" />
-            <path fill="#ac9eb1" d="M6 0v-18h2V0z" />
-            <path fill="#948ca7" d="M-1-17v-3h2v-3h2v-4h2v4h2v3h2v3zM3-15h2v4H3z" />
-          </g>
-        </g>
-        <image href="/worlds/home-magicpixel/meadow-distance.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
+        <svg data-scenery="ridge-village" x="50" y="-12" width="250" height="88" viewBox="0 83 256 90" overflow="hidden" aria-hidden="true">
+          <image href="/worlds/home-magicpixel/village-detail.png" width="256" height="256" />
+        </svg>        <image href="/worlds/home-magicpixel/hills-distance.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
       </g>
       <g className={styles.ridge}>
-        <image href="/worlds/home-magicpixel/meadow-near.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
+        <image href="/worlds/home-magicpixel/hills-near.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
+      </g>
+      <g className={styles.ridge}>
+        {/* The foreground grove occludes the foundation on the castle-side hill. */}
+        <foreignObject x="695" y="-92" width="90" height="180" overflow="visible">
+          <ClockTower />
+        </foreignObject>
       </g>
       <g className={styles.woodland}>
         <defs>
@@ -112,10 +105,10 @@ export default function RetroOverworld() {
         <g className={styles.flight} style={{ animationDelay: `${i * -12}s`, color: i ? "#967bb4" : "#d69a50" }}>
           <g className={styles.butterfly}>
           <g className={styles.wings}>
-            <path fill="currentColor" stroke="#6b4d59" strokeWidth=".6" d="M-1 0H-6V-3H-9V-8H-6V-6H-3V-3H-1ZM1 0H6V-3H9V-8H6V-6H3V-3H1Z" />
-            <path fill="#fdf5d8" d="M-6-6H-4V-3H-6ZM4-6H6V-3H4Z" />
+            <svg x="-9" y="-8" width="18" height="13.5" viewBox="28 36 72 54" overflow="visible">
+              <image href="/worlds/home-magicpixel/butterfly-detail.png" width="128" height="128" />
+            </svg>
           </g>
-          <path fill="#4b4059" d="M-1-4H1V4H-1Z" />
           </g>
         </g>
       </g>)}

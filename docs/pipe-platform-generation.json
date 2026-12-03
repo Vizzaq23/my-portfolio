@@ -1,0 +1,46 @@
+{
+  "date": "2026-12-02",
+  "provider": "MagicPixel",
+  "reference": "064191ed-28f8-4d9a-b350-9c0557b0dc07",
+  "pipe": {
+    "asset": "c2af2b04-5246-43d4-89bb-27b7ff7e6133",
+    "prompt": "One short upright green warp pipe for a side-scrolling woodland platformer, straight-on front view with a small visible dark opening at top. Wide thick rolled rim, cylindrical shaft, flat grounded base, compact nearly square silhouette. Weathered muted moss-green painted metal, soft cream highlights from upper right, deep teal and lavender shadows, subtle seams and worn edges, a few small ivy leaves near base. Detailed painterly 16-bit material shading matching the reference meadow, stone castle and woodland. Keep iconic simple readable pipe shape and clear open top. No face, letters, signs, ground patch, trees or background. Isolated full object on transparency.",
+    "crop": [
+      19,
+      7,
+      90,
+      116
+    ],
+    "render": [
+      80,
+      80
+    ]
+  },
+  "platform": {
+    "asset": "7dd04584-0a32-46ad-942c-06e28efc75b1",
+    "prompt": "One small floating grass-topped stone ledge for a side-scrolling woodland platformer. Strict front side elevation, broad horizontal flat walkable top, low rectangular silhouette about three times wider than tall. Thick short mossy grass lip with tiny irregular blades, weathered warm taupe rock beneath with detailed cracks and soft facets, a few roots dangling at underside. Muted meadow greens, cream upper-right highlights, lavender-blue crevice shadows; painterly 16-bit detail matching reference woodland and medieval stone buildings. Platform only, no surrounding ground, no tall plants, no flowers, no coins, no characters, no text, no background. Transparent exterior, clean readable landing surface, modest natural uneven lower corners.",
+    "crop": [
+      4,
+      33,
+      120,
+      64
+    ],
+    "render": [
+      72,
+      32
+    ]
+  },
+  "butterfly": {
+    "asset": "26d3766d-381f-4a89-b575-6c7d9cad137a",
+    "prompt": "One tiny woodland butterfly with wings spread symmetrically, seen from above, isolated on transparent background. Warm amber and ochre orange wings, dark warm brown thin edges with small cream spots, subtle lavender shadow veins, slender dark body and two fine antennae. Elegant natural rounded upper wings and smaller lower wings, not a chunky icon. Painterly 16-bit pixel art matching a mossy meadow platformer in warm upper-right light. Clear wing silhouette readable at small game scale, no plants, flowers, text, ground or background.",
+    "crop": [
+      28,
+      36,
+      72,
+      54
+    ]
+  },
+  "creditsCharged": 24,
+  "remaining": 352,
+  "processing": "Original PNG bytes retained; SVG viewBox crops. Existing butterfly flight/flutter transforms preserved."
+}

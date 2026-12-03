@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { createPortal } from "react-dom";
 import PortfolioWalk from "./PortfolioWalk";
 import { PlayerSprite, GreetingSprite } from "./HeroIdleSprite";
+import OnePieceEasterEgg from "./OnePieceEasterEgg";
 import RetroOverworld from "./RetroOverworld";
 import Ground from "./Ground";
 import Block from "./Block";
@@ -32,6 +33,7 @@ export default function PlayableHero() {
   const player = useRef<HTMLAnchorElement>(null);
   const state = useRef(fresh());
   const inputs = useRef(new Set<string>());
+  const [canPan, setCanPan] = useState(false);
   const [playing, setPlaying] = useState(false);
   const router = useRouter();
   const finish = useRef({ phase: "playing" as "playing" | "flag" | "door", elapsed: 0 });
@@ -71,6 +73,15 @@ export default function PlayableHero() {
     if (!playing || !scene.current) return;
     const root = scene.current;
     let frame = 0, previous = 0, accumulator = 0;
+    let stride=0,lastPoseX=state.current.x,wasGrounded=state.current.grounded,landing=0;
+    const limbs=Object.fromEntries(Array.from(player.current!.querySelectorAll<SVGGElement>('[data-limb]'),node=>[node.dataset.limb!,node]));
+    const knees=Object.fromEntries(Array.from(player.current!.querySelectorAll<SVGGElement>('[data-knee]'),node=>[node.dataset.knee!,node]));
+    const upper=player.current!.querySelector<SVGGElement>('[data-player-upper]');
+    const head=player.current!.querySelector<SVGGElement>('[data-player-head]');
+    const elbows=Object.fromEntries(Array.from(player.current!.querySelectorAll<SVGGElement>('[data-elbow]'),node=>[node.dataset.elbow!,node]));
+    const rig=player.current!.querySelector<SVGGElement>('[data-player-rig]');
+    const pose={frontLeg:0,backLeg:0,frontArm:0,backArm:0,frontKnee:0,backKnee:0,frontElbow:0,backElbow:0,bob:0,lean:0};
+    const reduced=matchMedia('(prefers-reduced-motion: reduce)');
     let width = root.clientWidth, finishX = width - 110, poleX = finishX;
     let cameraWidth = width, ceiling = 0;
     let bodies: Body[] = [];
@@ -104,6 +115,7 @@ export default function PlayableHero() {
     const observer = new ResizeObserver(() => { if (firstResize) { firstResize = false; return; } measure(); inputs.current.clear(); setPlaying(false); });
     observer.observe(viewport.current ?? root);
     const tick = (now: number) => {
+      const renderDt=previous?Math.min((now-previous)/1000,.05):1/60;
       accumulator += previous ? Math.min((now - previous) / 1000, .05) : 0;
       previous = now;
       const s = state.current;
@@ -178,11 +190,41 @@ export default function PlayableHero() {
         }
       }
       if (player.current) {
-        player.current.style.transform = `translate3d(${Math.round(s.x)}px,${-Math.round(s.y)}px,0)`;
+        player.current.style.transform = `translate3d(${s.x.toFixed(2)}px,${(-s.y).toFixed(2)}px,0)`;
 
         player.current.style.setProperty("--runner-facing", String(s.facing));
         const enteringDoor = ending.phase === "door" && ending.elapsed >= .24;
         player.current.dataset.pose = enteringDoor ? String(Math.floor((ending.elapsed - .24) / .225) % 2 * 2) : !s.grounded ? "4" : direction ? String(Math.floor(s.time * 9) % 4) : "1";
+        const travelled=Math.abs(s.x-lastPoseX),walking=s.grounded&&travelled>.02;
+        stride+=travelled/104*Math.PI*2;lastPoseX=s.x;
+        if(s.grounded&&!wasGrounded)landing=1;
+        wasGrounded=s.grounded;landing=Math.max(0,landing-renderDt*4);
+        const swing=walking?Math.sin(stride):0,air=!s.grounded,rising=air&&s.vy>80,falling=air&&s.vy< -80;
+        // Continuous flight blend and delayed arm swing avoid rigid phase switches.
+        const lift=Math.max(0,Math.min(1,s.vy/820)),drop=Math.max(0,Math.min(1,-s.vy/700));
+        const armSwing=walking?Math.sin(stride-.3):0;
+        const desired={frontLeg:air?-12-12*lift+18*drop:swing*22-landing*8,backLeg:air?12+10*lift-18*drop:-swing*22-landing*8,
+          frontArm:air?-35-22*lift+15*drop:-armSwing*24-landing*12,backArm:air?20+12*lift-8*drop:armSwing*24-landing*8,
+          frontKnee:air?24+20*lift-18*drop:Math.max(0,-swing)*30+landing*22,backKnee:air?30+20*lift-20*drop:Math.max(0,swing)*30+landing*22,
+          frontElbow:air?-26-12*lift:walking?-10-Math.max(0,armSwing)*12:-landing*15,
+          backElbow:air?-20-10*lift:walking?-10-Math.max(0,-armSwing)*12:-landing*12,
+          bob:reduced.matches?0:(walking?-Math.abs(Math.cos(stride))*.3:0)+landing*.45,
+          lean:reduced.matches?0:air?3+lift*3-drop*4:walking?4+Math.sin(stride*2)*.7:landing*7};
+        const ease=1-Math.exp(-18*renderDt);
+        for(const key of Object.keys(pose) as (keyof typeof pose)[])pose[key]+=(desired[key]-pose[key])*ease;
+        limbs['front-leg']?.setAttribute('transform',`rotate(${pose.frontLeg} 11 20.5)`);
+        limbs['back-leg']?.setAttribute('transform',`rotate(${pose.backLeg} 15 20.5)`);
+        limbs['front-arm']?.setAttribute('transform',`rotate(${pose.frontArm} 9.5 11)`);
+        limbs['back-arm']?.setAttribute('transform',`rotate(${pose.backArm} 17 11)`);
+        knees.front?.setAttribute('transform',`rotate(${pose.frontKnee} 10.5 25.6)`);
+        knees.back?.setAttribute('transform',`rotate(${pose.backKnee} 15.5 25.6)`);
+        elbows.front?.setAttribute('transform',`rotate(${pose.frontElbow} 9 15.5)`);
+        elbows.back?.setAttribute('transform',`rotate(${pose.backElbow} 17.5 15.5)`);
+        upper?.setAttribute('transform',`translate(0 ${pose.bob}) rotate(${pose.lean} 13 21.6)`);
+        head?.setAttribute('transform',`rotate(${-pose.lean*.45} 13 9.3)`);
+        rig?.setAttribute('transform','translate(0 0)');
+        const settling=Math.max(...Object.values(pose).map(Math.abs))>1;
+        player.current.dataset.motion=air?(rising?'rising':falling?'falling':'apex'):landing>0?'landing':walking?'walking':settling?'settling':'idle';
         player.current.dataset.x = String(Math.round(s.x)); player.current.dataset.y = String(Math.round(s.y));
       }
       if (viewport.current && width > cameraWidth) {
@@ -202,21 +244,32 @@ export default function PlayableHero() {
     return () => { cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect(); window.removeEventListener("blur", stop); document.removeEventListener("visibilitychange", visibility); };
   }, [playing]);
 
+  useEffect(() => {
+    const view=viewport.current, course=scene.current;
+    if(!view||!course)return;
+    const measure=()=>setCanPan(course.scrollWidth>view.clientWidth+1);
+    const observer=new ResizeObserver(measure);observer.observe(view);observer.observe(course);measure();
+    return()=>observer.disconnect();
+  }, []);
+  const pan=(direction:number)=>{pause();const view=viewport.current;if(view)view.scrollBy({left:direction*view.clientWidth*.7,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
+
   const gameControls = <div className={styles.controls}>
       <button disabled={!!exit} onClick={playing ? pause : start}>{playing ? "Pause level" : <ScrambleReveal text="Play level" />}</button>
-      <SceneryToggle />
-      <button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}><ScrambleReveal text="Explore portfolio" /></button>
-      {(playing || coinCount > 0) && <span aria-live="polite">Coins {coinCount}/3</span>}
+
+      {canPan && <span className={styles.panControls} aria-label="Look around the level"><button onClick={()=>pan(-1)} aria-label="Scroll level left">←</button><button onClick={()=>pan(1)} aria-label="Scroll level right">→</button></span>}
+      <details className={styles.extraControls}><summary aria-label="More level controls">•••</summary><div><SceneryToggle /><button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}><ScrambleReveal text="Explore portfolio" /></button></div></details>
+      {(playing || coinCount > 0) && <span aria-live="polite">Coins {coinCount}/2</span>}
       <span hidden={!playing && !exit} id="original-level-controls" role="status">{exit ? (exit === "/contact" ? "Entering pipe…" : "Entering castle…") : <ScrambleReveal text="← → / A D move · Space / ↑ / W jump · ↓ / S enter pipe · Esc pause" />}</span>
     </div>;
   return <div className={styles.level}>
     {controlsTarget && createPortal(gameControls, controlsTarget)}
     <div ref={viewport} className={styles.scene} data-playing={playing} tabIndex={0} role="group" aria-label="Original Mario level" aria-describedby="original-level-controls"
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) pause(); }}
+      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !controlsTarget?.contains(event.relatedTarget)) pause(); }}
       onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.code === "Escape") { pause(); return; } if (playing && bindings[event.code]) { event.preventDefault(); if (!event.repeat) press(event.code); } }}
       onKeyUp={event => { if (playing && bindings[event.code]) { event.preventDefault(); lift(event.code); } }}>
       <div ref={scene} className={styles.course}>
       <RetroOverworld />
+      <OnePieceEasterEgg kind="nami" />
       <div className={styles.blocks}>
         <div className={styles.secondBlocks}>
           <Block size={36} type="empty" />
@@ -230,16 +283,16 @@ export default function PlayableHero() {
       <div className="absolute bottom-0 w-full"><Ground /></div>
       <WarpPipeLink href="/contact" label="Contact" className={`runner-obstacle ${styles.pipe}`} />
       <a href="/player-stats" aria-label="Player stats — about Quintin Vizza" title="View player stats" ref={player} data-exit={exit ?? undefined} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0">
-        <PlayerSprite />
+        <PlayerSprite rigged />
+        <span className={styles.greeting}><GreetingSprite /></span>
         {!playing && !exploring && !exit && <>
-          <span className={styles.greeting}><GreetingSprite /></span>
           <span className={styles.invite} aria-hidden="true">Pick me!</span>
         </>}
       </a>
       <div className="pointer-events-none absolute inset-0 z-[45]"><Staircase /><EndScene /></div>
       </div>
     </div>
-    <div className={styles.touch} aria-label="Touch game controls">
+    <div className={styles.touch} hidden={!playing} aria-label="Touch game controls">
       {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"],["ArrowDown","Enter pipe","↓"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
         onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); press(code); }}
         onPointerUp={() => lift(code)} onPointerCancel={() => lift(code)} onLostPointerCapture={() => lift(code)}>{text}</button>)}

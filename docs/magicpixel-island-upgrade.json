@@ -1,0 +1,586 @@
+{
+  "approval": 100,
+  "startBalance": 200,
+  "estimatedCredits": 96,
+  "requests": [
+    {
+      "id": "sunny-hq",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "be781998-edec-469d-adf5-5b2acaac2e57",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same coastal island into Sunny HQ, a One Piece AI agent crew headquarters. Preserve the island cliff, shoreline, stair entrance, camera angle and main observatory silhouette. Rework the observatory as a warm timber-and-brass Straw Hat workshop, small lion-sun emblem above doorway, Den Den Mushi communications console, three distinct small agent workstations with cyan screens connected by cables, tiny robot assistants with straw hats working together, a mission board and shipwright tools. Keep a clear center path and visible grass. Warm cream sandstone, muted green foliage, blue-violet shadows and upper-right sunlight. No dock or bridge, no lettering, no background sea rectangle. Same calm handcrafted coastal pixel-art vibe; purposeful readable details, not a futuristic city."
+      }
+    },
+    {
+      "id": "tcg-shelf",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "ff33d0c7-5d69-4040-8d25-30653836a441",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Upgrade this same island into a One Piece trading card collectors shop. Preserve exact island footprint, staircase, roof silhouette and camera. Add a handsome wooden three-slot card display at front, each slot an upright dark empty portrait rectangle with gold frame; leave the three rectangles blank for authentic card images later. Add binder stacks, deck boxes, display glass and a small straw-hat skull shop emblem. Keep the grass, lantern, warm timber and stone. No dock. Do not invent writing or fake card text."
+      }
+    },
+    {
+      "id": "pinball",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "cf85d607-b79e-4981-af2e-8d7caed2ccbd",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same pinball midway island. Keep island outline, trees, entrance steps, awning and camera. Make one large pinball machine the clear star under the striped canopy: angled glass playfield visibly containing two ivory flippers, three colored pop bumpers, curved chrome rails, a small silver ball, red launch button, coin door and tall illustrated backglass with gold star. Add a compact tool bench and spare parts crate. More crafted machinery and readable detail, no new dock or bridges."
+      }
+    },
+    {
+      "id": "game-balancer",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "6709a8b9-81d6-4fc1-a67c-cc7c1bf78297",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Turn the scales landmark into a Destiny 2 inspired weapon-balancing arena while preserving exact island cliff silhouette, grass footprint, stair entrance and camera. Replace the big weighing scales with a compact weathered Tower courtyard: ivory and muted orange sci-fi tuning console, weapon test rack, central circular Crucible training pad, little four-point white Ghost companion hovering over a cyan lens, two small Guardians in capes. A small pale Traveler sphere held on a bronze display mount. Ancient sandstone and vegetation still dominate the island. Warm sunlight, restrained cyan accents, no ocean background, no dock."
+      }
+    },
+    {
+      "id": "adaptive-shooter",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "dd460f37-c42b-4d65-b606-d16626f4653c",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Upgrade this same target-range island into a Call of Duty Black Ops III Zombies inspired training courtyard. Keep exact island rock/grass footprint, front entrance and camera. Replace bland target shed with compact weathered brick-and-timber outpost with boarded windows, a glowing red perk vending machine, wooden mystery box with faint cyan question-mark light, a power switch and sandbag firing lane. Two small stylized zombies behind target barriers, no gore. Warm daylight coastal island with subtle eerie violet and green prop lights, not a dark horror landscape. No dock or bridge."
+      }
+    },
+    {
+      "id": "tcg-coach",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "de27999c-04f4-444b-8a0b-f0dafc183a58",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same coastal island into a MULTI-GAME trading-card coaching camp inspired by Pokemon, Magic the Gathering, Yu-Gi-Oh and One Piece, all equally represented. Preserve exact island silhouette, entrance stairs, sail and roof position. Three distinct small playing tables: a red/white creature-battle mat with round capture-token motif, a violet spell-dueling mat with five colored mana gems, and a navy card-zone grid with gold pyramid ornament. Add varied deck boxes and card backs, one shared coaching chalkboard with simple arrows, two tiny seated students and a coach. No fake writing. Warm timber, palms and sandstone remain dominant; restrained colorful tabletop accents. No dock, no water background."
+      }
+    },
+    {
+      "id": "arcade",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "dce0539c-66e8-43aa-bbfb-82605e9ceec5",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same coastal arcade island into a miniature classic arcade, preserving exact island footprint, tree, canopy and entrance. Three distinct recognizable cabinets: yellow maze-chase cabinet with tiny maze and dots on screen, navy space-invader shooter cabinet with rows of pixel aliens, and red twin-player fighting-game cabinet with two tiny facing fighters. Each has a proper marquee, joystick, bright button clusters and coin slot. Add one small stool and a player, restrained neon screen glow under the warm cream/red awning. Handcrafted timber, grass and sandstone still dominate. No generic blank boxes, no fake text, no dock."
+      }
+    },
+    {
+      "id": "lavender",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "dc4a347d-cee2-4db9-9de7-1f4155df7983",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same lavender craft-market island, preserving exact shoreline footprint, tree placement, stairs and tent silhouette. Add a little token-and-enamel-pin makers stall: hanging gold star and lavender flower pins, small fabric sample rolls, thread spools, wooden display trays, a stamp press, stitched purple pennants and tiny artisan. Preserve abundant lavender beds and warm cream canopy; charming hand-made shop, readable distinct props, no text, no dock."
+      }
+    },
+    {
+      "id": "trading-agent",
+      "tool": "generate_variants",
+      "request": {
+        "asset_id": "a7122c85-ae34-4150-9170-d82f378c7d19",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Refine this same coastal trading exchange island, retaining rock footprint, entrance, crane placement and canopy silhouette. Add a brass market terminal with small green/red candlestick screen, coin-counting scales, cargo ledger, stacked crates stamped with simple coin symbols, Den Den Mushi market messenger, treasure chest and weathered ropes. Keep warm port-market timber, muted teal canvas, sandstone and foliage. Tiny practical trading tools, not futuristic skyscrapers. No dock or bridge."
+      }
+    },
+    {
+      "id": "red-force",
+      "tool": "generate_pixel_art",
+      "request": {
+        "name": "Castle passing fleet - red-force",
+        "prompt": "The Red Force from One Piece, Shanks' pirate ship: deep red wooden hull, carved red dragon figurehead facing right, cream sails, red-haired pirate skull flag, three masts, rich dark wood deck and gold trim. Single isolated ship, three-quarter elevated side view matching a coastal island map, facing right. Entire vessel visible with generous transparent margin. Waterline at bottom, no sea rectangle or island. Handcrafted warm pixel art, upper-right light, blue-violet shadows, cream highlights, restrained detail readable at small size.",
+        "size": 256,
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true
+      }
+    },
+    {
+      "id": "moby-dick",
+      "tool": "generate_pixel_art",
+      "request": {
+        "name": "Castle passing fleet - moby-dick",
+        "prompt": "The Moby Dick from One Piece, Whitebeard's pirate ship: unmistakable smiling white whale-shaped bow facing right, broad blue-and-white hull, cream sails with Whitebeard mustached skull emblem, warm timber deck and small cannons. Single isolated ship, three-quarter elevated side view matching a coastal island map, facing right. Entire vessel visible with generous transparent margin. Waterline at bottom, no sea rectangle or island. Handcrafted warm pixel art, upper-right light, blue-violet shadows, cream highlights, restrained detail readable at small size.",
+        "size": 256,
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true
+      }
+    },
+    {
+      "id": "kuja-ship",
+      "tool": "generate_pixel_art",
+      "request": {
+        "name": "Castle passing fleet - kuja-ship",
+        "prompt": "The Perfume Yuda from One Piece, Boa Hancock's Kuja pirate ship: deep red ornate hull, pink patterned sails, gold railings, two long turquoise sea-serpent heads pulling the bow toward the right, elegant compact silhouette. Single isolated ship, three-quarter elevated side view matching a coastal island map, facing right. Entire vessel visible with generous transparent margin. Waterline at bottom, no sea rectangle or island. Handcrafted warm pixel art, upper-right light, blue-violet shadows, cream highlights, restrained detail readable at small size.",
+        "size": 256,
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true
+      }
+    }
+  ],
+  "receipts": [
+    {
+      "id": "sunny-hq",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Sunny navigation observatory\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Sunny navigation observatory\" (asset be781998-edec-469d-adf5-5b2acaac2e57). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~25s.\nCredits charged: 8. Balance: 192."
+    },
+    {
+      "id": "tcg-coach",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Coach boatyard\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Coach boatyard\" (asset de27999c-04f4-444b-8a0b-f0dafc183a58). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~32s.\nCredits charged: 8. Balance: 184."
+    },
+    {
+      "id": "arcade",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Arcade boardwalk\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Arcade boardwalk\" (asset dce0539c-66e8-43aa-bbfb-82605e9ceec5). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~22s.\nCredits charged: 8. Balance: 176."
+    },
+    {
+      "id": "tcg-shelf",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Collector arcade\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Collector arcade\" (asset ff33d0c7-5d69-4040-8d25-30653836a441). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~22s.\nCredits charged: 8. Balance: 168."
+    },
+    {
+      "id": "pinball",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Pinball midway\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Pinball midway\" (asset cf85d607-b79e-4981-af2e-8d7caed2ccbd). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~24s.\nCredits charged: 8. Balance: 160."
+    },
+    {
+      "id": "game-balancer",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Balance court\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Balance court\" (asset 6709a8b9-81d6-4fc1-a67c-cc7c1bf78297). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~24s.\nCredits charged: 8. Balance: 152."
+    },
+    {
+      "id": "adaptive-shooter",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Target practice range\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Target practice range\" (asset dd460f37-c42b-4d65-b606-d16626f4653c). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~25s.\nCredits charged: 8. Balance: 144."
+    },
+    {
+      "id": "lavender",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Lavender terraces\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Lavender terraces\" (asset dc4a347d-cee2-4db9-9de7-1f4155df7983). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~23s.\nCredits charged: 8. Balance: 136."
+    },
+    {
+      "id": "trading-agent",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Trading exchange\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Trading exchange\" (asset a7122c85-ae34-4150-9170-d82f378c7d19). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed preview URL omitted]\nFinished in ~24s.\nCredits charged: 8. Balance: 128."
+    },
+    {
+      "id": "red-force",
+      "credits": 8,
+      "receipt": "Generated \"Castle passing fleet - red-force\" — 1× 256×256 at 2PX (Generate → New / HD, density max).\nCalibration source: the stock sample (character @128; No style).\nSaved to MagicPixel library (asset c3f736f0-ab08-400d-bf6f-83784786828a, project 51462294-c239-41ef-80d0-c5a83f6aaa5a).\nPreview: [signed preview URL omitted]\nFinished in ~26s.\nShowing all 1 generated preview.\nCredits charged: 8. Balance: 120.\nPreview 1: Castle passing fleet - red-force"
+    },
+    {
+      "id": "moby-dick",
+      "credits": 8,
+      "receipt": "Generated \"Castle passing fleet - moby-dick\" — 1× 256×256 at 2PX (Generate → New / HD, density max).\nCalibration source: the stock sample (character @128; No style).\nSaved to MagicPixel library (asset 04349afe-d311-4903-857e-bab71c400b7f, project 51462294-c239-41ef-80d0-c5a83f6aaa5a).\nPreview: [signed preview URL omitted]\nFinished in ~23s.\nShowing all 1 generated preview.\nCredits charged: 8. Balance: 112.\nPreview 1: Castle passing fleet - moby-dick"
+    },
+    {
+      "id": "kuja-ship",
+      "credits": 8,
+      "receipt": "Generated \"Castle passing fleet - kuja-ship\" — 1× 256×256 at 2PX (Generate → New / HD, density max).\nCalibration source: the stock sample (character @128; No style).\nSaved to MagicPixel library (asset f7685dde-42c3-4e70-ae36-2a0017568722, project 51462294-c239-41ef-80d0-c5a83f6aaa5a).\nPreview: [signed preview URL omitted]\nFinished in ~22s.\nShowing all 1 generated preview.\nCredits charged: 8. Balance: 104.\nPreview 1: Castle passing fleet - kuja-ship"
+    }
+  ],
+  "files": [
+    {
+      "id": "sunny-hq",
+      "source": "public/worlds/archipelago/biomes/sunny-hq.png",
+      "sha256": "2cd39260b928fb7a41997c1e02a2be8e722dd3acf9debb8f771e49024e27f69e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "tcg-shelf",
+      "source": "public/worlds/archipelago/biomes/tcg-shelf.png",
+      "sha256": "399b1abfbe7eca1754e0292fc2c14d402f40cf4262b1200b7d29dfb266c204ef",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "pinball",
+      "source": "public/worlds/archipelago/biomes/pinball.png",
+      "sha256": "f8445898f1df626d6f6b6f028498b7db8068eae369ce98d33ec221f4a216324e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "game-balancer",
+      "source": "public/worlds/archipelago/biomes/game-balancer.png",
+      "sha256": "00c1eaa3f3edd424ded36bb377d4270a0c41c56dcf7d5639f1951a70ed2983e5",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "adaptive-shooter",
+      "source": "public/worlds/archipelago/biomes/adaptive-shooter.png",
+      "sha256": "a828d31d51091244938d5356d1fe12a671304ad96cf185d160207e6d264daa70",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "tcg-coach",
+      "source": "public/worlds/archipelago/biomes/tcg-coach.png",
+      "sha256": "026793dd9c3e015650c9bf2d16132dec26cefde6d75e851864360a578de15a0e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "arcade",
+      "source": "public/worlds/archipelago/biomes/arcade.png",
+      "sha256": "079271758ad30e99f1c40dddaea3057b1631182bf8ada5d5a06bbe934c314370",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "lavender",
+      "source": "public/worlds/archipelago/biomes/lavender.png",
+      "sha256": "ddad8b435c7e825e8bc7b57c6621d0ecb6ab7d861e881745cc8b4bcb1d4b2a93",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "trading-agent",
+      "source": "public/worlds/archipelago/biomes/trading-agent.png",
+      "sha256": "c4d95339a69483b8e105c6e381bc989457a2170c13159f22ef7aafe9464730f6",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "red-force",
+      "source": "public/worlds/archipelago/upgraded/red-force.png",
+      "sha256": "27b925108d4c9a11febdbac628fb8826069cc9de697925ed068a11d9eddde96e",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "moby-dick",
+      "source": "public/worlds/archipelago/upgraded/moby-dick.png",
+      "sha256": "03bde66bd04f3d71f75d26748ab2ce253242709dd2ba9e9146753e1474bcbe05",
+      "width": 256,
+      "height": 256
+    },
+    {
+      "id": "kuja-ship",
+      "source": "public/worlds/archipelago/upgraded/kuja-ship.png",
+      "sha256": "46e198a3fee4441422accc98987aa5ba7301fa511a25169988d3c0272aac9eb8",
+      "width": 256,
+      "height": 256
+    }
+  ],
+  "cardArt": {
+    "source": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
+    "ids": [
+      "OP01-001",
+      "OP01-003",
+      "OP01-016"
+    ],
+    "rights": "Official Bandai / One Piece card artwork; not generated or claimed as original."
+  },
+  "expandedApproval": "User authorized as many existing MagicPixel credits as needed for unique island palettes and terrain; no credit purchase.",
+  "terrainRequests": [
+    {
+      "id": "sunny-hq",
+      "palette": "Tropical Punch",
+      "sheet": "Yahyavision attachment08",
+      "colors": [
+        "#FFE14D",
+        "#FF9F1C",
+        "#FF4F79",
+        "#B5179E",
+        "#5A189A"
+      ],
+      "request": {
+        "asset_id": "be781998-edec-469d-adf5-5b2acaac2e57",
+        "artboard_id": "artboard_1796105953099_cgks5tely_mcp_1796105953099_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A sunny tropical red-earth island with warm coral-red volcanic cliffs, golden sand entrance, citrus trees and orange flowers. HQ building becomes ivory-and-gold Straw Hat AI workshop; keep small agent consoles and lion sun emblem. Coral red and gold dominate, green only in small foliage. Palette anchors #FFE14D, #FF9F1C, #FF4F79, #B5179E, #5A189A from Tropical Punch; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "tcg-shelf",
+      "palette": "Rose Gold",
+      "sheet": "Yahyavision attachment06",
+      "colors": [
+        "#FFF4EC",
+        "#F8D7C9",
+        "#E8A598",
+        "#C27C7E",
+        "#7A4A57"
+      ],
+      "request": {
+        "asset_id": "ff33d0c7-5d69-4040-8d25-30653836a441",
+        "artboard_id": "artboard_1796106253594_jzabpm1yj_mcp_1796106253594_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A refined collector's island of rose quartz cliffs and pale marble terraces, low pink flowering shrubs, neatly inset stone paths and brass display rails. Cream and dusty rose dominate. Preserve shop, roof, three blank front card frames exactly for real card overlays. Palette anchors #FFF4EC, #F8D7C9, #E8A598, #C27C7E, #7A4A57 from Rose Gold; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "pinball",
+      "palette": "Electric Dream",
+      "sheet": "Yahyavision attachment04",
+      "colors": [
+        "#00F5D4",
+        "#00BBF9",
+        "#4361EE",
+        "#9B5DE5",
+        "#F15BB5"
+      ],
+      "request": {
+        "asset_id": "cf85d607-b79e-4981-af2e-8d7caed2ccbd",
+        "artboard_id": "artboard_1796106291482_vk3dkoriv_mcp_1796106291482_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A tiny electric pinball carnival on chunky blue-violet basalt terraces with turquoise crystal veins and pink wildflowers. Replace tan dirt with dark indigo stone and a small checker-tile machine platform, retain detailed pinball machine and canopy; vivid teal/pink light accents, not full neon wash. Palette anchors #00F5D4, #00BBF9, #4361EE, #9B5DE5, #F15BB5 from Electric Dream; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "game-balancer",
+      "palette": "Deep Ocean",
+      "sheet": "Yahyavision attachment12",
+      "colors": [
+        "#E0F7FF",
+        "#7FD4F5",
+        "#2A8FD8",
+        "#1446A0",
+        "#0A1A4A"
+      ],
+      "request": {
+        "asset_id": "6709a8b9-81d6-4fc1-a67c-cc7c1bf78297",
+        "artboard_id": "artboard_1796106328330_glaogx1rw_mcp_1796106328330_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. Destiny 2 Europa inspired frozen training island. Entire sandstone base becomes layered dark blue glacial rock, white snow ledges and translucent cyan ice edges. Snowy paths, small frosted stones, ivory sci-fi courtyard and orange console accents. Keep Ghost, Guardians, weapon rack and Traveler. NO weighing scales. Ice/snow dominates. Palette anchors #E0F7FF, #7FD4F5, #2A8FD8, #1446A0, #0A1A4A from Deep Ocean; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "adaptive-shooter",
+      "palette": "Violet Daybreak",
+      "sheet": "Japanese attachment01",
+      "colors": [
+        "#1B0D5A",
+        "#4E27B2",
+        "#C469CC",
+        "#F19D9C",
+        "#B22F68"
+      ],
+      "request": {
+        "asset_id": "dd460f37-c42b-4d65-b606-d16626f4653c",
+        "artboard_id": "artboard_1796106369198_xs0og83em_mcp_1796106369198_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. Black Ops III Zombies ruined outpost island. Replace sandstone with jagged charcoal-purple basalt, cracked cobblestone yard, gnarled bare trees, dark moss and twisted roots. Boarded cabin, red perk machine and cyan mystery box remain. Moody purple terrain with pink/red highlights. Daylit readable silhouette, no gore. Not green tropical grass. Palette anchors #1B0D5A, #4E27B2, #C469CC, #F19D9C, #B22F68 from Violet Daybreak; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "tcg-coach",
+      "palette": "Watermelon",
+      "sheet": "Yahyavision attachment18",
+      "colors": [
+        "#FFE3E3",
+        "#FF8FA3",
+        "#FF4D6D",
+        "#6FD08C",
+        "#1F7A4C"
+      ],
+      "request": {
+        "asset_id": "de27999c-04f4-444b-8a0b-f0dafc183a58",
+        "artboard_id": "artboard_1796106181854_nc3t9cdec_mcp_1796106181854_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A lush multi-TCG woodland academy: moss-covered dark jade rock terraces, bright emerald grass, pink flowering cherry trees, stepping-stone paths and tiny forest mushrooms. Keep all distinct Pokemon/Magic/Yu-Gi-Oh/OnePiece inspired card tables, chalkboard, students and sail; no single franchise dominates. Jade and pink palette, no tan sandstone. Palette anchors #FFE3E3, #FF8FA3, #FF4D6D, #6FD08C, #1F7A4C from Watermelon; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "arcade",
+      "palette": "Midnight Bloom",
+      "sheet": "Yahyavision attachment01",
+      "colors": [
+        "#0A0A1F",
+        "#2A1650",
+        "#7B2CBF",
+        "#E05297",
+        "#FFC2E0"
+      ],
+      "request": {
+        "asset_id": "dce0539c-66e8-43aa-bbfb-82605e9ceec5",
+        "artboard_id": "artboard_1796106219283_93ppx1a4y_mcp_1796106219283_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A retro arcade island made of dark plum slate cliffs and a raised weathered purple wooden boardwalk, magenta edge lights, pale pink stepping tiles, small purple-leaf tree. Keep three distinct maze-chase, alien-shooter and fighting cabinets prominent with colorful screens. Night-arcade palette under daylight upper-right light; dark terrain and pink highlights, no tan sandstone. Palette anchors #0A0A1F, #2A1650, #7B2CBF, #E05297, #FFC2E0 from Midnight Bloom; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "lavender",
+      "palette": "Lilac Haze",
+      "sheet": "Yahyavision attachment14",
+      "colors": [
+        "#F6F0FF",
+        "#DCC8FF",
+        "#B49CFF",
+        "#7C6CF2",
+        "#3B2E9E"
+      ],
+      "request": {
+        "asset_id": "dc4a347d-cee2-4db9-9de7-1f4155df7983",
+        "artboard_id": "artboard_1796106408975_1mih7vfvz_mcp_1796106408975_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. A dreamy lavender highland: lilac limestone terraced cliffs with pale chalk edges, rolling purple heather beds, white gravel winding steps, violet conifers and lavender flower fields. Preserve artisan pin stall and tent, give canopy pale lilac textile. Lavender and chalk dominate rather than tan rock and green grass. Palette anchors #F6F0FF, #DCC8FF, #B49CFF, #7C6CF2, #3B2E9E from Lilac Haze; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    },
+    {
+      "id": "trading-agent",
+      "palette": "Neon Citrus",
+      "sheet": "Yahyavision attachment16",
+      "colors": [
+        "#F4FF61",
+        "#B8F94A",
+        "#4FE08A",
+        "#12B5A6",
+        "#0A5C7A"
+      ],
+      "request": {
+        "asset_id": "a7122c85-ae34-4150-9170-d82f378c7d19",
+        "artboard_id": "artboard_1796106444227_s051mle1g_mcp_1796106444227_0",
+        "keep_footprint": true,
+        "preserve_composition": true,
+        "density": "max",
+        "color_policy": "64",
+        "project_id": "51462294-c239-41ef-80d0-c5a83f6aaa5a",
+        "save": true,
+        "custom_prompt": "Give this island its own unmistakable BIOME and COLOR PALETTE. An emerald mangrove trading port: dark teal wet rock base, interwoven mangrove roots gripping edges, bright lime moss, uneven wooden cargo walkways and green canopy. Preserve market terminals, crane, brass coin scales, crates and chest. Deep teal and jade dominate, yellow gold light accents. No tan sandstone. No dock projecting outside the footprint. Palette anchors #F4FF61, #B8F94A, #4FE08A, #12B5A6, #0A5C7A from Neon Citrus; use dark blue-violet outline shadows and cream highlights only where needed for readability. Preserve exact outer footprint, entrance location, camera and main props. Change terrain materials and vegetation visibly. Same handcrafted coastal pixel-art family, upper-right light. Transparent outside island, no water rectangle, bridges or added docks."
+      }
+    }
+  ],
+  "biomeReceipts": [
+    {
+      "id": "sunny-hq",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Sunny navigation observatory edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Sunny navigation observatory\" (asset be781998-edec-469d-adf5-5b2acaac2e57). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~23s.\nCredits charged: 8. Balance: 64."
+    },
+    {
+      "id": "tcg-shelf",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Collector arcade edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Collector arcade\" (asset ff33d0c7-5d69-4040-8d25-30653836a441). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~23s.\nCredits charged: 8. Balance: 56."
+    },
+    {
+      "id": "pinball",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Pinball midway edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Pinball midway\" (asset cf85d607-b79e-4981-af2e-8d7caed2ccbd). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~22s.\nCredits charged: 8. Balance: 48."
+    },
+    {
+      "id": "game-balancer",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Balance court edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Balance court\" (asset 6709a8b9-81d6-4fc1-a67c-cc7c1bf78297). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~23s.\nCredits charged: 8. Balance: 96."
+    },
+    {
+      "id": "adaptive-shooter",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Target practice range edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Target practice range\" (asset dd460f37-c42b-4d65-b606-d16626f4653c). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~24s.\nCredits charged: 8. Balance: 88."
+    },
+    {
+      "id": "tcg-coach",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Coach boatyard edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAdvisory: Artboard is tight (256×256) — Expand to 512×512 so AI has room for variants (advisory; fix_preflight: \"all\" would expand to 512×512).\nAppended 1 artboard(s) into the same library file \"Castle islands Coach boatyard\" (asset de27999c-04f4-444b-8a0b-f0dafc183a58). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~25s.\nCredits charged: 8. Balance: 72."
+    },
+    {
+      "id": "arcade",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Arcade boardwalk edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Arcade boardwalk\" (asset dce0539c-66e8-43aa-bbfb-82605e9ceec5). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~24s.\nCredits charged: 8. Balance: 80."
+    },
+    {
+      "id": "lavender",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Lavender terraces edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 2PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Lavender terraces\" (asset dc4a347d-cee2-4db9-9de7-1f4155df7983). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~22s.\nCredits charged: 8. Balance: 40."
+    },
+    {
+      "id": "trading-agent",
+      "credits": 8,
+      "receipt": "Edited \"Castle islands Trading exchange edit\" (Edit / footprint-preserving Prompted, density max).\nArtboard 256×256, brush 1PX.\nAppended 1 artboard(s) into the same library file \"Castle islands Trading exchange\" (asset a7122c85-ae34-4150-9170-d82f378c7d19). Close and re-open that file in MagicPixel to see the new artboards beside the source.\nPreview: [signed URL omitted]\nFinished in ~22s.\nCredits charged: 8. Balance: 32."
+    }
+  ],
+  "creditsSpent": 168,
+  "endBalance": 32,
+  "refundedRun": "80d7fea0-7001-4d96-a481-6bdbb541cb38 timed out, 8 credits refunded. Retry succeeded."
+}

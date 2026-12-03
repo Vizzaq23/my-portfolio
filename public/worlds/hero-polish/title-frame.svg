@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" shape-rendering="crispEdges">
+  <!-- The hollow center stays clear over the animated map. -->
+  <path fill="#11131a" fill-rule="evenodd" d="M10 0h28v4h6v6h4v28h-4v6h-6v4H10v-4H4v-6H0V10h4V4h6z M12 3h24v5h4v4h5v23h-5v5h-4v3H12v-3H8v-5H3V12h5V8h4z"/>
+  <path fill="#4e4f5e" d="M12 1h24v1H12zM1 12h1v23H1zM12 44h24v1H12z"/>
+  <path fill="#edc67b" d="M6 5h4v2H6zM38 5h4v2h-4zM6 41h4v2H6zM38 41h4v2h-4z"/>
+</svg>

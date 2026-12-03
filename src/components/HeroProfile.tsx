@@ -1,3 +1,4 @@
+import sceneryStyles from "./playable-hero.module.css";
 import ScrambleReveal from "@/components/ScrambleReveal";
 
 import styles from "@/app/home-refresh.module.css";
@@ -24,7 +25,7 @@ export default function HeroProfile() {
         </p>
         <p className="hero-description"><ScrambleReveal text="From full-stack apps to real-world game systems. Built with an engineer’s mindset and a player’s curiosity." /></p>
         <div className="hero-actions">
-          <a href="/castle" data-castle-preview="" className="dev-button dev-button-primary no-underline"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges"><path d="M1 3h2v2h2V3h2v4h2V3h2v2h2V3h2v11H9v-3H7v3H1z" /></svg> <ScrambleReveal text="View projects" /></a>
+          <a href="/castle" data-castle-preview="" style={{transform:"none"}} className={`dev-button dev-button-primary no-underline ${sceneryStyles.projectButton}`}><svg aria-hidden="true" width="18" height="18" viewBox="0 0 16 16" fill="currentColor" shapeRendering="crispEdges"><path d="M1 3h2v2h2V3h2v4h2V3h2v2h2V3h2v11H9v-3H7v3H1z" /></svg> <bdi>View projects</bdi></a>
           <a href="/resume" className="hero-contact-link no-underline"><ScrambleReveal text="Résumé" /> <span aria-hidden="true">↗</span></a>
         </div>
         <p className="availability"><span aria-hidden="true" /><ScrambleReveal text="Open to software engineering roles" /></p>

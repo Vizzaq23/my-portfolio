@@ -458,17 +458,15 @@ main:has(> #top) {
   grid-template-rows: 1fr auto;
 }
 main:has(> #top)::after {
-  content: "";
-  height: calc(var(--home-footer-band) - 64px);
-  background: #977f6b url('/worlds/home-magicpixel/ground.svg') 0 -49px / 64px 48px repeat;
-  border-bottom: 3px solid #463932;
-  image-rendering: pixelated;
+  content: none;
 }
 body:has(> main > #top) .site-footer {
   min-height: var(--home-footer-band);
   display: grid;
   align-items: center;
   padding: 8px 24px;
+  background:#111b30;
+  border-top:1px solid #d3bda626;
 }
 body:has(> main > #top) .site-footer > div { width: 100%; }
 body:has(> main > #top) .site-footer a[href="/#top"] { display: none; }

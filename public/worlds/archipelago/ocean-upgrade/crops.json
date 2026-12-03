@@ -1,0 +1,318 @@
+{
+  "law": {
+    "source": "crew-heart-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 4,
+        "top": 26,
+        "width": 80,
+        "height": 98
+      },
+      {
+        "left": 8,
+        "top": 132,
+        "width": 74,
+        "height": 106
+      }
+    ]
+  },
+  "bepo": {
+    "source": "crew-heart-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 102,
+        "top": 30,
+        "width": 50,
+        "height": 94
+      },
+      {
+        "left": 100,
+        "top": 136,
+        "width": 54,
+        "height": 102
+      }
+    ]
+  },
+  "shachi": {
+    "source": "crew-heart-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 190,
+        "top": 30,
+        "width": 48,
+        "height": 94
+      },
+      {
+        "left": 186,
+        "top": 136,
+        "width": 52,
+        "height": 102
+      }
+    ]
+  },
+  "hancock": {
+    "source": "crew-kuja-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 8,
+        "top": 72,
+        "width": 66,
+        "height": 114
+      }
+    ]
+  },
+  "sandersonia": {
+    "source": "crew-kuja-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 90,
+        "top": 72,
+        "width": 68,
+        "height": 114
+      }
+    ]
+  },
+  "marigold": {
+    "source": "crew-kuja-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 174,
+        "top": 74,
+        "width": 74,
+        "height": 112
+      }
+    ]
+  },
+  "shanks": {
+    "source": "crew-redhair-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 8,
+        "top": 60,
+        "width": 74,
+        "height": 132
+      }
+    ]
+  },
+  "benn-beckman": {
+    "source": "crew-redhair-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 98,
+        "top": 62,
+        "width": 62,
+        "height": 128
+      }
+    ]
+  },
+  "lucky-roux": {
+    "source": "crew-redhair-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 174,
+        "top": 64,
+        "width": 78,
+        "height": 126
+      }
+    ]
+  },
+  "luffy": {
+    "source": "crew-strawhat-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 14,
+        "top": 16,
+        "width": 58,
+        "height": 108
+      },
+      {
+        "left": 8,
+        "top": 132,
+        "width": 64,
+        "height": 112
+      }
+    ]
+  },
+  "zoro": {
+    "source": "crew-strawhat-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 94,
+        "top": 18,
+        "width": 56,
+        "height": 106
+      },
+      {
+        "left": 90,
+        "top": 132,
+        "width": 58,
+        "height": 110
+      }
+    ]
+  },
+  "nami": {
+    "source": "crew-strawhat-source.png",
+    "poses": 2,
+    "crops": [
+      {
+        "left": 188,
+        "top": 18,
+        "width": 46,
+        "height": 106
+      },
+      {
+        "left": 184,
+        "top": 132,
+        "width": 70,
+        "height": 112
+      }
+    ]
+  },
+  "whitebeard": {
+    "source": "crew-whitebeard-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 4,
+        "top": 110,
+        "width": 94,
+        "height": 134
+      }
+    ]
+  },
+  "marco": {
+    "source": "crew-whitebeard-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 98,
+        "top": 132,
+        "width": 72,
+        "height": 112
+      }
+    ]
+  },
+  "ace": {
+    "source": "crew-whitebeard-source.png",
+    "poses": 1,
+    "crops": [
+      {
+        "left": 180,
+        "top": 136,
+        "width": 64,
+        "height": 108
+      }
+    ]
+  },
+  "debris": {
+    "source": "debris-source.png",
+    "crop": {
+      "left": 3,
+      "top": 33,
+      "width": 123,
+      "height": 61
+    },
+    "flipped": false
+  },
+  "going-merry": {
+    "source": "going-merry-source.png",
+    "crop": {
+      "left": 20,
+      "top": 10,
+      "width": 216,
+      "height": 234
+    },
+    "flipped": false
+  },
+  "kuja-ship": {
+    "source": "kuja-ship-source.png",
+    "crop": {
+      "left": 22,
+      "top": 10,
+      "width": 212,
+      "height": 224
+    },
+    "flipped": false
+  },
+  "moby-dick": {
+    "source": "moby-dick-source.png",
+    "crop": {
+      "left": 14,
+      "top": 2,
+      "width": 228,
+      "height": 254
+    },
+    "flipped": false
+  },
+  "pirate-flag": {
+    "source": "pirate-flag-source.png",
+    "crop": {
+      "left": 24,
+      "top": 7,
+      "width": 87,
+      "height": 113
+    },
+    "flipped": false
+  },
+  "polar-tang": {
+    "source": "polar-tang-source.png",
+    "crop": {
+      "left": 6,
+      "top": 28,
+      "width": 248,
+      "height": 204
+    },
+    "flipped": true
+  },
+  "red-force": {
+    "source": "red-force-source.png",
+    "crop": {
+      "left": 8,
+      "top": 4,
+      "width": 240,
+      "height": 250
+    },
+    "flipped": false
+  },
+  "skiff": {
+    "source": "skiff-source.png",
+    "crop": {
+      "left": 14,
+      "top": 6,
+      "width": 101,
+      "height": 107
+    },
+    "flipped": false
+  },
+  "thousand-sunny": {
+    "source": "thousand-sunny-source.png",
+    "crop": {
+      "left": 10,
+      "top": 0,
+      "width": 228,
+      "height": 254
+    },
+    "flipped": false
+  },
+  "wreck": {
+    "source": "wreck-source.png",
+    "crop": {
+      "left": 6,
+      "top": 38,
+      "width": 246,
+      "height": 174
+    },
+    "flipped": false
+  }
+}

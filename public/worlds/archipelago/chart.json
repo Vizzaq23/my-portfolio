@@ -1,0 +1,182 @@
+[
+  {
+    "id": "lavender",
+    "label": "Project Lavender",
+    "box": [
+      40,
+      65,
+      151,
+      115
+    ],
+    "landing": [
+      0.49,
+      0.86
+    ],
+    "door": [
+      0.48,
+      0.65
+    ]
+  },
+  {
+    "id": "arcade",
+    "label": "Arcade Cabinet",
+    "box": [
+      22,
+      240,
+      151,
+      138
+    ],
+    "landing": [
+      0.32,
+      0.83
+    ],
+    "door": [
+      0.44,
+      0.63
+    ]
+  },
+  {
+    "id": "sunny-hq",
+    "label": "Sunny HQ",
+    "box": [
+      292,
+      12,
+      139,
+      132
+    ],
+    "landing": [
+      0.23,
+      0.88
+    ],
+    "door": [
+      0.42,
+      0.58
+    ]
+  },
+  {
+    "id": "game-balancer",
+    "label": "Game Balancer",
+    "box": [
+      225,
+      190,
+      137,
+      125
+    ],
+    "landing": [
+      0.54,
+      0.88
+    ],
+    "door": [
+      0.51,
+      0.75
+    ]
+  },
+  {
+    "id": "tcg-coach",
+    "label": "TCG Coach",
+    "box": [
+      167,
+      395,
+      148,
+      122
+    ],
+    "landing": [
+      0.5,
+      0.89
+    ],
+    "door": [
+      0.48,
+      0.76
+    ]
+  },
+  {
+    "id": "adaptive-shooter",
+    "label": "Combat Trainer",
+    "box": [
+      407,
+      215,
+      137,
+      124
+    ],
+    "landing": [
+      0.64,
+      0.84
+    ],
+    "door": [
+      0.45,
+      0.65
+    ]
+  },
+  {
+    "id": "pinball",
+    "label": "Pinball",
+    "box": [
+      541,
+      390,
+      146,
+      132
+    ],
+    "landing": [
+      0.54,
+      0.84
+    ],
+    "door": [
+      0.44,
+      0.69
+    ]
+  },
+  {
+    "id": "trading-agent",
+    "label": "Trading Agent",
+    "box": [
+      672,
+      225,
+      154,
+      132
+    ],
+    "landing": [
+      0.44,
+      0.91
+    ],
+    "door": [
+      0.45,
+      0.68
+    ]
+  },
+  {
+    "id": "tcg-shelf",
+    "label": "TCG Shelf",
+    "box": [
+      505,
+      40,
+      151,
+      130
+    ],
+    "landing": [
+      0.46,
+      0.83
+    ],
+    "door": [
+      0.46,
+      0.66
+    ]
+  },
+  {
+    "id": "gate",
+    "label": "Castle gate",
+    "box": [
+      688,
+      10,
+      141,
+      139
+    ],
+    "landing": [
+      0.31,
+      0.86
+    ],
+    "door": [
+      0.47,
+      0.52
+    ]
+  }
+]

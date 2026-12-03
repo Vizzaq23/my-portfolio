@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { itinerary, redirect, type MapPoint } from "@/lib/project-map-route";
+import styles from "./map-wave.module.css";
 
 /** Classic Chopper: pink doctor hat, white X, antlers, and a blue nose. */
 function ChopperRunner() {
@@ -58,6 +59,7 @@ function ChopperRunner() {
 
 export default function ProjectMapRunner({ levelId, onArrive, startId, snap }: { levelId: string; startId:string; snap:boolean; onArrive: (id: string) => void }) {
   const runner = useRef<HTMLDivElement>(null);
+  const path = useRef<SVGPolylineElement>(null);
   const start = itinerary(startId);
   const spawn = start.at(-1)!;
   const position = useRef<MapPoint>(spawn);
@@ -69,6 +71,9 @@ export default function ProjectMapRunner({ levelId, onArrive, startId, snap }: {
     if (!sprite) return;
     const destination = itinerary(levelId);
     const steps = redirect(walked.current, destination, position.current);
+    // Use the same waypoints as the feet, including a turn back mid-crossing.
+    const line = path.current!;
+    line.setAttribute("points", [position.current, ...steps].map(point => point.join(",")).join(" "));
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0, last = 0;
     function paint(p: MapPoint) {
@@ -86,11 +91,15 @@ export default function ProjectMapRunner({ levelId, onArrive, startId, snap }: {
         if (dx) sprite!.dataset.facing = dx<0 ? "left" : "right";
         if (budget < length) { paint([x+dx*budget/length,y+dy*budget/length]); break; }
         paint(target); budget -= length; steps.shift();
+        line.points.removeItem(0);
         const index = walked.current.indexOf(target);
         if (index >= 0) walked.current.length = index+1;
         else walked.current.push(target);
       }
       sprite!.dataset.moving = String(!!steps.length);
+      const head = line.points.getItem(0);
+      head.x = position.current[0];
+      head.y = position.current[1];
       sprite!.dataset.pose = steps.length ? String(Math.floor(now/115)%4) : "1";
       if (steps.length) frame = requestAnimationFrame(tick);
       else if (!["dock","landing","gate"].includes(levelId)) arrive.current(levelId);
@@ -98,7 +107,9 @@ export default function ProjectMapRunner({ levelId, onArrive, startId, snap }: {
     const timer = window.setTimeout(()=>{ frame=requestAnimationFrame(tick); },levelId==="landing" && !reduced.matches ? 340 : 0);
     return () => { clearTimeout(timer); cancelAnimationFrame(frame); };
   }, [levelId,snap]);
-  return <div aria-hidden="true" className="project-map-runner-layer"><div ref={runner} className="project-map-runner" data-moving="false" data-pose="1" style={{left:spawn[0]/8.4+"%",top:spawn[1]/5.6+"%"}}>
+  return <><svg className={styles.travelPath} aria-hidden="true" focusable="false" viewBox="0 0 840 560">
+    <polyline ref={path} className={styles.routeLight} fill="none" stroke="#fff2a6" strokeWidth="2.4" strokeDasharray="3 11" strokeLinecap="round"/>
+  </svg><div aria-hidden="true" className="project-map-runner-layer"><div ref={runner} className="project-map-runner" data-moving="false" data-pose="1" style={{left:spawn[0]/8.4+"%",top:spawn[1]/5.6+"%"}}>
     <span className="map-runner-shadow"/><div className="map-runner-lift"><div className="map-runner-facing"><ChopperRunner/></div></div>
-  </div></div>;
+  </div></div></>;
 }

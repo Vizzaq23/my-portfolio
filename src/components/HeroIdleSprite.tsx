@@ -46,6 +46,19 @@ function pixels(rows: PixelRow[], top = 0) {
   });
 }
 
+function PlayerDetails(){
+  return <g shapeRendering="crispEdges">
+    <path fill={palette.H} d="M9 2h4v.5H9ZM8 3h2v1H8Zm3 0h3v.5h-3Z"/>
+    <path fill="#977f6b" d="M14 3h1v2h-1Zm-5 2h2v.5H9Z"/>
+    <path fill="#f8e2b4" d="M10 6.5h3v.5h-3Zm.5 2h1v1h-1Z"/>
+    <path fill={palette.T} d="M14 9.5h1v1h-1Zm-3 2h2v.5h-2Z"/>
+    <path fill={palette.W} d="M14 7h.5v.5H14Z"/>
+    <path fill={palette.D} d="M10 14h3v1h-3Zm1 1h1v5h-1ZM8 20h6v1H8Z"/>
+    <path fill={palette.L} d="M7 15h2v.5H7Zm5 1h2v.5h-2Zm0 1.5h2v.5h-2Z"/>
+    <path fill="#d3bda6" d="M11 16h.5v.5H11Zm0 2h.5v.5H11Zm-1 2h1v1h-1Z"/>
+  </g>;
+}
+
 /** A hand-drawn pixel runner with discrete poses and obstacle-aware jumps. */
 export default function HeroIdleSprite() {
   const runner = useRef<HTMLDivElement>(null);
@@ -124,11 +137,51 @@ export default function HeroIdleSprite() {
   );
 }
 
-export function PlayerSprite() {
+/** Reuse source pixels for each joint; no per-frame image generation or swapping. */
+function PlayerPiece({box,x,y,width,height}:{box:string;x:number;y:number;width:number;height:number}){
+  return <svg x={x} y={y} width={width} height={height} viewBox={box} preserveAspectRatio="none" overflow="hidden">
+    <image href="/worlds/home-magicpixel/player-detail.png" width="128" height="128" style={{imageRendering:"pixelated"}} />
+  </svg>;
+}
+/** Every slice shares the idle sprite's exact source-to-screen transform. */
+function RegisteredPiece({x,y,w,h}:{x:number;y:number;w:number;h:number}) {
+  return <PlayerPiece box={[x,y,w,h].join(" ")} x={5+(x-42)*15/44} y={(y-5)*32/120} width={w*15/44} height={h*32/120}/>;
+}
+function RunnerLeg({back=false}:{back?:boolean}){
+  const x=back?65:42;
+  return <g data-limb={back?"back-leg":"front-leg"}>
+    <RegisteredPiece x={x} y={86} w={23} h={15}/>
+    <g data-knee={back?"back":"front"}>
+      <RegisteredPiece x={x} y={101} w={23} h={27}/>
+    </g>
+  </g>;
+}
+function RunnerArm({back=false}:{back?:boolean}){
+  return <g data-limb={back?"back-arm":"front-arm"}>
+    <RegisteredPiece x={back?76:40} y={40} w={back?14:17} h={23}/>
+    <g data-elbow={back?"back":"front"}>
+      <RegisteredPiece x={back?76:40} y={63} w={back?14:17} h={23}/>
+    </g>
+  </g>;
+}export function PlayerSprite({rigged=false}:{rigged?:boolean}) {
+  if(rigged)return <svg viewBox="0 0 24 32" width="54" height="72" shapeRendering="crispEdges" className="pixel-runner" aria-hidden="true">
+    <g data-player-rig="">
+      <RunnerLeg back/><RunnerLeg/>
+      <g data-player-upper="">
+        <RunnerArm back/>
+        <g data-player-torso="">
+        <RegisteredPiece x={57} y={40} w={19} h={46}/>
+        <g data-player-head=""><RegisteredPiece x={40} y={0} w={50} h={40}/></g>
+        </g>
+        <RunnerArm/>
+      </g>
+    </g>
+  </svg>;
   return (
       <svg viewBox="0 0 24 32" width="72" height="96" shapeRendering="crispEdges" className="pixel-runner">
         {strides.map((rows, pose) => <g key={pose} className="runner-pose" data-pose={pose}>{pixels(rows, 22)}</g>)}
         {pixels(upperBody)}
+        <PlayerDetails />
         {armPaths.map((arm, pose) => <g key={pose} className="runner-pose" data-pose={pose}>
           <path d={arm.edge} fill={palette.O} />
           <path d={arm.sleeve} fill={palette.C} />
@@ -140,19 +193,7 @@ export function PlayerSprite() {
 
 /** Portrait pose for the interactive player, drawn on the runner's native grid. */
 export function GreetingSprite() {
-  const portrait: PixelRow[] = [
-    [0, ""], [9, "OOOOOO"], [8, "OYYYYYYO"], [7, "OYHHYYYYYO"],
-    [7, "OYYYYYYYYO"], [7, "OYYOOOOYYO"], [7, "OYSSSSSSYO"],
-    [7, "OOSKSSKSOO"], [8, "OSSKSSKSO"], [8, "OSSSSTSSO"],
-    [8, "OSSTTTSOO"], [9, "OSSSSSO"], [10, "OTSSO"], [10, "OSSO"],
-    [7, "OOCCCCCCOO"], [6, "OLCCCCCCCLO"], [6, "OLCCCCCCCLO"],
-    [6, "OLOCCCCCOLO"], [6, "OSOCCCCCOOO"], [6, "OSOCCCCCO"],
-    [6, "OOOCCCCCO"], [8, "OOOOOOOO"],
-  ];
-  return <svg aria-hidden="true" viewBox="0 0 24 32" width="54" height="72" shapeRendering="crispEdges">
-    {pixels(strides[1], 22)}
-    {pixels(portrait)}
-    <path fill={palette.O} d="M16 17h1v-5h1v-2h2v4h3v4h-1v2h-5v-1h-1z" />
-    <path fill={palette.S} d="M18 12h1v3h3v2h-1v2h-3v-1h-1v-2h1z" />
+  return <svg aria-hidden="true" viewBox="0 0 24 32" width="54" height="72">
+    <PlayerPiece box="42 5 44 120" x={5} y={0} width={15} height={32}/>
   </svg>;
 }

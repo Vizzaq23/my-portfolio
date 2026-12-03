@@ -37,17 +37,40 @@ void main(){
  float terrain=field(p*2.3+warp*1.5+drift);
  float coast=sin(6.28318*(uv.x+uv.y*.85+warp.x*.7)+time*.10);
  float flow=terrain+coast*.065+reveal*.13+ripple*.08;
- // Four map elevations, with a narrow gold bank where the cursor lifts the field.
+ // Glacier Sky, supplied palette sheet 07/10: base #5EC6FF and its
+ // 50/300/500/700 cyan-blue swatches. Keep existing alpha for text contrast.
+ vec3 sky=vec3(94.,198.,255.)/255.;
+ vec3 cyan=vec3(143.,227.,255.)/255.; // #8FE3FF
+ vec3 blue=vec3(82.,120.,239.)/255.; // #5278EF
+ vec3 ice=vec3(170.,238.,255.)/255.; // #AAEEFF
+ vec3 frost=vec3(230.,249.,255.)/255.; // #E6F9FF
+ vec3 deep=vec3(63.,90.,180.)/255.; // #3F5AB4
  float height=smoothstep(.30,.69,flow);
- vec3 tint=mix(vec3(.29,.54,.75),vec3(.52,.72,.74),smoothstep(.24,.27,height));
- tint=mix(tint,vec3(.96,.77,.42),smoothstep(.46,.49,height));
- tint=mix(tint,vec3(.54,.69,.43),smoothstep(.57,.60,height));
- tint=mix(tint,vec3(.75,.78,.52),smoothstep(.78,.81,height));
+ vec3 tint=mix(blue,sky,smoothstep(.24,.27,height));
+ tint=mix(tint,cyan,smoothstep(.46,.49,height));
+ tint=mix(tint,ice,smoothstep(.57,.60,height));
+ tint=mix(tint,frost,smoothstep(.78,.81,height));
  float glint=(1.-smoothstep(.014,.035,abs(height-.53)))*(.45+reveal*.55);
- tint=mix(tint,vec3(1.,.89,.51),glint);
- vec2 edge=min(uv,1.-uv)*resolution/min(resolution.x,resolution.y);
- float rim=1.-smoothstep(.012,.18,min(edge.x,edge.y));
- color=vec4(tint,mix(.035,.27,rim)+rim*(.07*reveal+.05*ripple));
+ tint=mix(tint,frost,glint);
+ // Measure from the nearest frame edge in raster cells so every side has
+ // the same pixel scale, even on the tall mobile card.
+ vec2 edges=min(uv,1.-uv)*resolution;
+ float inset=min(edges.x,edges.y);
+ float shore=3.2+2.8*height+sin(coast*3.+time*.7)+1.25*ripple;
+ float bank=inset-shore;
+ vec3 ocean=mix(blue,sky,smoothstep(-5.,-.8,bank));
+ vec3 beach=mix(frost,cyan,smoothstep(.8,2.2,bank));
+ vec3 shoreline=mix(ocean,beach,smoothstep(-.65,.25,bank));
+ float foam=(1.-smoothstep(.15,.9,abs(bank+.8)))*(.60+.40*coast*coast);
+ shoreline=mix(shoreline,frost,foam);
+ float rim=1.-smoothstep(1.7,5.,bank);
+ float wash=1.-smoothstep(8.,23.,inset);
+ // Interior elevation lines follow the same drifting terrain as the coast.
+ float elevation=fract(flow*8.);
+ float contour=1.-smoothstep(.015,.09,min(elevation,1.-elevation));
+ vec3 chart=mix(tint,deep,.50*contour);
+ float chartOpacity=.20+.10*contour+.07*wash+.09*reveal+.06*ripple;
+ color=vec4(mix(chart,shoreline,rim),mix(chartOpacity,.85,rim));
 }`;
 
 export default function TitleCardEffects() {

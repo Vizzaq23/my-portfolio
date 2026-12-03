@@ -176,4 +176,24 @@
 }
 
 .cardBack img { width:72%; height:auto; image-rendering:pixelated; }
+.artPlate:has(.playfield) { height:auto; }
+.playfield { position:relative; aspect-ratio:596/318; overflow:hidden; }
+.playfield video { position:absolute; inset:0; width:100%; height:100%; }
+.matchBall {
+  position:absolute; left:69%; top:38%; width:9px; height:9px; opacity:0;
+  border-radius:50%; pointer-events:none;
+  background:radial-gradient(circle at 33% 24%,white 12%,#dfe8eb 27%,#617786 60%,#243645 84%);
+}
+@media(prefers-reduced-motion:no-preference) {
+  .dialog[data-pinball-launch], .dialog[data-pinball-launch] .cardBack, .dialog[data-pinball-launch] .face {
+    animation-delay:145ms; animation-fill-mode:backwards;
+  }
+  .dialog[data-pinball-launch] .matchBall { animation:playfieldShot 270ms 490ms linear; }
+}
+@keyframes playfieldShot {
+  0% { opacity:0; transform:translate(-96px,44px) scale(.8); }
+  14% { opacity:1; }
+  67% { opacity:1; transform:translate(-4px,-4px); }
+  100% { opacity:0; transform:translate(-29px,-15px) scale(.78); }
+}
 .dialogTitle { font-family:var(--font-heading),sans-serif; }

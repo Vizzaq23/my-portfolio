@@ -1,0 +1,27 @@
+@media (prefers-reduced-motion:no-preference) {
+  .flex { transform-origin:0 0; animation: gust 16s var(--phase) ease-in-out infinite; }
+  .cloth,.weight { transform-box:fill-box; transform-origin:50% 0; animation: flutter 16s var(--phase) ease-in-out infinite; }
+  .weight { animation-name:swing; }
+  .lights { animation: bulbs 3.6s var(--phase) steps(2,end) infinite; }
+  :global([data-scenery-paused="true"]) :is(.flex,.cloth,.weight,.lights),
+  :global([data-world-active="false"]) :is(.flex,.cloth,.weight,.lights) { animation-play-state:paused; }
+}
+@keyframes gust {
+  0%,32%,59%,100% {transform:skewY(0)}
+  40% {transform:skewY(var(--bend))}
+  47% {transform:skewY(calc(-.4 * var(--bend)))}
+  53% {transform:skewY(calc(.18 * var(--bend)))}
+}
+@keyframes flutter {
+  0%,30%,58%,100% {transform:skewX(0) scaleY(1)}
+  38%,43% {transform:skewX(-24deg) scaleY(.8)}
+  41%,48% {transform:skewX(-9deg) scaleY(.94)}
+  53% {transform:skewX(5deg)}
+}
+@keyframes swing {
+  0%,34%,63%,100% {transform:rotate(0)}
+  42% {transform:rotate(-13deg)}
+  50% {transform:rotate(7deg)}
+  57% {transform:rotate(-3deg)}
+}
+@keyframes bulbs {0%,70%,100% {opacity:1} 84% {opacity:.45}}

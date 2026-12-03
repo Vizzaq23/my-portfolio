@@ -1,0 +1,173 @@
+/* Deep Ocean, Yahyavision sheet 09/20 (attachment 12). Existing warm
+   sprite colors stay intact; water contact uses the same blue as the ocean. */
+.scene,.shore {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;}
+.scene image {image-rendering:pixelated;}
+.scene {shape-rendering:geometricPrecision;}
+:global([data-island]:hover) .scene,:global([data-island]:focus-visible) .scene {filter:brightness(1.06);}
+.shore {transform:translateY(1%);}
+.contact {stroke:#0a1a4a;stroke-width:2.5;opacity:.48;}
+.surf,.swash {stroke:#e0f7ff;stroke-width:.65;stroke-dasharray:7 5 2 11 5 6;opacity:.4;transform-origin:50px 78px;}
+.swash {stroke:#7fd4f5;stroke-width:.8;stroke-dasharray:10 24 4 12;opacity:.22;transform:translateY(2px) scaleX(1.025);}
+.beacon {transform-origin:0 0;}
+.foil,.shot,.dust {opacity:0;}
+.screen {opacity:.4;}
+.pennant {transform-origin:0 2px;}
+.butterfly {transform:translate(32px,45px);}
+.butterflyTwo {transform:translate(70px,54px);}
+.wings {transform-origin:0 0;}
+.radarPulse {opacity:.45;transform-origin:0 0;}
+.bumper {opacity:0;}
+.cardLeft {transform-origin:0 4px;}
+.cardRight {transform-origin:0 4px;}
+.cardCenter {transform-origin:0 4px;}
+.flowerStems {transform-origin:0 -1px;}
+.telescope {transform-origin:0 -5px;}
+.hangingLantern {transform-origin:0 0;}
+.tokenChimes {transform-origin:0 0;}.tickets {transform-origin:0 -2px;}
+.zoom {display:flex;align-items:center;gap:5px;pointer-events:auto;margin-top:8px;}
+.header.header {position:relative;inset:auto;width:100%;padding:8px 4% 0;}
+.header p {max-width:none;}
+@media(min-width:781px){
+  .header.header {padding-right:360px;}
+  .header>div {position:absolute;right:4%;top:10px;}
+  .header>.zoom {top:48px;}
+}
+.zoom button {min-width:44px;min-height:36px;padding:5px 10px;border:1px solid #7fd4f5;border-radius:3px;background:#0a1a4a;color:#e0f7ff;font:650 12px var(--font-body),sans-serif;cursor:pointer;}
+.zoom button[aria-pressed="true"] {background:#e0f7ff;color:#0a1a4a;}
+.zoom button:focus-visible {outline:3px solid #e0f7ff;outline-offset:3px;}
+.explore.explore {width:100%;}
+.closeUp {min-width:1440px!important;}
+@media(max-width:780px){.closeUp{min-width:1100px!important}.zoom button{min-height:44px}}
+@media(prefers-reduced-motion:no-preference) {
+  .flowerStems {animation:flowerWind 3.7s ease-in-out infinite;}
+  .telescope {animation:telescope 7s ease-in-out infinite;}
+  .scoreLights {animation:bulbs 1.8s steps(3) infinite;}
+  .hangingLantern {animation:lanternSwing 3.9s ease-in-out infinite;}
+  .lanternHalo {animation:lanternGlow 4.7s ease-in-out infinite;}
+  .tokenChimes {animation:lanternSwing 2.8s ease-in-out infinite;}
+  .tickets {animation:ticketCurl 3.6s ease-in-out infinite;}
+  .tree {animation:breeze 3.2s ease-in-out infinite;}
+  .treeLeft {animation:breeze 3.7s -1.2s ease-in-out infinite reverse;}
+  .sail {animation:billow 2.7s ease-in-out infinite;}
+  .awning {animation:canvasWind 2.8s ease-in-out infinite;}
+  .balance {animation:weigh 3.3s ease-in-out infinite;}
+  .counterBalance {animation:weigh 3.3s ease-in-out infinite reverse;}
+  .crane {animation:crane 5.5s ease-in-out infinite;}
+  .cargo {animation:cargo 5.5s ease-in-out infinite;}
+  .cable {animation:cable 5.5s ease-in-out infinite;}
+  .surf {animation:surf 4.6s ease-in-out infinite;}
+  .swash {animation:swash 4.6s -2.3s ease-out infinite;}
+  .petals {animation:petals 6s ease-in-out infinite;}
+  .screen {animation:screen 3s steps(4) infinite;}
+  .screenTrace {animation:scan 3s steps(6) infinite;}
+  .arcadeBulbs {animation:bulbs 2.4s steps(3) infinite;}
+  .beacon {animation:beacon 4.2s ease-in-out infinite;}
+  .lens {animation:bulbs 4s ease-in-out infinite;}
+  .stream {animation:stream 2s linear infinite;}
+  .surveyor {animation:survey 5.5s ease-in-out infinite;}
+  .pennant {animation:flag 1.5s ease-in-out infinite;}
+  .target {animation:target 2.8s ease-out infinite;}
+  .shot {animation:shot 2.8s linear infinite;}
+  .dust {animation:dust 2.8s ease-out infinite;}
+  .ball {animation:ball 1.8s linear infinite;}
+  .pinballGlow {animation:screen 3.5s steps(3) infinite;}
+  .window {animation:windowLight 5s ease-in-out infinite;}
+  .foil {animation:foil 5s ease-in-out infinite;}
+  .butterfly {animation:butterfly 5.5s ease-in-out infinite;}
+  .butterflyTwo {animation:butterflyTwo 6s -2s ease-in-out infinite;}
+  .wings {animation:wingbeat .32s ease-in-out infinite alternate;}
+  .walkingFeet {animation:steps .4s steps(2) infinite;}
+  .arcadePlayer {animation:arcadeHop 2.4s ease-in-out infinite;}
+  .screenInvader {animation:invader 1.8s steps(4) infinite alternate;}
+  .radarPulse {animation:radar 2.1s ease-out infinite;}
+  .deckhand {animation:deckhand 5s ease-in-out infinite;}
+  .boatWake {animation:boatWake 2.7s ease-out infinite;}
+  .archer {animation:archer 2.8s ease-in-out infinite;}
+  .bumper {animation:bumper 1.8s ease-out infinite;}
+  .pinballPlayer {animation:arcadeHop 1.8s ease-in-out infinite;}
+  .cardLeft {animation:cardLeft 3.2s ease-in-out infinite;}
+  .cardRight {animation:cardRight 3.2s ease-in-out infinite;}
+  .cardCenter {animation:cardCenter 3.2s ease-in-out infinite;}
+  :global([data-island="lavender"]) .surf {animation-delay:-1.2s;}
+  :global([data-island="arcade"]) .surf {animation-delay:-2.7s;}
+  :global([data-island="sunny-hq"]) .surf {animation-delay:-.7s;}
+  :global([data-island="tcg-coach"]) .surf {animation-delay:-3s;}
+  :global([data-island="pinball"]) .surf {animation-delay:-1.8s;}
+  :global([data-world-active="false"]) :is(.scene,.shore) *,
+  :global([data-scenery-paused="true"]) :is(.scene,.shore) * {animation-play-state:paused!important;}
+}
+@keyframes breeze {0%,100%{transform:rotate(-5deg)}50%{transform:rotate(6deg)}}
+@keyframes flowerWind {0%,100%{transform:skewX(-9deg)}50%{transform:skewX(12deg)}}
+@keyframes lanternSwing {0%,100%{transform:rotate(-9deg)}50%{transform:rotate(12deg)}}
+@keyframes lanternGlow {0%,100%{opacity:.1}50%{opacity:.25}}
+@keyframes ticketCurl {0%,100%{transform:skewX(-5deg) scaleY(.9)}50%{transform:skewX(8deg) scaleY(1.2)}}
+@keyframes telescope {0%,15%,100%{transform:rotate(-12deg)}45%,65%{transform:rotate(12deg)}}
+@keyframes billow {0%,100%{transform:skewY(-6deg) scaleX(.94)}50%{transform:skewY(8deg) scaleX(1.14)}}
+@keyframes canvasWind {0%,100%{transform:skewY(-3deg)}50%{transform:skewY(4deg)}}
+@keyframes weigh {0%,100%{transform:rotate(-10deg)}50%{transform:rotate(10deg)}}
+@keyframes crane {0%,15%,100%{transform:rotate(-2deg)}50%,65%{transform:rotate(4deg)}}
+@keyframes cable {0%,15%,100%{transform:scaleY(1)}50%,65%{transform:scaleY(.32)}}
+@keyframes cargo {0%,15%,100%{transform:translateY(0)}50%,65%{transform:translateY(-21.08px)}}
+@keyframes surf {0%,100%{opacity:.15;transform:translateY(1px)}45%{opacity:.7;transform:translateY(0)}75%{opacity:.3;transform:translateY(1.5px)}}
+@keyframes swash {0%{opacity:0;transform:translateY(0) scaleX(1)}35%{opacity:.4}100%{opacity:0;transform:translateY(4px) scaleX(1.055)}}
+@keyframes petals {0%,100%{opacity:0;transform:translate(0,0)}20%{opacity:.9}85%{opacity:0;transform:translate(10px,6px)}}
+@keyframes screen {0%,100%{opacity:.25}30%,65%{opacity:.65}55%{opacity:.35}}
+@keyframes scan {0%,100%{transform:translateY(0);opacity:.25}50%{transform:translateY(2px);opacity:1}}
+@keyframes bulbs {0%,100%{opacity:.35}50%{opacity:.95}}
+@keyframes windowLight {0%,100%{opacity:.08}50%{opacity:.22}}
+@keyframes beacon {0%,100%{transform:rotate(-28deg);opacity:.12}25%,70%{opacity:.28}50%{transform:rotate(26deg);opacity:.42}}
+@keyframes stream {to{stroke-dashoffset:-18}}
+@keyframes survey {0%,10%,100%{transform:translate(0,0)}45%,60%{transform:translate(22px,-8px)}}
+@keyframes flag {0%,100%{transform:scaleX(.85) skewY(-5deg)}50%{transform:scaleX(1) skewY(5deg)}}
+@keyframes target {0%,49%,75%,100%{transform:rotate(0);opacity:0}50%{transform:rotate(-20deg) scale(.6);opacity:1}65%{transform:rotate(25deg) scale(1.5);opacity:0}}
+@keyframes shot {0%,30%,66%,100%{opacity:0;transform:translate(28px,18px)}31%{opacity:1;transform:translate(28px,18px)}50%,60%{opacity:1;transform:translate(5px,3px)}}
+@keyframes dust {0%,50%,85%,100%{opacity:0}53%{opacity:.9;transform:translate(0,0)}80%{opacity:0;transform:translate(9px,-7px) scale(1.5)}}
+@keyframes ball {0%,100%{transform:translate(0,0)}20%{transform:translate(10px,6px)}40%{transform:translate(1px,-6px)}60%{transform:translate(-7px,-7px)}80%{transform:translate(4px,3px)}}
+@keyframes foil {0%,30%,80%,100%{opacity:0;transform:translate(0,0)}40%{opacity:.8}70%{opacity:0;transform:translate(14px,6px)}}
+@keyframes butterfly {0%,100%{transform:translate(27px,49px)}25%{transform:translate(43px,29px)}50%{transform:translate(66px,37px)}75%{transform:translate(48px,58px)}}
+@keyframes butterflyTwo {0%,100%{transform:translate(74px,58px) scale(.7)}35%{transform:translate(58px,46px) scale(.7)}70%{transform:translate(81px,35px) scale(.7)}}
+@keyframes wingbeat {from{transform:scaleX(.25)}to{transform:scaleX(1)}}
+@keyframes steps {0%,100%{transform:skewX(-12deg)}50%{transform:skewX(12deg)}}
+@keyframes arcadeHop {0%,30%,70%,100%{transform:translateY(0)}45%,55%{transform:translateY(-4px) rotate(-5deg)}}
+@keyframes invader {from{transform:translate(-2px,-1px)}to{transform:translate(3px,2px)}}
+@keyframes radar {0%{transform:scale(.5);opacity:.8}100%{transform:scale(2.2);opacity:0}}
+@keyframes deckhand {0%,100%{transform:translate(0,0)}45%,55%{transform:translate(-18px,-7px)}}
+@keyframes boatWake {0%,100%{opacity:.1;transform:translateY(0)}50%{opacity:.7;transform:translateY(3px)}}
+@keyframes archer {0%,25%,70%,100%{transform:rotate(0)}40%{transform:rotate(8deg)}50%{transform:rotate(-5deg)}}
+@keyframes bumper {0%,32%,56%,100%{opacity:0;transform:scale(.5)}40%{opacity:.85;transform:scale(1)}53%{opacity:0;transform:scale(1.4)}}
+@keyframes cardLeft {0%,100%{transform:translate(2px,1px) rotate(0)}50%{transform:translate(-3px,-4px) rotate(-18deg)}}
+@keyframes cardRight {0%,100%{transform:translate(-2px,1px) rotate(0)}50%{transform:translate(3px,-4px) rotate(18deg)}}
+@keyframes cardCenter {0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+
+.coinGlint{opacity:.35}.weatherVane{transform-origin:0 -9px}.gaugeNeedle{transform-origin:0 1px}.fishingLine{transform-origin:3px -8px}
+@media(prefers-reduced-motion:no-preference){
+ .fineBreeze{animation:fineBreeze 6s ease-in-out infinite}
+ .weatherVane{animation:vaneTurn 9s ease-in-out infinite}
+ .gaugeNeedle{animation:gaugeRead 4.5s ease-in-out infinite}
+ .fishingLine{animation:fishingDrift 5s ease-in-out infinite}
+ .coinGlint{animation:craftGlint 8s ease-in-out infinite}
+ :global([data-island="tcg-shelf"]) .coinGlint{animation-delay:-3s}
+ :global([data-island="pinball"]) .coinGlint{animation-delay:-5s}
+}
+@keyframes fineBreeze{0%,100%{transform:skewX(-3deg)}50%{transform:skewX(6deg) translateY(-.5px)}}
+@keyframes vaneTurn{0%,100%{transform:scaleX(1)}45%,60%{transform:scaleX(.5)}}
+@keyframes gaugeRead{0%,100%{transform:rotate(-25deg)}40%,65%{transform:rotate(20deg)}}
+@keyframes fishingDrift{0%,100%{transform:skewX(-5deg)}50%{transform:skewX(7deg)}}
+@keyframes craftGlint{0%,68%,85%,100%{opacity:0}76%{opacity:.85}}
+
+.submergedRock{stroke:#0a1a4a;stroke-width:3.5;opacity:.17;transform:translateY(2px)}
+
+.cardShine{opacity:0}
+@media(prefers-reduced-motion:no-preference){
+ .agentSignal{animation:agentSignal 3.2s ease-in-out infinite}
+ .ghostFloat{animation:ghostFloat 3.8s ease-in-out infinite}
+ .perkGlow{animation:agentSignal 2.7s ease-in-out infinite}
+ .mazeDot{animation:agentSignal 1.2s steps(3) infinite}
+ .pinballTravel{animation:pinballTravel 2.8s linear infinite}
+ .cardDeal{animation:cardDeal 5s ease-in-out infinite}
+ .cardShine{animation:craftGlint 7s ease-in-out infinite}
+}
+@keyframes agentSignal{0%,100%{opacity:.2}45%,65%{opacity:.85}}
+@keyframes ghostFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+@keyframes pinballTravel{0%,100%{transform:translate(0,0)}25%{transform:translate(5px,6px)}50%{transform:translate(-3px,-4px)}75%{transform:translate(2px,2px)}}
+@keyframes cardDeal{0%,25%,100%{transform:translate(0,0)}45%,65%{transform:translate(3px,-2px)}80%{transform:translate(1px,1px)}}

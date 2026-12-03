@@ -38,7 +38,8 @@
     ".next/card-nav-preview/types/**/*.ts",
     ".next/card-nav-preview/dev/types/**/*.ts",
     ".next/card-nav-build/types/**/*.ts",
-    ".next/card-nav-build/dev/types/**/*.ts"
+    ".next/card-nav-build/dev/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

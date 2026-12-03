@@ -1,5 +1,5 @@
 /* Decorative depth stays separate from the level's fixed collision geometry. */
-.landscape { --hill-x:0px; --hill-y:0px; overflow:hidden; pointer-events:none; }
+.landscape { --hill-x:0px; --hill-y:0px; overflow:visible; clip-path:inset(-160px 0 0); pointer-events:none; }
 .horizon { transform:translate3d(var(--hill-x),var(--hill-y),0); }
 .ridge { transform:translate3d(calc(var(--hill-x) * .45),calc(var(--hill-y) * .45),0); }
 .woodland { transform:translate3d(calc(var(--hill-x) * .18),calc(var(--hill-y) * .2),0); }
@@ -68,7 +68,7 @@
   0%, 74% { transform: translateX(0); }
   100% { transform: translateX(1260px); }
 }
-:global([data-finish]) .flag { top:calc(100% - 35px); transition:top 420ms ease-out; }
+:global([data-finish]) .flag { top:calc(100% - var(--flag-height, 29px) - 20px); transition:top 420ms ease-out; }
 @media (prefers-reduced-motion:reduce) {
   :global([data-finish]) .flag { transition:none; }
 }

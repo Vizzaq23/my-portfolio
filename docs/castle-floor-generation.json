@@ -1,0 +1,25 @@
+{
+  "date": "2026-12-01",
+  "provider": "MagicPixel",
+  "castle": {
+    "asset": "02e43e68-851f-49e1-81bc-617f1cc1de8e",
+    "prompt": "A welcoming medieval castle gatehouse for a side-scrolling woodland platformer, straight-on front elevation. Broad compact building with two squat crenellated square towers, connected central wall, one large closed double wooden arched gate centered at the bottom. Warm weathered taupe stone blocks, carved lintels, recessed windows, subtle moss and ivy at base, muted slate-green roof accents behind battlements. Rich painterly 16-bit material detail matching the reference meadow village and clock tower, cream highlights from upper right, lavender-blue shadows. Building approximately square in silhouette, grounded flat base, transparent background. No text, signs, flags, trees, scenery, ground patch or perspective ground plane. Door centered horizontally and opens to the bottom edge."
+  },
+  "flag": {
+    "asset": "8fcf3f02-9e5d-44f8-920c-09819e87fe74",
+    "prompt": "One medieval cloth pennant blowing gently to the right, front side view, isolated on transparent background. Muted warm burgundy fabric with ochre gold stitched border, a simple cream diamond emblem in center, weathered hem and softly layered fabric folds. Tied along its straight left vertical edge, broad waving swallowtail silhouette to right. No pole, no base, no text, no background, no other objects. Painterly 16-bit woodland platformer material shading matching warm stone castle and moss green meadow, upper-right cream light, deep lavender shadows. Cloth only, horizontal flag."
+  },
+  "floor": {
+    "asset": "8456c0e2-4c3c-4eb5-ad37-ff500ebd163c",
+    "prompt": "Weathered warm taupe stone blocks with moss in joints"
+  },
+  "credits": {
+    "perResult": 8,
+    "totalCharged": 24,
+    "balanceBefore": 400,
+    "balanceAfter": 384,
+    "note": "Observed net decrease16; balance increased8 during castle generation, consistent with prior failed-run refund, not separately confirmed."
+  },
+  "reference": "064191ed-28f8-4d9a-b350-9c0557b0dc07",
+  "integration": "Original PNG bytes preserved. SVG viewBox crops castle/flag. Castle leaves use clipped original art. Floor repeats seamless provider texture."
+}
