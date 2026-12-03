@@ -370,11 +370,14 @@
 
 /* Quiet, readable supporting details alongside the main introduction. */
 .hero:global(#top) .profileDetails .profileHeader { margin-bottom:24px; }
-.hero:global(#top) .profileDetails .proofTitle { font:600 16px/1.5 var(--font-body),sans-serif; letter-spacing:0; }
+.hero:global(#top) .profileDetails .proofTitle { font:750 20px/1.35 var(--font-body),sans-serif; letter-spacing:-.015em; }
 .hero:global(#top) .profileDetails dl { display:grid; gap:24px; margin:0; }
 .hero:global(#top) .profileDetails dl > div + div { border:0; padding-top:0; }
-.hero:global(#top) .heroCopy .profileDetails dt { margin:0 0 5px; color:var(--home-ink); font:700 15px/1.5 var(--font-body),sans-serif; text-transform:none; letter-spacing:0; }
-.hero:global(#top) .profileDetails dd { margin:0; gap:6px; }
-.hero:global(#top) .profileDetails dd p { margin:0; color:var(--home-ink); font:400 14px/1.65 var(--font-body),sans-serif; }
-.hero:global(#top) .profileDetails dd span { font-size:13px; line-height:1.6; }
+.hero:global(#top) .heroCopy .profileDetails dt { display:flex; align-items:flex-start; gap:9px; margin:0 0 7px; color:var(--home-ink); font:750 16px/1.4 var(--font-body),sans-serif; text-transform:none; letter-spacing:0; }
+.profileDetails dt svg { flex-shrink:0; margin-top:1px; }
+.hero:global(#top) .profileDetails dd { margin:0 0 0 29px; gap:6px; }
+.hero:global(#top) .profileDetails dd p { margin:0; color:var(--home-ink); font:500 15px/1.6 var(--font-body),sans-serif; }
+.hero:global(#top) .profileDetails dd span { font-size:14px; font-weight:500; line-height:1.6; }
 .hero:global(#top) .profileDetails dd strong { font-size:inherit; font-weight:600; }
+.hero:global(#top) :global(.hero-description) { font-weight:500; font-size:17px; }
+.hero:global(#top) .roleTitle { font-weight:800; }

@@ -33,7 +33,7 @@ void main(){
   float age=rings[i].z;
   if(age>=0.&&age<1.4){float d=length(p-rings[i].xy)-age*.65;ripple+=exp(-d*d/.0025)*pow(1.-age/1.4,2.);}
  }
- vec2 drift=vec2(time*.058,-time*.035);
+ vec2 drift=vec2(time*.018,-time*.011);
  vec2 warp=vec2(field(p*2.+drift),field(p*2.-drift+5.));
  float terrain=field(p*2.3+warp*1.5+drift);
  float coast=sin(6.28318*(uv.x+uv.y*.85+warp.x*.7)+time*.10);
@@ -69,9 +69,10 @@ void main(){
  // Interior elevation lines follow the same drifting terrain as the coast.
  float elevation=fract(flow*8.);
  float contour=1.-smoothstep(.015,.09,min(elevation,1.-elevation));
- vec3 chart=mix(tint,deep,.50*contour);
- float chartOpacity=.20+.10*contour+.07*wash+.09*reveal+.06*ripple;
- color=vec4(mix(chart,shoreline,rim),mix(chartOpacity,.85,rim));
+ vec3 chart=mix(tint,deep,.15*contour);
+ // Keep motion on the frame, with only a faint wash behind readable content.
+ float chartOpacity=.025+.015*contour+.035*wash;
+ color=vec4(mix(chart,shoreline,rim),mix(chartOpacity,.65,rim));
 }`;
 
 export default function TitleCardEffects() {
