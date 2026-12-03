@@ -56,7 +56,7 @@ export function daylightScene(now: number, sun: SunTimes) {
   const progress = clamp((now-r)/(s-r));
   const daylight = now >= r && now < s;
   const night = now < noon ? 1-clamp((now-(r-100*minute))/(100*minute)) : clamp((now-s)/(100*minute));
-  return { gradient: `linear-gradient(180deg, ${colors[0]} 0%, ${colors[1]} 33%, ${colors[2]} 67%, ${colors[3]} 100%)`, progress, daylight, night,
+  return { colors, gradient: `linear-gradient(180deg, ${colors[0]} 0%, ${colors[1]} 33%, ${colors[2]} 67%, ${colors[3]} 100%)`, progress, daylight, night,
     phase: now < r-100*minute || now >= s+100*minute ? "Night" : now < r ? "Dawn" : now < s-60*minute ? "Daylight" : now < s ? "Golden hour" : "Dusk" };
 }
 

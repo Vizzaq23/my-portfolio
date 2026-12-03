@@ -349,10 +349,21 @@
 .levelControls :global(.scenery-toggle) { background:transparent; color:inherit; box-shadow:none; }
 @media (min-width:1001px) {
   .hero:global(#top) .heroCopy h1 { font-size:clamp(2.5rem,3.8vw,3.15rem); }
-  .hero:global(#top) .heroCopy { padding-block:18px; }
   .hero:global(#top) .introLabel { margin-bottom:12px; }
   .hero:global(#top) .role { margin-top:12px; }
   .hero:global(#top) :global(.hero-actions) { margin-block:12px; }
   .hero:global(#top) .profileHeader { margin-bottom:14px; }
   .hero:global(#top) :global(.hero-proof dl) { gap:10px; }
 }
+
+/* Keep real content inside the animated shoreline, including its ripple crest. */
+.hero:global(#top) { padding-bottom:490px; }
+.hero:global(#top) .heroCopy { padding:40px; }
+@media(max-width:767px) { .hero:global(#top) .heroCopy { padding:40px 32px; } }
+.availabilityButton { display:inline-flex; align-items:center; gap:8px; max-width:100%; min-height:44px; padding:10px 12px; margin-top:4px; border:1px solid #85c9a7; border-radius:6px; background:var(--home-leaf); color:var(--home-paper); font:600 13px/1.45 var(--font-body),sans-serif; text-decoration:none; text-align:left; box-shadow:0 0 18px #42703565,inset 0 1px 0 #85c9a766; transition:transform 160ms ease,box-shadow 160ms ease; }
+.availabilityButton svg { flex-shrink:0; }
+.availabilityDot { width:6px; height:6px; flex-shrink:0; border-radius:50%; background:#c6e7d9; box-shadow:0 0 7px #85c9a7; }
+.availabilityButton:hover { color:var(--home-paper); transform:scale(.98); box-shadow:0 0 24px #42703590,inset 0 1px 0 #85c9a766; }
+.availabilityButton:focus-visible { outline:2px solid var(--home-ink); outline-offset:4px; }
+.availabilityButton:active { transform:scale(.96); }
+@media(prefers-reduced-motion:reduce) { .availabilityButton { transition:none; } .availabilityButton:hover,.availabilityButton:active { transform:none; } }

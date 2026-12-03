@@ -10,6 +10,7 @@ const fragment = `#version 300 es
 precision highp float;
 uniform vec2 resolution;
 uniform float time;
+uniform vec3 skyColors[4];
 uniform vec3 trail[8];
 uniform vec3 rings[3];
 out vec4 color;
@@ -37,14 +38,14 @@ void main(){
  float terrain=field(p*2.3+warp*1.5+drift);
  float coast=sin(6.28318*(uv.x+uv.y*.85+warp.x*.7)+time*.10);
  float flow=terrain+coast*.065+reveal*.13+ripple*.08;
- // Glacier Sky, supplied palette sheet 07/10: base #5EC6FF and its
- // 50/300/500/700 cyan-blue swatches. Keep existing alpha for text contrast.
- vec3 sky=vec3(94.,198.,255.)/255.;
- vec3 cyan=vec3(143.,227.,255.)/255.; // #8FE3FF
- vec3 blue=vec3(82.,120.,239.)/255.; // #5278EF
- vec3 ice=vec3(170.,238.,255.)/255.; // #AAEEFF
- vec3 frost=vec3(230.,249.,255.)/255.; // #E6F9FF
- vec3 deep=vec3(63.,90.,180.)/255.; // #3F5AB4
+ // Share the sky's interpolated Ercan palette. Lift only the small foam
+ // highlights toward white; retain the translucent cream reading surface.
+ vec3 deep=skyColors[0];
+ vec3 blue=skyColors[1];
+ vec3 sky=skyColors[2];
+ vec3 cyan=mix(skyColors[2],skyColors[3],.5);
+ vec3 ice=skyColors[3];
+ vec3 frost=mix(skyColors[3],vec3(1.),.65);
  float height=smoothstep(.30,.69,flow);
  vec3 tint=mix(blue,sky,smoothstep(.24,.27,height));
  tint=mix(tint,cyan,smoothstep(.46,.49,height));
@@ -94,7 +95,20 @@ export default function TitleCardEffects() {
   const buffer=gl.createBuffer();if(!buffer){gl.deleteProgram(program);return;}
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(program);
-  const locations=Object.fromEntries(["resolution","time","trail[0]","rings[0]"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const locations=Object.fromEntries(["resolution","time","trail[0]","rings[0]","skyColors[0]"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const hero=surface.closest("#top");
+  const syncPalette=()=>{
+   const css=getComputedStyle(surface);
+   const fallback=[[45,127,211],[95,164,232],[169,207,243],[233,244,253]];
+   const colors=fallback.flatMap((rgb,i)=>{
+    const channels=css.getPropertyValue(`--sky-color-${i}`).match(/[\d.]+/g)?.map(Number);
+    return (channels?.length===3?channels:rgb).map(value=>value/255);
+   });
+   gl.uniform3fv(locations["skyColors[0]"],new Float32Array(colors));
+  };
+  syncPalette();
+  const paletteObserver=new MutationObserver(syncPalette);
+  if(hero)paletteObserver.observe(hero,{attributes:true,attributeFilter:["style"]});
   const motion=matchMedia("(prefers-reduced-motion: reduce)");
   const trails:{x:number;y:number;weight:number}[]=[],rings:{x:number;y:number;age:number}[]=[];
   const trailData=new Float32Array(24),ringData=new Float32Array(9);
@@ -150,11 +164,11 @@ export default function TitleCardEffects() {
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(surface);
   const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});intersection.observe(surface);
   const preferences=new MutationObserver(sync);preferences.observe(document.documentElement,{attributes:true,attributeFilter:["data-portfolio-walking","data-scenery-paused"]});
-  const gameplay=new MutationObserver(sync),hero=surface.closest("#top");if(hero)gameplay.observe(hero,{attributes:true,subtree:true,attributeFilter:["data-playing"]});
+  const gameplay=new MutationObserver(sync);if(hero)gameplay.observe(hero,{attributes:true,subtree:true,attributeFilter:["data-playing"]});
   surface.addEventListener("pointermove",move,{passive:true});surface.addEventListener("pointerleave",leave);surface.addEventListener("pointercancel",leave);surface.addEventListener("pointerdown",click,{passive:true});
   canvas.addEventListener("webglcontextlost",contextLost);motion.addEventListener("change",sync);document.addEventListener("visibilitychange",sync);resize();
   return()=>{
-   cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();preferences.disconnect();gameplay.disconnect();
+   cancelAnimationFrame(frame);resizeObserver.disconnect();intersection.disconnect();preferences.disconnect();gameplay.disconnect();paletteObserver.disconnect();
    surface.removeEventListener("pointermove",move);surface.removeEventListener("pointerleave",leave);surface.removeEventListener("pointercancel",leave);surface.removeEventListener("pointerdown",click);
    canvas.removeEventListener("webglcontextlost",contextLost);motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);
    gl.deleteBuffer(buffer);gl.deleteProgram(program);

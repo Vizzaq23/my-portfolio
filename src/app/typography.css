@@ -1,4 +1,6 @@
-/* Squared technical headings, humanist body text, and the existing pixel UI. */
+/* Bricolage Grotesque gives prose and navigation expressive, softer letterforms.
+   The existing pixel family remains reserved for the name and in-world labels. */
+body { --font-heading: var(--font-body); }
 .section-heading h2,
 .content-heading,
 .experience-record h3,
