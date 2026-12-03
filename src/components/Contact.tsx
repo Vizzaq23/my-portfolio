@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { IconFileText, IconBrandLinkedin, IconBrandGithub, IconArrowUpRight } from "@tabler/icons-react";
 import WarpPipeLink from "@/components/WarpPipeLink";
 import WorldLabel from "@/components/WorldLabel";
 import WorldAmbience from "@/components/WorldAmbience";
@@ -25,7 +26,7 @@ export default function Contact() {
         <p className="contact-description">Looking for an engineer who enjoys product work, data, and interactive systems? I&apos;d be glad to learn about your team.</p>
         <a href="mailto:qmviz23@gmail.com" className="contact-email no-underline" aria-label="Email Quintin at qmviz23@gmail.com">
           <span className="contact-gmail-icon" aria-hidden="true" />
-          qmviz23@gmail.com <span aria-hidden="true">↗</span>
+          qmviz23@gmail.com <IconArrowUpRight size={18} stroke={1.8} aria-hidden="true" />
         </a>
         <div className="contact-actions">
           <StatefulButton
@@ -37,9 +38,9 @@ export default function Contact() {
               await navigator.clipboard.writeText("qmviz23@gmail.com");
             }}
           >Copy email</StatefulButton>
-          <a href="/resume" className="dev-button dev-button-primary no-underline" onClick={() => trackPortfolioEvent("resume_click", { source: "contact" })}>View résumé <span aria-hidden="true">↗</span></a>
-          <a href="https://www.linkedin.com/in/quintin-vizza/" target="_blank" rel="noopener noreferrer" className="dev-button dev-button-outline no-underline" aria-label="LinkedIn profile (opens in a new tab)" onClick={() => trackPortfolioEvent("nav_click", { target: "linkedin" })}>LinkedIn <span aria-hidden="true">↗</span></a>
-          <a href="https://github.com/Vizzaq23" target="_blank" rel="noopener noreferrer" className="dev-button dev-button-outline no-underline" aria-label="GitHub profile (opens in a new tab)" onClick={() => trackPortfolioEvent("nav_click", { target: "github" })}>GitHub <span aria-hidden="true">↗</span></a>
+          <a href="/resume" className="dev-button dev-button-primary no-underline" onClick={() => trackPortfolioEvent("resume_click", { source: "contact" })}><IconFileText size={18} stroke={1.8} aria-hidden="true" />View résumé</a>
+          <a href="https://www.linkedin.com/in/quintin-vizza/" target="_blank" rel="noopener noreferrer" className="dev-button dev-button-outline no-underline" aria-label="LinkedIn profile (opens in a new tab)" onClick={() => trackPortfolioEvent("nav_click", { target: "linkedin" })}><IconBrandLinkedin size={18} stroke={1.8} aria-hidden="true" />LinkedIn</a>
+          <a href="https://github.com/Vizzaq23" target="_blank" rel="noopener noreferrer" className="dev-button dev-button-outline no-underline" aria-label="GitHub profile (opens in a new tab)" onClick={() => trackPortfolioEvent("nav_click", { target: "github" })}><IconBrandGithub size={18} stroke={1.8} aria-hidden="true" />GitHub</a>
         </div>
       </div>
     </section>

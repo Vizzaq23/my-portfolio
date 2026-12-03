@@ -21,19 +21,10 @@ import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
 
 const bodyFont = localFont({
-  src: "../fonts/IBMPlexSans-Variable.woff2",
-  weight: "400 700",
+  src: "../fonts/BricolageGrotesque-Variable.ttf",
+  weight: "200 800",
   style: "normal",
   variable: "--font-body",
-  display: "swap",
-});
-
-const headingFont = localFont({
-  src: [
-    { path: "../fonts/ChakraPetch-SemiBold.woff2", weight: "600", style: "normal" },
-    { path: "../fonts/ChakraPetch-Bold.woff2", weight: "700", style: "normal" },
-  ],
-  variable: "--font-heading",
   display: "swap",
 });
 
@@ -94,7 +85,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${bodyFont.variable} ${headingFont.variable} ${pixelFont.variable} font-sans bg-gray-50 text-ink antialiased`}
+        className={`${bodyFont.variable} ${pixelFont.variable} font-sans bg-gray-50 text-ink antialiased`}
       >
         <JsonLd />
         <a
