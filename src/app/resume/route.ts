@@ -10,7 +10,7 @@ export async function GET() {
   return new Response(new Uint8Array(data), {
     headers: {
       "Content-Type": "application/pdf",
-      "Content-Disposition": 'inline; filename="Quintin-Vizza-Resume.pdf"',
+      "Content-Disposition": 'inline; filename="quintin_vizza_resume.pdf"',
       "Cache-Control": "no-store",
     },
   });
