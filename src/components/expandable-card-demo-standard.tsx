@@ -40,8 +40,11 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
   function release() { rotateX.set(0); rotateY.set(0); }
   function tilt(event: PointerEvent<HTMLDivElement>) {
     if (reducedMotion || !event.isPrimary) return;
-    if (event.pointerType !== "mouse" &&
-        (!event.buttons || !(event.target instanceof Element && event.target.closest("[data-card-art]")))) return;
+    const overArtwork = event.target instanceof Element && event.target.closest("[data-card-art]");
+    if (!overArtwork || (event.pointerType !== "mouse" && !event.buttons)) {
+      if (event.currentTarget.dataset.foil) leaveCard(event);
+      return;
+    }
     const bounds = event.currentTarget.getBoundingClientRect();
     const axis = (value: number) => Math.max(-1, Math.min(1, value * 2 - 1));
     const x = (event.clientX - bounds.left) / bounds.width;

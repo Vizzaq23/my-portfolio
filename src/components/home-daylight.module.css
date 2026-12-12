@@ -1,6 +1,13 @@
 .world.world:global(#top) { isolation: isolate; padding-top: 112px; }
 /* Remove the old fixed daytime light source; the sun now follows NY daylight. */
 .world:global(#top)::before { display: none; }
+/* Keep each band at its current frame while it is outside the viewport. */
+.world :global([data-world-active="false"]),
+.world :global([data-world-active="false"] *),
+.world :global([data-world-active="false"] *)::before,
+.world :global([data-world-active="false"] *)::after {
+  animation-play-state: paused !important;
+}
 .sun { position: absolute; z-index: 0; width: 48px; height: 48px; transform: translate(-50%, -50%); pointer-events: none; filter: drop-shadow(0 0 24px #ffd3a5); }
 .sun :global(.hero-sun) { position: static !important; display: block !important; width: 48px !important; height: 48px !important; animation: none !important; }
 .sun svg { width: 100%; height: 100%; }

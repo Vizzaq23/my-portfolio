@@ -1,4 +1,5 @@
 import styles from "./hero-landscape.module.css";
+import Link from "next/link";
 import CastleArtwork from "./CastleArtwork";
 
 export default function EndScene() {
@@ -11,7 +12,7 @@ export default function EndScene() {
         </span>
         <span className="flag-base" />
       </div>
-      <a href="/castle" aria-label="Enter the castle — projects, about and experience" title="Enter the castle" className={`${styles.castleEntrance} pointer-events-auto block focus-visible:outline-2 focus-visible:outline-offset-4`}>
+      <Link href="/castle" aria-label="Enter the castle — projects, about and experience" title="Enter the castle" className={`${styles.castleEntrance} pointer-events-auto block focus-visible:outline-2 focus-visible:outline-offset-4`}>
         <svg aria-hidden="true" className="level-castle retro-castle" viewBox="0 0 80 76" width="200" height="190">
           <defs>
             <g id="castle-art"><CastleArtwork /></g>
@@ -30,7 +31,7 @@ export default function EndScene() {
         </svg>
         <span className={styles.marquee} aria-hidden="true">Projects</span>
         <span className={styles.spill} aria-hidden="true" />
-      </a>
+      </Link>
     </div>
   );
 }

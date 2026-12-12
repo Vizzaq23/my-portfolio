@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { projects } from "@/data/projects";
 import { gate, islands, type Island } from "@/lib/project-map-route";
 import shapes from "../../public/worlds/archipelago/hit-shapes.json";
@@ -12,14 +12,14 @@ import ProjectBoat from "./ProjectBoat";
 import styles from "./map-wave.module.css";
 
 const assets = "/worlds/archipelago/";
-type Props = { currentIndex: number; onOpen: (index: number, link: HTMLAnchorElement) => void; returnedId?: string; pinballReveal?: boolean };
+type Props = { currentIndex: number; onOpen: (index: number, link: HTMLAnchorElement) => void; returnedId?: string; pinballReveal?: boolean; projectRail?: ReactNode };
 
 function position(island: Island): CSSProperties {
   const [x,y,w,h] = island.box;
   return { left:x/8.4+"%", top:y/5.6+"%", width:w/8.4+"%", height:h/5.6+"%" };
 }
 
-export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballReveal}: Props) {
+export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballReveal,projectRail}: Props) {
   const [pinballHits,setPinballHits] = useState(0);
   const [target,setTarget] = useState(returnedId || "gate");
   const [sound,setSound] = useState(false);
@@ -128,7 +128,7 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
             </a>;
           })}
         </nav>
-        <ProjectBoat viewport={viewport} target={target} options={<>
+        <ProjectBoat viewport={viewport} target={target} projectRail={projectRail} options={<>
           <div role="group" aria-label="Map scale">
             <button type="button" aria-pressed={!closeUp} onClick={()=>setCloseUp(false)}>Wide view</button>
             <button type="button" aria-pressed={closeUp} onClick={()=>setCloseUp(true)}>Close-up</button>

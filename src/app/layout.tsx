@@ -17,6 +17,7 @@ import "./typography.css";
 import "./glass-cards.css";
 import "./component-enhancements.css";
 import NavBar from "@/components/NavBar";
+import PageContent from "@/components/PageContent";
 import JsonLd from "@/components/JsonLd";
 import { getSiteUrl } from "@/lib/site-url";
 
@@ -95,9 +96,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to main content
         </a>
         <NavBar />
-        <main id="main-content" tabIndex={-1}>
-          {children}
-        </main>
+        <PageContent>{children}</PageContent>
 
         <footer className="site-footer bg-ink text-sm font-sans text-white">
           <div>

@@ -59,10 +59,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .surface { animation: screenOpen 420ms cubic-bezier(.2,.75,.25,1); }
+  :global(html:not([data-scenery-paused="true"])) .surface::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    z-index: 2;
+    pointer-events: none;
+    border-radius: inherit;
+    box-shadow: inset 0 0 12px 2px #fff3d9;
+    animation: bezelSignal 360ms cubic-bezier(.2,.75,.25,1) both;
+  }
 }
-@keyframes screenOpen {
-  0% { clip-path: inset(calc(50% - 2px) 43% round 2px); }
-  24% { clip-path: inset(calc(50% - 2px) 0 round 2px); }
-  100% { clip-path: inset(-6px round 5px); }
+@keyframes bezelSignal {
+  from { opacity: .85; }
+  to { opacity: 0; }
 }

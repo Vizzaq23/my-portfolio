@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { GardenPipe } from "./SceneTiles";
 
 
@@ -16,7 +17,7 @@ type Props = {
  */
 export default function WarpPipeLink({ href, label, className = "" }: Props) {
   return (
-    <a
+    <Link
       href={href}
       className={`group transition hover:scale-[1.04] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400 ${className}`}
       aria-label={label}
@@ -27,6 +28,6 @@ export default function WarpPipeLink({ href, label, className = "" }: Props) {
           {label}
         </span>
       </span>
-    </a>
+    </Link>
   );
 }

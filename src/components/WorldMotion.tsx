@@ -10,7 +10,11 @@ export default function WorldMotion() {
     const setup = () => {
       cleanup();
       if (preference.matches) return;
-      const scenes = Array.from(document.querySelectorAll<HTMLElement>("#top, .project-world, #about, #experience, #contact"));
+      const scenes = Array.from(document.querySelectorAll<HTMLElement>(
+        // On phones the cloud bands and playable level can be a screen apart.
+        "#top, #top .world-clouds, #top .retro-cloud-drift, #top .lakitu-flight, #top [data-playing], " +
+        ".project-world, #about, #experience, #contact"
+      ));
       const visibleScenes = new Set<Element>();
       const syncSceneMotion = () => scenes.forEach((scene) => {
         scene.dataset.worldActive = String(visibleScenes.has(scene) && !document.hidden);

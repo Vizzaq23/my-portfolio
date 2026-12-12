@@ -9,7 +9,7 @@ import styles from "./project-boat.module.css";
 
 const directions:Record<string,readonly [number,number]>={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 
-export default function ProjectBoat({viewport,target,onDock,onNear,options}:{options:ReactNode;viewport:RefObject<HTMLDivElement|null>;target:string;onDock:(id:string)=>void;onNear:(id:string)=>void}) {
+export default function ProjectBoat({viewport,target,onDock,onNear,options,projectRail}:{options:ReactNode;projectRail?:ReactNode;viewport:RefObject<HTMLDivElement|null>;target:string;onDock:(id:string)=>void;onNear:(id:string)=>void}) {
   const sprite=useRef<SVGGElement>(null);
   const heading=useRef<SVGGElement>(null);
   const bank=useRef<SVGGElement>(null);
@@ -67,7 +67,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
     };
     const clear=()=>{releasePointer();keys.current.clear();motion.current.vx=0;motion.current.vy=0;};
     const pointerDown=(event:PointerEvent)=>{
-      if((event.target as Element).closest('[aria-label="Boat controls"]'))return;
+      if((event.target as Element).closest('[aria-label="Boat controls"],[data-project-rail]'))return;
       if(event.pointerType==="touch"){
         mapTouches.add(event.pointerId);manualCamera=true;
         clear();return;
@@ -90,6 +90,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
     const down=(event:KeyboardEvent)=>{
       if(!active||blocked()||event.ctrlKey||event.metaKey||event.altKey)return;
       const focused=document.activeElement;
+      if(focused?.closest('[data-project-rail]'))return;
       if(focused?.matches('input,textarea,select,[contenteditable="true"]'))return;
       if(focused&&focused!==document.body&&!view.closest(".project-world")?.contains(focused)&&!focused.contains(view))return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
@@ -214,7 +215,9 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
         </g></g></g>
       </g>
     </svg>
-    {visible&&<aside className={styles.helm} aria-label="Boat controls" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();keys.current.clear();setPanel(null);}}}>
+    {visible&&<div className={projectRail ? styles.projectDock : undefined}>
+      {projectRail}
+      <aside className={styles.helm} aria-label="Boat controls" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();keys.current.clear();setPanel(null);}}}>
       {panel==="options"&&<div id="map-options" className={styles.options}>{options}</div>}
       <div className={styles.toolbar}>
         <button type="button" aria-expanded={panel==="steer"} aria-controls="sailing-pad" onClick={()=>{keys.current.clear();setPanel(panel==="steer"?null:"steer");}}>Steer {panel==="steer"?"−":"+"}</button>
@@ -229,6 +232,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options}:{opt
           onClick={event=>{if(event.detail===0){const [dx,dy]=directions[key];const [x,y]=position.current;if(navigable(x+dx*12,y+dy*12,bounds.current)){position.current=[x+dx*12,y+dy*12];motion.current={...motion.current,x:x+dx*12,y:y+dy*12,vx:0,vy:0};}}}}>{label}</button>)}
         <button className={styles.brake} type="button" aria-label="Brake boat" onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);keys.current.add(" ");}} onPointerUp={()=>keys.current.delete(" ")} onPointerCancel={()=>keys.current.delete(" ")} onLostPointerCapture={()=>keys.current.delete(" ")} onClick={()=>{motion.current.vx=0;motion.current.vy=0;}}>■</button>
       </div>}
-    </aside>}
+      </aside>
+    </div>}
   </>;
 }

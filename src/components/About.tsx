@@ -1,4 +1,5 @@
 import WorldLabel from "@/components/WorldLabel";
+import Link from "next/link";
 import RetroAbout from "@/components/RetroAbout";
 import GitHubHeatmap from "@/components/GitHubHeatmap";
 import AboutFloor from "@/components/AboutFloor";
@@ -40,7 +41,7 @@ export default function About({ playerStats = false }: { playerStats?: boolean }
             <p>I&apos;m seeking a full-time software engineering role where I can contribute across a product and grow through collaboration. Gaming, sports, collectibles, and consumer products are particular interests.</p>
             <div className="profile-career-actions">
               <a href="/resume" className="dev-button dev-button-dark no-underline">View résumé <span aria-hidden="true">↗</span></a>
-              <a href="/contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></a>
+              <Link href="/contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></Link>
             </div>
           </aside>
         </div>

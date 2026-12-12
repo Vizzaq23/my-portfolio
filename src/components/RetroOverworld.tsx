@@ -59,13 +59,10 @@ export default function RetroOverworld() {
         </svg>        <image href="/worlds/home-magicpixel/hills-distance.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
       </g>
       <g className={styles.ridge}>
-        <image href="/worlds/home-magicpixel/hills-near.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
-      </g>
-      <g className={styles.ridge}>
-        {/* The foreground grove occludes the foundation on the castle-side hill. */}
-        <foreignObject x="695" y="-92" width="90" height="180" overflow="visible">
+        <foreignObject className={styles.towerPlacement} x="695" y="-92" width="90" height="180" overflow="visible">
           <ClockTower />
         </foreignObject>
+        <image href="/worlds/home-magicpixel/hills-near.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
       </g>
       <g className={styles.woodland}>
         <defs>

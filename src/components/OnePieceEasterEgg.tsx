@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import OnePieceSprites from "@/components/OnePieceSprites";
 
 const secrets = {
@@ -78,9 +79,9 @@ export default function OnePieceEasterEgg({ kind, placement }: { kind: Secret; p
       <p className="secret-message-title">{secret.title}</p>
       <p>{secret.message}</p>
       {kind === "nami" && <nav className="nami-routes" aria-label="Choose a destination">
-        <a href="/castle">Castle → Projects</a>
-        <a href="/contact">Pipe → Contact</a>
-        <a href="/player-stats">Player → About me</a>
+        <Link href="/castle">Castle → Projects</Link>
+        <Link href="/contact">Pipe → Contact</Link>
+        <Link href="/player-stats">Player → About me</Link>
       </nav>}
     </div>, kind === "nami" && root.current ? root.current : document.body)}
   </div>;

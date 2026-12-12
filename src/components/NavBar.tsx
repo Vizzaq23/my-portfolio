@@ -1,98 +1,66 @@
 "use client";
 
-import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { LayoutGroup, motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
-import { IconBuildingCastle, IconUserScan, IconBriefcase2, IconMail, IconFileText, IconMenu2, IconX } from "@tabler/icons-react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import { IconBriefcase2, IconMail } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
 import { trackPortfolioEvent } from "@/lib/analytics";
 import styles from "./nav-bar.module.css";
 
-const sections = ["projects", "about", "experience", "contact"];
-const sectionIcons: Record<string, typeof IconMail> = { projects: IconBuildingCastle, about: IconUserScan, experience: IconBriefcase2, contact: IconMail };
-const destinations: Record<string, string> = { projects: "/castle#projects", about: "/player-stats#about", experience: "/player-stats#experience", contact: "/contact" };
+const destinations: Record<string, string> = {
+  about: "/player-stats#about",
+  experience: "/player-stats#experience",
+  contact: "/contact",
+  projects: "/castle#projects",
+  "all-projects": "/castle#all-projects",
+};
 
 export default function NavBar() {
   const pathname = usePathname();
-  const [active, setActive] = useState("about");
-  const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLButtonElement>(null);
-  const reduceMotion = useReducedMotion();
+  const router = useRouter();
+  const castle = pathname === "/castle";
+  const [statsSection, setStatsSection] = useState("about");
 
   useEffect(() => {
-    if (pathname === "/") {
-      const followOldLink = () => {
-        const hash = window.location.hash;
-        if (hash === "#contact") window.location.replace("/contact");
-        else if (["#about", "#experience"].includes(hash)) window.location.replace("/player-stats" + hash);
-        else if (["#projects", "#all-projects"].includes(hash)) window.location.replace("/castle" + hash);
-      };
-      followOldLink();
-      window.addEventListener("hashchange", followOldLink);
-      return () => window.removeEventListener("hashchange", followOldLink);
+    function followOldLink() {
+      const id = location.hash.slice(1);
+      if (pathname === "/" || (castle && ["about", "experience", "contact"].includes(id))) {
+        if (Object.hasOwn(destinations, id)) router.replace(destinations[id]);
+      }
     }
-    if (pathname === "/castle") {
-      const id = window.location.hash.slice(1);
-      if (["about", "experience", "contact"].includes(id)) window.location.replace(destinations[id]);
-    }
+    followOldLink();
+    window.addEventListener("hashchange", followOldLink);
+    return () => window.removeEventListener("hashchange", followOldLink);
+  }, [castle, pathname, router]);
+
+  useEffect(() => {
     if (pathname !== "/player-stats") return;
-    let frame = 0;
-    const update = () => {
-      let current = "about";
-      ["about", "experience"].forEach(id => {
-        if ((document.getElementById(id)?.getBoundingClientRect().top ?? Infinity) <= 160) current = id;
-      });
-      setActive(current);
-    };
-    const schedule = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(update); };
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("hashchange", schedule);
+    function updateSection() {
+      const top = document.getElementById("experience")?.getBoundingClientRect().top ?? Infinity;
+      setStatsSection(top <= 160 ? "experience" : "about");
+    }
+    const frame = requestAnimationFrame(updateSection);
+    window.addEventListener("scroll", updateSection, { passive: true });
+    window.addEventListener("resize", updateSection);
     return () => {
       cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("hashchange", schedule);
+      window.removeEventListener("scroll", updateSection);
+      window.removeEventListener("resize", updateSection);
     };
   }, [pathname]);
 
-  const selected = pathname === "/castle" ? "projects" : pathname === "/contact" ? "contact" : pathname === "/player-stats" ? active : "";
-  function navigate(event: MouseEvent<HTMLAnchorElement>, id: string) {
-    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return;
-    setOpen(false);
-    setActive(id);
-    if (destinations[id].split("#")[0] !== pathname) return;
-    const section = document.getElementById(id);
-    if (!section) return;
-    event.preventDefault();
-    window.history.pushState(null, "", destinations[id]);
-    section.scrollIntoView({ behavior: "instant", block: "start" });
-    section.focus({ preventScroll: true });
-    setActive(id);
-  }
-
-  return (
-    <motion.header layoutRoot className={"site-header " + styles.header}>
-      <div className={styles.toolbar} onKeyDown={event => {
-        if (event.key === "Escape" && open) { setOpen(false); menu.current?.focus(); }
-      }}>
-        <Link className={styles.brand} href="/#top" onClick={() => setOpen(false)} aria-label="Quintin Vizza — home">
-          <span className={styles.brandMark}>QV</span><span className={styles.brandName}>Quintin Vizza</span>
-        </Link>
-        <button ref={menu} className={styles.toggle} aria-label="Navigation menu" aria-expanded={open} aria-controls="primary-navigation" onClick={() => setOpen(!open)}>{open ? <IconX size={18} stroke={1.8} aria-hidden="true" /> : <IconMenu2 size={18} stroke={1.8} aria-hidden="true" />}{open ? "Close" : "Menu"}</button>
-        <LayoutGroup id="primary-navigation">
-          <nav id="primary-navigation" aria-label="Primary" className={styles.navigation} data-open={open}>
-            {sections.map(id => { const Icon=sectionIcons[id]; return <Link key={id} href={destinations[id]} className={styles.link} aria-current={selected === id ? "location" : undefined} onClick={event => navigate(event, id)}>
-              {selected === id && <motion.span layoutId="glass-selection" initial={false} className={styles.selection} aria-hidden="true" transition={reduceMotion ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 38, mass: .8 }} style={{ borderRadius: 9 }}>
-                <span className={styles.coin} />
-              </motion.span>}
-              <span className={styles.label}><Icon className={styles.navIcon} size={18} stroke={1.8} aria-hidden="true" />{id[0].toUpperCase() + id.slice(1)}</span>
-            </Link>; })}
-          </nav>
-        </LayoutGroup>
-        <a href="/resume" className={styles.resume} onClick={() => trackPortfolioEvent("resume_click", { source: "nav" })}><IconFileText size={18} stroke={1.8} aria-hidden="true" />Résumé</a>
-      </div>
-    </motion.header>
-  );
+  return <header className={styles.header}>
+    <nav className={styles.nav} aria-label="Primary">
+      <Link href="/#top" aria-label="Quintin Vizza — home" className={styles.mark}>QV</Link>
+      <Link href={destinations.projects} aria-current={castle ? "page" : undefined}>Projects</Link>
+      <Link href={destinations.about} aria-current={pathname === "/player-stats" && statsSection === "about" ? "location" : undefined}>About</Link>
+      <Link href={destinations.experience} aria-label="Experience" aria-current={pathname === "/player-stats" && statsSection === "experience" ? "location" : undefined}>
+        <IconBriefcase2 className={styles.compactIcon} size={17} aria-hidden="true" /><span className={styles.fullLabel}>Experience</span>
+      </Link>
+      <Link href={destinations.contact} aria-label="Contact" aria-current={pathname === "/contact" ? "page" : undefined}>
+        <IconMail className={styles.compactIcon} size={17} aria-hidden="true" /><span className={styles.fullLabel}>Contact</span>
+      </Link>
+      <a href="/resume" onClick={() => trackPortfolioEvent("resume_click", { source: "nav" })}>Résumé</a>
+    </nav>
+  </header>;
 }

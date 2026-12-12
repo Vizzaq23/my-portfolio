@@ -36,3 +36,18 @@
 .helm{padding:2px;gap:2px;background:#0a1a4ad9;border-color:#7fd4f540;box-shadow:0 2px 6px #0a1a4a30;font-size:11px}
 .toolbar{gap:0}
 .helm button{padding-inline:8px}
+.projectDock {
+  position: fixed;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  left: 50%;
+  z-index: 15;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  width: min(720px, calc(100% - 24px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.projectDock > .helm { position: static; transform: none; }
+:global(body:has([role="dialog"])) .projectDock { opacity: 0; }
+@media (max-width: 600px) { .projectDock { bottom: max(10px, env(safe-area-inset-bottom)); } }
