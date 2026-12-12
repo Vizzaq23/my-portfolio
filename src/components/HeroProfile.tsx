@@ -64,7 +64,10 @@ export default function HeroProfile() {
                 <Image src="/sentari.png" alt="" width={40} height={40} />
                 <div><strong>Sentari AI</strong><p>Software Engineering Intern · 2025</p></div>
               </div>
-              <p className={card.impact}>Helped build a platform serving <strong>500+ active users.</strong></p>
+              <p className={card.impact}>
+                Helped build a platform serving{" "}
+                <strong><span>500+</span> active users.</strong>
+              </p>
             </dd>
           </div>
           <div>
