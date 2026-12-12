@@ -179,8 +179,8 @@ export default function TitleCardEffects() {
    cancelAnimationFrame(frame);resizeObserver.disconnect();document.fonts.removeEventListener('loadingdone',resize);intersection.disconnect();preferences.disconnect();gameplay.disconnect();paletteObserver.disconnect();
    surface.removeEventListener("pointermove",move);surface.removeEventListener("pointerleave",leave);surface.removeEventListener("pointercancel",leave);surface.removeEventListener("pointerdown",click);
    canvas.removeEventListener("webglcontextlost",contextLost);motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);
-   tear?.dispose();gl.deleteBuffer(buffer);gl.deleteProgram(program);
+   gl.deleteBuffer(buffer);gl.deleteProgram(program);
   };
  },[]);
- return <div ref={layer} className={styles.lightLayer} aria-hidden="true"><canvas ref={canvasRef} className={styles.fieldCanvas}/><canvas ref={tearRef} width={160} height={144} className={styles.skyTear}/></div>;
+ return <div ref={layer} className={styles.lightLayer} aria-hidden="true"><canvas ref={canvasRef} className={styles.fieldCanvas}/><canvas ref={tearRef} className={styles.skyTear}/></div>;
 }

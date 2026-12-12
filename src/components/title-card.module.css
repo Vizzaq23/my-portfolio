@@ -2,10 +2,10 @@
 .surface > :not(.lightLayer) { position:relative; z-index:1; }
 .surface > .lightLayer { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; border-radius:inherit; opacity:0; transition:opacity 180ms ease; }
 .surface > .lightLayer[data-lit] { opacity:1; }
-.skyTear { position:absolute; height:auto; width:0; image-rendering:pixelated; filter:drop-shadow(0 2px 0 #ffcd72); }
+.skyTear { position:absolute; inset:0; height:100%; width:100%; image-rendering:pixelated; }
 @media(prefers-reduced-motion:reduce) {
   .surface > .lightLayer { opacity:1; transition:none; }
-  .fieldCanvas { visibility:hidden; }
+  .fieldCanvas, .skyTear { visibility:hidden; }
 }
 .fieldCanvas { opacity:.38; display:block; width:100%; height:100%; image-rendering:pixelated; }
 .skills { display:block; }
