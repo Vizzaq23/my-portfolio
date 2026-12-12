@@ -66,36 +66,6 @@ function paperField(w: number, h: number) {
   };
 }
 
-function liftEdge(ctx:CanvasRenderingContext2D, tip: Mark) {
-  const r=tip.radius*(1-(tip.age/lifetime)**2.6);
-  if(r<6) return;
-  ctx.save();
-  ctx.translate(tip.x,tip.y);
-  ctx.rotate(Math.atan2(tip.uy,tip.ux));
-  ctx.scale(r/22,r/22);
-  // A bent triangle catches the light on its ridge and shades the sky below.
-  const curl=ctx.createLinearGradient(11,-12,17,3);
-  curl.addColorStop(0,"#c69556");
-  curl.addColorStop(.35,"#f3d59d");
-  curl.addColorStop(.58,"#fffdf1");
-  curl.addColorStop(1,"#cc9855");
-  ctx.fillStyle=curl;
-  ctx.shadowColor="#311e1b77";
-  ctx.shadowBlur=2;
-  ctx.shadowOffsetY=2;
-  ctx.beginPath();
-  ctx.moveTo(1,-16);
-  ctx.quadraticCurveTo(13,-7,31,0);
-  ctx.lineTo(18,-1);
-  ctx.lineTo(15,1);
-  ctx.lineTo(11,0);
-  ctx.lineTo(9,2);
-  ctx.lineTo(6,1);
-  ctx.quadraticCurveTo(8,-8,1,-16);
-  ctx.fill();
-  ctx.restore();
-}
-
 export function skyTear(canvas: HTMLCanvasElement) {
   const ctx = canvas.getContext("2d");
   const paper = document.createElement("canvas");
@@ -233,7 +203,6 @@ export function skyTear(canvas: HTMLCanvasElement) {
       ctx.fillStyle="#38251d";
       ctx.fill(shade,"evenodd");
       ctx.restore();
-      liftEdge(ctx,marks[marks.length-1]);
       for (const m of marks) {
         if(m.age<=0 || m.age>.52 || Math.sin(m.x*37+m.y*29)<.58) continue;
         const age=m.age/.52, side=Math.sin(m.x*4)>0 ? 1 : -1;
