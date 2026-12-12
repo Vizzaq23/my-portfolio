@@ -5,10 +5,15 @@ import { IconBrandGithubFilled, IconBrandLinkedinFilled, IconBrandXFilled } from
 
 import styles from "@/app/home-refresh.module.css";
 import HeroRender from "./HeroRender";
-import ProfileIcon, { technologies } from "./ProfileIcon";
+import ProfileIcon from "./ProfileIcon";
 import TitleCardEffects from "./TitleCardEffects";
 import card from "./title-card.module.css";
 import scenery from "./playable-hero.module.css";
+
+const technologies = [
+  ["TypeScript", "typescript"], ["React", "react"], ["Next.js", "nextjs"],
+  ["Python", "python"], ["C#", "csharp"], ["SQL", "sql"],
+] as const;
 
 const profiles = [
   ["@qmviz23", "https://x.com/qmviz23", IconBrandXFilled],
@@ -75,7 +80,7 @@ export default function HeroProfile() {
             <dd>
               <ul className={card.toolkit} aria-label="Technologies">
                 {technologies.map(([label, slug]) => (
-                  <li key={slug}><ProfileIcon slug={slug} />{label}</li>
+                  <li key={slug}><ProfileIcon slug={slug} label={label} /></li>
                 ))}
               </ul>
             </dd>
