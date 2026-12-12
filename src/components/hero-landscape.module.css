@@ -2,9 +2,7 @@
 .landscape { --hill-x:0px; --hill-y:0px; overflow:visible; clip-path:inset(-160px 0 0); pointer-events:none; }
 .horizon { transform:translate3d(var(--hill-x),var(--hill-y),0); }
 .ridge { transform:translate3d(calc(var(--hill-x) * .45),calc(var(--hill-y) * .45),0); }
-@media (min-width: 781px) {
-  .towerPlacement { y: -134px; height: 222px; }
-}
+.towerPlacement { transform:translateX(calc(var(--hill-x) * .45)); }
 .woodland { transform:translate3d(calc(var(--hill-x) * .18),calc(var(--hill-y) * .2),0); }
 .tuft { transform-origin:0 0; animation:breeze 5.6s ease-in-out infinite; }
 .flight { animation:butterflyPath 20s ease-in-out infinite; }

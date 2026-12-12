@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { skyTear } from "./sky-tear";
 import styles from "./title-card.module.css";
 import { stepPixelWake, type PixelWake } from "@/lib/dither-physics";
 
@@ -15,17 +16,8 @@ uniform vec3 skyColors[4];
 uniform vec3 trail[8];
 uniform vec3 rings[3];
 uniform float header;
-uniform vec2 stars;
 out vec4 color;
 
-// Stepped four-point star in the same pixel grid as the foil.
-float sparkle(vec2 delta,float radius,float phase){
- float pulse=pow(max(0.,cos(time*1.7-phase)),8.);
- vec2 d=abs(floor(delta+.5));
- float size=radius*(.68+.32*pulse);
- return step(max(d.x,d.y),size)*step(min(d.x,d.y),floor(size*.38))*
-        step(d.x+d.y,size)*(.56+.44*pulse);
-}
 void main(){
  vec2 cell=gl_FragCoord.xy;
  vec2 p=(cell-.5*resolution)/min(resolution.x,resolution.y);
@@ -73,15 +65,11 @@ void main(){
  vec3 tint=mix(mix(ink,gold,.6),foil,reveal);
  tint=mix(tint,mix(gold,vec3(1.,1.,.9),glint),rim);
  alpha=mix(alpha,.42+.55*glint,rim);
- if(stars.x>0.){
-  vec2 d=cell-stars;
-  float star=max(sparkle(d,4.,0.),max(sparkle(d-vec2(8.,8.),2.,.85),sparkle(d+vec2(9.,7.),2.,1.6)));
-  if(star>0.){tint=mix(ink,gold,star);alpha=.64+.36*star;}
- }
  color=vec4(tint,alpha);
 }`;
 
 export default function TitleCardEffects() {
+ const tearRef=useRef<HTMLCanvasElement>(null);
  const layer=useRef<HTMLDivElement>(null),canvasRef=useRef<HTMLCanvasElement>(null);
  useEffect(()=>{
   const surface=layer.current?.parentElement,canvas=canvasRef.current;
@@ -102,10 +90,12 @@ export default function TitleCardEffects() {
   const buffer=gl.createBuffer();if(!buffer){gl.deleteProgram(program);return;}
   gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
   gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.useProgram(program);
-  const locations=Object.fromEntries(["resolution","time","trail[0]","rings[0]","skyColors[0]","header","stars"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const locations=Object.fromEntries(["resolution","time","trail[0]","rings[0]","skyColors[0]","header"].map(name=>[name,gl.getUniformLocation(program,name)]));
+  const tear=tearRef.current ? skyTear(tearRef.current) : undefined;
   const hero=surface.closest("#top");
   const syncPalette=()=>{
    const css=getComputedStyle(surface);
+   tear?.palette(css);
    const fallback=[[45,127,211],[95,164,232],[169,207,243],[233,244,253]];
    const colors=fallback.flatMap((rgb,i)=>{
     const channels=css.getPropertyValue(`--sky-color-${i}`).match(/[\d.]+/g)?.map(Number);
@@ -129,6 +119,7 @@ export default function TitleCardEffects() {
    // Decorative field runs at 30fps; gameplay has its own independent clock.
    if(previous&&now-previous<32){frame=requestAnimationFrame(draw);return;}
    const dt=previous?Math.min((now-previous)/1000,.06):1/30;previous=now;elapsed+=dt;
+   tear?.frame(dt,elapsed,!!pointer);
    trails.forEach(p=>stepPixelWake(p,dt));
    if(pointer){
     const oldX=headX,oldY=headY;
@@ -151,7 +142,7 @@ export default function TitleCardEffects() {
    const next=allowed();canvas.dataset.running=String(next);if(next===running)return;
    running=next;previous=0;
    if(next){layer.current?.setAttribute("data-lit","true");frame=requestAnimationFrame(draw);}
-   else{cancelAnimationFrame(frame);frame=0;pointer=null;initialized=false;trails.length=0;rings.length=0;layer.current?.removeAttribute("data-lit");}
+   else{tear?.reset();cancelAnimationFrame(frame);frame=0;pointer=null;initialized=false;trails.length=0;rings.length=0;layer.current?.removeAttribute("data-lit");}
   };
   const resize=()=>{
    // Roughly 3 CSS pixels per cell, with a hard raster-size ceiling on phones.
@@ -159,15 +150,10 @@ export default function TitleCardEffects() {
    canvas.width=Math.max(1,Math.ceil(surface.clientWidth/scale));canvas.height=Math.max(1,Math.ceil(surface.clientHeight/scale));
    gl.viewport(0,0,canvas.width,canvas.height);
    const rect=canvas.getBoundingClientRect();
-   const sx=canvas.width/Math.max(1,rect.width),sy=canvas.height/Math.max(1,rect.height);
+   const sy=canvas.height/Math.max(1,rect.height);
    const header=surface.querySelector("header")?.getBoundingClientRect();
    gl.uniform1f(locations.header,header ? (header.bottom-rect.top)*sy : 0);
-   const name=surface.querySelector("h1 bdi")?.getBoundingClientRect();
-   const column=surface.querySelector(".hero-profile-main")?.getBoundingClientRect();
-   // Measure the actual font and leave room for both satellite stars.
-   if(name&&column&&(column.right-name.right)*sx>24){
-    gl.uniform2f(locations.stars,((name.right+column.right)/2-rect.left)*sx,(rect.bottom-name.bottom)*sy);
-   }else gl.uniform2f(locations.stars,-1,0);
+   tear?.layout(surface,rect);
   };
   const local=(event:PointerEvent)=>{
    const rect=canvas.getBoundingClientRect();
@@ -175,11 +161,11 @@ export default function TitleCardEffects() {
    return {x:(event.clientX-rect.left-rect.width/2)/unit,y:(rect.top+rect.height/2-event.clientY)/unit};
   };
   const move=(event:PointerEvent)=>{
-   if(!allowed()||event.pointerType==="touch")return;pointer=local(event);
+   if(!allowed()||event.pointerType==="touch")return;tear?.point(event);pointer=local(event);
    if(!initialized){headX=pointer.x;headY=pointer.y;initialized=true;}
   };
   const leave=()=>{pointer=null;initialized=false;};
-  const click=(event:PointerEvent)=>{if(!allowed())return;rings.push({...local(event),age:0});if(rings.length>3)rings.shift();};
+  const click=(event:PointerEvent)=>{if(!allowed())return;tear?.point(event);rings.push({...local(event),age:0});if(rings.length>3)rings.shift();};
   const contextLost=(event:Event)=>{event.preventDefault();lost=true;sync();};
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(surface);
   surface.querySelectorAll('header,h1 bdi').forEach(node=>resizeObserver.observe(node));
@@ -193,8 +179,8 @@ export default function TitleCardEffects() {
    cancelAnimationFrame(frame);resizeObserver.disconnect();document.fonts.removeEventListener('loadingdone',resize);intersection.disconnect();preferences.disconnect();gameplay.disconnect();paletteObserver.disconnect();
    surface.removeEventListener("pointermove",move);surface.removeEventListener("pointerleave",leave);surface.removeEventListener("pointercancel",leave);surface.removeEventListener("pointerdown",click);
    canvas.removeEventListener("webglcontextlost",contextLost);motion.removeEventListener("change",sync);document.removeEventListener("visibilitychange",sync);
-   gl.deleteBuffer(buffer);gl.deleteProgram(program);
+   tear?.dispose();gl.deleteBuffer(buffer);gl.deleteProgram(program);
   };
  },[]);
- return <div ref={layer} className={styles.lightLayer} aria-hidden="true"><canvas ref={canvasRef} className={styles.fieldCanvas}/></div>;
+ return <div ref={layer} className={styles.lightLayer} aria-hidden="true"><canvas ref={canvasRef} className={styles.fieldCanvas}/><canvas ref={tearRef} width={160} height={144} className={styles.skyTear}/></div>;
 }

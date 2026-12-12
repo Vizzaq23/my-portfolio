@@ -12,6 +12,23 @@ export default function RetroOverworld() {
     const root = landscape.current;
     const scene = root?.closest<HTMLElement>('[aria-label="Original Mario level"]');
     if (!root || !scene) return;
+    // Keep the foundation behind the grove while the roof follows the card.
+    const card = root.closest("#top")?.querySelector(".hero-copy");
+    const tower = root.querySelector<SVGForeignObjectElement>("foreignObject");
+    const placeTower = () => {
+      const scale = root.getScreenCTM()?.d;
+      if (!card || !tower || !scale) return;
+      const box = card.getBoundingClientRect();
+      const y = (box.bottom + box.height * .1 - root.getBoundingClientRect().top) / scale;
+      tower.setAttribute("y", String(y));
+      tower.setAttribute("height", String(Math.max(1, 88 - y)));
+    };
+    const layout = new ResizeObserver(placeTower);
+    if (card) layout.observe(card);
+    layout.observe(root);
+    layout.observe(scene);
+    window.addEventListener("resize", placeTower);
+    placeTower();
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let visible = false;
     let enabled = false;
@@ -43,6 +60,7 @@ export default function RetroOverworld() {
     preference.addEventListener("change", sync);
     return () => {
       cancelAnimationFrame(frame);
+      layout.disconnect(); window.removeEventListener("resize", placeTower);
       intersection.disconnect(); settings.disconnect();
       window.removeEventListener("scroll", schedule); scene.removeEventListener("scroll", schedule);
       window.removeEventListener("resize", schedule);
@@ -58,10 +76,10 @@ export default function RetroOverworld() {
           <image href="/worlds/home-magicpixel/village-detail.png" width="256" height="256" />
         </svg>        <image href="/worlds/home-magicpixel/hills-distance.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
       </g>
+      <foreignObject className={styles.towerPlacement} x="695" y="-92" width="90" height="180" overflow="visible">
+        <ClockTower />
+      </foreignObject>
       <g className={styles.ridge}>
-        <foreignObject className={styles.towerPlacement} x="695" y="-92" width="90" height="180" overflow="visible">
-          <ClockTower />
-        </foreignObject>
         <image href="/worlds/home-magicpixel/hills-near.png" x="-120" y="25" width="1200" height="245" preserveAspectRatio="none" />
       </g>
       <g className={styles.woodland}>
