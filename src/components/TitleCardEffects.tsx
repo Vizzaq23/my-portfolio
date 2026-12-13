@@ -153,7 +153,7 @@ export default function TitleCardEffects() {
    const sy=canvas.height/Math.max(1,rect.height);
    const header=surface.querySelector("header")?.getBoundingClientRect();
    gl.uniform1f(locations.header,header ? (header.bottom-rect.top)*sy : 0);
-   tear?.layout(surface,rect);
+   tear?.layout(rect);
   };
   const local=(event:PointerEvent)=>{
    const rect=canvas.getBoundingClientRect();
@@ -168,7 +168,7 @@ export default function TitleCardEffects() {
   const click=(event:PointerEvent)=>{if(!allowed())return;tear?.point(event);rings.push({...local(event),age:0});if(rings.length>3)rings.shift();};
   const contextLost=(event:Event)=>{event.preventDefault();lost=true;sync();};
   const resizeObserver=new ResizeObserver(resize);resizeObserver.observe(surface);
-  surface.querySelectorAll('header,h1 bdi').forEach(node=>resizeObserver.observe(node));
+  surface.querySelectorAll('header').forEach(node=>resizeObserver.observe(node));
   document.fonts.addEventListener('loadingdone',resize);
   const intersection=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});intersection.observe(surface);
   const preferences=new MutationObserver(sync);preferences.observe(document.documentElement,{attributes:true,attributeFilter:["data-portfolio-walking","data-scenery-paused"]});

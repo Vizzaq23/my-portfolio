@@ -2,11 +2,23 @@
 .surface > :not(.lightLayer) { position:relative; z-index:1; }
 .surface > .lightLayer { position:absolute; inset:0; z-index:0; overflow:hidden; pointer-events:none; border-radius:inherit; opacity:0; transition:opacity 180ms ease; }
 .surface > .lightLayer[data-lit] { opacity:1; }
-.skyTear { position:absolute; inset:0; height:100%; width:100%; image-rendering:pixelated; }
+.skyTear { opacity:.82; position:absolute; inset:0; height:100%; width:100%; image-rendering:pixelated; }
 @media(prefers-reduced-motion:reduce) {
   .surface > .lightLayer { opacity:1; transition:none; }
   .fieldCanvas, .skyTear { visibility:hidden; }
 }
+/* Follow the ink and transparent logo edges while the sky passes underneath. */
+.surface:has(.skyTear[data-torn]) :is(.identity,.profile,.toolkit button) {
+  text-shadow:0 0 2px #fff5de, 0 0 3px #fff5de, 0 0 5px #fff5de;
+}
+.surface:has(.skyTear[data-torn]) .identity h1 {
+  -webkit-text-stroke: .055em #fff5de;
+  paint-order: stroke fill;
+}
+.surface:has(.skyTear[data-torn]) :is(.identity,.profile) :is(svg,img) {
+  filter:drop-shadow(0 0 1px #fff5de) drop-shadow(0 0 2px #fff5de);
+}
+.surface .impact strong span, .surface :global(.dev-button) { text-shadow:none; }
 .fieldCanvas { opacity:.38; display:block; width:100%; height:100%; image-rendering:pixelated; }
 .skills { display:block; }
 .skillRow { display:flex; flex-wrap:wrap; column-gap:12px; row-gap:2px; }
