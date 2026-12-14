@@ -6,14 +6,19 @@
 .actor[data-facing="-1"] { --facing: -1; }
 .dock { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); pointer-events: auto; padding: 10px 14px; color: #fff5d4; background: #102b3bf5; border: 2px solid #f5ce65; border-radius: 8px; box-shadow: 0 5px 0 #071b28; font: 13px/1.5 var(--font-body),sans-serif; }
 .toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.toolbar label { display: flex; gap: 6px; align-items: center; }
-.dock button,.dock select { min-height: 36px; border: 1px solid #839eac; border-radius: 3px; background: #1e4053; color: #fff5d4; padding: 4px 9px; }
-.dock button:focus-visible,.dock select:focus-visible { outline: 3px solid #f5ce65; outline-offset: 3px; }
+.world:focus-visible .dock { outline: 2px solid #fff5d4; outline-offset: 3px; }
+@media (max-height: 550px) {
+  .dock { max-height: 48dvh; overflow-y:auto; overscroll-behavior:contain; }
+  .toolbar { gap: 4px; }
+  .toolbar strong { display:none; }
+}
+.dock button { min-height: 44px; border: 1px solid #839eac; border-radius: 3px; background: #1e4053; color: #fff5d4; padding: 4px 9px; }
+.dock button:focus-visible { outline: 3px solid #f5ce65; outline-offset: 3px; }
 .dock p { margin: 7px 0 0; font-size: 12px; }
 .status:empty { display: none; }
 .status { display: block; color: #f5ce65; margin-top: 5px; }
-.touch { display: none; gap: 10px; margin-top: 8px; }
-.touch button { touch-action: none; min-width: 48px; min-height: 44px; }
+.touch { display: none; gap: 5px; justify-content: space-between; flex-wrap: wrap; margin-top: 8px; }
+.touch button { touch-action: none; min-width: 44px; padding: 4px 6px; min-height: 44px; }
 :global(body):has(.world) :global([data-walk-broken]),
 :global(body):has(.world) :global([data-walk-broken] *) { visibility: hidden !important; pointer-events: none !important; }
 :global(body):has(.world) :global(main [aria-hidden="true"]),

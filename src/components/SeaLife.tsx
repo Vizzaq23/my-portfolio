@@ -1,5 +1,7 @@
 "use client";
 
+import { ambientMotion, watchMapMotion } from "@/lib/map-motion";
+
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import styles from "./sea-life.module.css";
 
@@ -69,18 +71,14 @@ export default function SeaLife() {
     function sync() {
       clearTimeout(timer);
       setEvent(null);
-      if (visible && !document.hidden && !reduced.matches && document.documentElement.dataset.sceneryPaused !== "true")
+      if (visible && ambientMotion(reduced))
         timer = window.setTimeout(spawn, 950);
     }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     observer.observe(svg);
-    const prefs = new MutationObserver(sync);
-    prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-scenery-paused"]});
-    reduced.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
+    const unwatch=watchMapMotion(reduced, sync);
     return () => {
-      clearTimeout(timer); observer.disconnect(); prefs.disconnect();
-      reduced.removeEventListener("change",sync); document.removeEventListener("visibilitychange",sync);
+      clearTimeout(timer); observer.disconnect(); unwatch();
     };
   }, []);
   return <g ref={root} pointerEvents="none">{event &&

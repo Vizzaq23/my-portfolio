@@ -4,7 +4,9 @@ export type ContentSurface = Surface & { kind: 'letter' | 'card' | 'scenery'; el
 const solids = '.level-pipe,.world-block,.level-staircase > div,.level-castle,[data-walk-surface="solid"]';
 const cards = 'article,figure,.hero-proof,[data-arcade-hover],dl > div,.about-profile-panel,.profile-career-panel,.contact-vault-panel,.project-map-artboard,.experience-record,[id^="project-panel-"],button,summary';
 const scenery = '.platform-pixel-tile,.level-ground,.world-cloud,.about-garden-island,.experience-airship-art,.about-ground-strip,.retro-sky-ledge,[data-walk-surface]';
-const excluded = '[hidden],.sr-only,[data-walk-surface="none"],[data-walk-broken],dialog,[role="dialog"],script,style,svg,canvas,textarea,input,select';
+// A closed details panel can still report bounds for its children. Neither
+// hidden controls nor the controls for the original level are game pieces.
+const excluded = '[hidden],[inert],.sr-only,#hero-game-controls,details:not([open]) > :not(summary),[data-walk-surface="none"],[data-walk-broken],dialog,[role="dialog"],script,style,svg,canvas,textarea,input,select';
 
 /** Pick an individual letter first; a card only when no letter is in reach. */
 export function smashTarget(s: Walker, targets: ContentSurface[], facing: number) {
@@ -21,10 +23,13 @@ export class PortfolioContent {
   private text = new WeakMap<Text,{value:string;parts:{id:number;range:Range;glyph:string}[]}>();
   private broken = new Set<number>();
   private hiddenCards = new Set<HTMLElement>();
-  private highlight = new Highlight();
-  private segmenter = new Intl.Segmenter(undefined,{granularity:'grapheme'});
+  private highlight = typeof Highlight === 'function' && typeof CSS !== 'undefined' && CSS.highlights
+    ? new Highlight() : null;
+  private segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter(undefined,{granularity:'grapheme'}) : null;
   private main: Element;
-  constructor(main: Element) { this.main=main; CSS.highlights.set('portfolio-break',this.highlight); }
+  constructor(main: Element) { this.main=main; if(this.highlight) CSS.highlights.set('portfolio-break',this.highlight); }
+
+  get supportsLetters() { return Boolean(this.highlight && this.segmenter); }
 
   measure(width: number): ContentSurface[] {
     const result: ContentSurface[] = [];
@@ -40,6 +45,8 @@ export class PortfolioContent {
       const r=el.getBoundingClientRect();
       result.push({id,left:r.left+scrollX,right:r.right+scrollX,top:r.top+scrollY,bottom:r.bottom+scrollY,solid:el.matches(solids),element:el,kind:el.matches(solids)||el.matches(scenery)?'scenery':'card'});
     }
+    // Keep the page readable and the other platforms playable on older engines.
+    if (!this.highlight || !this.segmenter) return result;
     const walker=document.createTreeWalker(this.main,NodeFilter.SHOW_TEXT);
     let node: Node | null;
     while((node=walker.nextNode())) {
@@ -71,14 +78,17 @@ export class PortfolioContent {
   break(target: ContentSurface) {
     if(target.kind==='scenery' || this.broken.has(target.id)) return false;
     this.broken.add(target.id);
-    if(target.range) this.highlight.add(target.range);
+    if(target.range) this.highlight?.add(target.range);
     else {target.element.dataset.walkBroken='true';this.hiddenCards.add(target.element);}
     return true;
   }
   restore() {
-    this.broken.clear();this.highlight.clear();
+    this.broken.clear();this.highlight?.clear();
     for(const el of this.hiddenCards) delete el.dataset.walkBroken;
     this.hiddenCards.clear();
   }
-  destroy(){this.restore();CSS.highlights.delete('portfolio-break');}
+  destroy(){
+    this.restore();
+    if(this.highlight && CSS.highlights.get('portfolio-break') === this.highlight) CSS.highlights.delete('portfolio-break');
+  }
 }

@@ -12,6 +12,50 @@
 .world.world { padding-top:0; }
 .world .viewport { width:100%; min-height:100svh; padding-top:160px; }
 .world.world > .chartHeader { position:absolute; top:90px; left:0; z-index:6; pointer-events:none; }
+/* The starting boat sits 22% of the chart width below its top edge. On a
+   short laptop, give up empty water before covering the boat with the dock. */
+@media (min-width: 521px) {
+  .castleScene .world .viewport { padding-top: 0; }
+  .castleScene .viewport .surface {
+    --harbor-depth: max(318px, 22vw);
+    margin-top: clamp(62px, calc(100svh - var(--harbor-depth) - 142px), max(304px, 10% + 160px));
+  }
+}
+@media (min-width: 521px) and (max-width: 780px) {
+  .castleScene .viewport .surface { --harbor-depth: 244px; }
+}
+/* Leave room for the project shortcuts below the starting harbor on phones.
+   Wide view stays distinct from Close-up, including at 320px. */
+@media (max-width: 520px) {
+  .castleScene .world .viewport {
+    --phone-chart-width: clamp(780px,245vw,1100px);
+    padding-top: clamp(20px,calc(40svh - 160px),100px);
+  }
+  .castleScene .viewport .surface { min-width:clamp(640px,200vw,780px); }
+}
+@media (max-height: 510px) and (max-width: 980px) {
+  .castleScene .world .viewport {
+    --phone-chart-width: min(clamp(760px,116vw,965px), calc(280svh - 105px));
+    padding-top: 0;
+  }
+  .castleScene .viewport .surface {
+    width: auto;
+    min-width: clamp(630px,75vw,780px);
+    margin-top: clamp(73px,calc(55svh - 112px),145px);
+  }
+  .castleScene .titleFace { font-size: 12px; }
+  .castleScene .attachedSign { min-height: 44px; }
+}
+@media (max-height: 565px) {
+  /* Keep the chart's accessible name while giving the first island the space. */
+  .castleScene .world > .chartHeader {
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
 .surface :global(.project-level-art) { object-fit:fill; }
 .canvas,.terrainArt { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .world:has(.canvas:not([hidden])) [data-shadow-fallback] { display:none; }
@@ -38,6 +82,18 @@
 }
 .chartHeader { position:absolute; z-index:6; top:2.5%; left:calc((100% - var(--map-width)) / 2 + 2%); width:calc(var(--map-width) * .30); color:#fff7db; pointer-events:none; text-shadow:0 2px 2px #0a2a3f; }
 .chartHeader h2 { margin:3px 0 4px; font:750 clamp(24px,2.65vw,40px)/1.04 var(--font-body),sans-serif; letter-spacing:-.04em; }
+.skipToList {
+  position: fixed;
+  inset: 76px auto auto 14px;
+  z-index: 110;
+  padding: 12px 16px;
+  background: #fff3d9;
+  color: #0a1a4a;
+  font-weight: 700;
+  transform: translateY(calc(-100% - 90px));
+  pointer-events: none;
+}
+.skipToList:focus { transform: none; pointer-events: auto; outline: 3px solid #1446a0; }
 .projectRail {
   width: 100%;
   min-width: 0;
@@ -81,6 +137,16 @@
 }
 .projectRail a:focus-visible { outline: 2px solid #f2dba5; outline-offset: -3px; }
 .projectRail img { object-fit: contain; image-rendering: pixelated; }
+.projectRail small {
+  display: block;
+  margin-top: 2px;
+  color: #a9dff5;
+  font: 520 12px/1.25 var(--font-body), sans-serif;
+}
+@media (max-width: 480px) {
+  .projectRail a { padding-inline: 7px; gap: 6px; }
+  .projectRail img { width: 24px; height: 24px; }
+}
 .hint { max-width:29ch; font:520 clamp(12px,1.05vw,15px)/1.36 var(--font-body),sans-serif; }
 .hint small { display:none; }
 .mixer {display:flex;align-items:center;gap:18px}
@@ -95,29 +161,36 @@
 .attachedSign {
   position:absolute;left:50%;bottom:100%;width:max-content;max-width:155%;min-height:50px;
   display:grid;place-items:center;transform:translateX(-50%);pointer-events:none;opacity:0;visibility:hidden;
-  perspective:450px;text-align:center;padding:4px 2px;isolation:isolate;
+  text-align:center;padding:4px 2px;isolation:isolate;
 }
-.titleFloat{display:block;transform-style:preserve-3d}
-.titleText{position:relative;display:block;font:400 clamp(14px,1.3cqw,20px)/1.5 var(--font-pixel),monospace;
+.titleFace{display:block;font:400 clamp(14px,1.3cqw,20px)/1.5 var(--font-pixel),monospace;
   color:#e0f7ff;letter-spacing:-.055em;white-space:nowrap;
   text-shadow:-2px 0 #0a1a4a,2px 0 #0a1a4a,0 -2px #0a1a4a,0 2px #0a1a4a,2px 3px #1446a0,3px 4px #0a1a4a;
-  transform-style:preserve-3d;
 }
-.titleFace,.titleBack{display:block;backface-visibility:hidden}
-.titleBack{position:absolute;inset:0;transform:rotateY(180deg)}
 .attachedSign::after{content:"";position:absolute;bottom:0;left:calc(50% - 3px);width:5px;height:5px;background:#7fd4f5;transform:rotate(45deg);box-shadow:1px 1px #0a1a4a}
-.destination[data-boat-near="true"] .titleText,.destination:hover .titleText,.destination:focus-visible .titleText{color:#f2dba5}
-.destination:focus-visible .titleText{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
- .destination:is([data-boat-near="true"],:hover,:focus-visible) {z-index:6}
-.destination:is([data-boat-near="true"],:hover,:focus-visible) .attachedSign{opacity:1;visibility:visible;pointer-events:auto}
+.destination:is([data-boat-near="true"],:hover,:focus-visible) .titleFace{color:#f2dba5}
+.destination:focus-visible .titleFace{text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:2px}
+.destination:is([data-boat-near="true"],:hover,:focus-visible) {z-index:6}
+.destination:is([data-boat-near="true"]:not([data-island-cropped]),:hover,:focus-visible) .attachedSign{opacity:1;visibility:visible;pointer-events:auto}
+.destination:focus-visible .attachedSign { transition-property: none; }
+/* The northernmost island has no more ocean to scroll into view above it. */
+@media (max-height: 360px) {
+  .castleScene .destination[data-island="sunny-hq"]:focus-visible .attachedSign {
+    top: 100%;
+    bottom: auto;
+    min-height: 34px;
+  }
+  .castleScene .destination[data-island="sunny-hq"]:focus-visible .attachedSign::after { top: 0; bottom: auto; }
+}
 @media(prefers-reduced-motion:no-preference){
   .attachedSign{transition:opacity .3s ease,visibility .3s}
-  .titleFloat{animation:titleHover 5.8s ease-in-out infinite;animation-delay:var(--title-delay,0s)}
-  .titleText{animation:titleSpin 18s linear infinite;animation-delay:var(--title-delay,0s)}
-  .destination:not([data-boat-near="true"]):not(:hover):not(:focus-visible) :is(.titleFloat,.titleText),
-  :global([data-world-active="false"]) :is(.titleFloat,.titleText),:global([data-scenery-paused="true"]) :is(.titleFloat,.titleText){animation-play-state:paused}
+  /* Float nearby names without turning the letters edge-on. Keep targets still during selection. */
+  .destination:where([data-boat-near="true"]:not([data-island-cropped],:hover,:focus-visible)) .titleFace {
+    animation: titleHover 5.8s ease-in-out var(--title-delay,0s) infinite;
+  }
+  :global([data-world-active="false"]) .titleFace,
+  :global([data-scenery-paused="true"]) .titleFace { animation-play-state:paused; }
   @keyframes titleHover{0%,100%{transform:translateY(-4px)}50%{transform:translateY(-14px)}}
-  @keyframes titleSpin{0%{transform:rotateY(0deg)}100%{transform:rotateY(360deg)}}
 }
 .dockSign {
   --sign:#f2dba5;

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import localFont from "next/font/local";
 import "./globals.css";
@@ -16,6 +15,7 @@ import "./one-piece-secrets.css";
 import "./typography.css";
 import "./glass-cards.css";
 import "./component-enhancements.css";
+import SceneryToggle, { SceneryProvider } from "@/components/SceneryToggle";
 import NavBar from "@/components/NavBar";
 import PageContent from "@/components/PageContent";
 import JsonLd from "@/components/JsonLd";
@@ -38,7 +38,7 @@ const pixelFont = localFont({
 const siteUrl = getSiteUrl();
 
 export const metadata: Metadata = {
-  ...(siteUrl ? { metadataBase: new URL(siteUrl) } : {}),
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Quintin Vizza — Software Engineer",
     template: "%s · Quintin Vizza",
@@ -58,7 +58,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     locale: "en_US",
-    ...(siteUrl ? { url: siteUrl } : {}),
+    url: siteUrl,
     siteName: "Quintin Vizza",
     title: "Quintin Vizza — Software Engineer",
     description:
@@ -85,6 +85,10 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        {/* Apply the tab preference before any scenery can start, even on a deep link. */}
+        <script dangerouslySetInnerHTML={{ __html: `(function(){var pause=matchMedia("(prefers-reduced-motion: reduce)").matches;try{pause=pause||sessionStorage.getItem("portfolio-scenery-paused")==="true"}catch{}document.documentElement.dataset.sceneryPaused=String(pause)})()` }} />
+      </head>
       <body
         className={`${bodyFont.variable} ${pixelFont.variable} font-sans bg-gray-50 text-ink antialiased`}
       >
@@ -95,6 +99,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         >
           Skip to main content
         </a>
+        <SceneryProvider>
         <NavBar />
         <PageContent>{children}</PageContent>
 
@@ -102,9 +107,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div>
             <p>© {new Date().getFullYear()} Quintin Vizza</p>
             <p>Built with Next.js & TypeScript. Inspired by the games I love.</p>
-            <Link href="/#top" className="no-underline">Back to top <span aria-hidden="true">↑</span></Link>
+            <SceneryToggle />
+            <a href="#main-content" className="no-underline">Back to top <span aria-hidden="true">↑</span></a>
           </div>
         </footer>
+        </SceneryProvider>
         <Analytics />
       </body>
     </html>

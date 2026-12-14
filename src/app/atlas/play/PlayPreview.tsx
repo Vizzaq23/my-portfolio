@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import * as Dialog from '@radix-ui/react-dialog';
-import { motion, useReducedMotion } from 'motion/react';
+import { useScenery } from "@/components/SceneryToggle";
+import { motion } from 'motion/react';
 import { Settings2, X, RotateCcw, Sun, Moon, Sunrise, Sunset, Clock3 } from 'lucide-react';
 import styles from './play.module.css';
 import CartridgeStart from './CartridgeStart';
@@ -20,9 +21,8 @@ const moods = [
 export default function PlayPreview() {
   const frame = useRef<HTMLIFrameElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const reduced = useReducedMotion();
+  const { reduced, paused, toggle } = useScenery();
   const [mode, setMode] = useState('live');
-  const [paused, setPaused] = useState(false);
   const [open, setOpen] = useState(false);
   const [phase, setPhase] = useState('loading');
   const [signal, setSignal] = useState(false);
@@ -45,7 +45,6 @@ export default function PlayPreview() {
     covered.forEach(element => { element.inert = true; });
     return () => covered.forEach((element, index) => { element.inert = previous[index]; });
   }, []);
-  useEffect(() => { setPaused(Boolean(reduced)); }, [reduced]);
   useEffect(() => {
     const update = () => send({ type: 'scene-settings', mode, paused });
     update();
@@ -65,11 +64,11 @@ export default function PlayPreview() {
       <h1>Quintin Vizza.</h1>
       <p className={styles.summary}>Software engineer building products,<br />interactive systems, and physical experiences.</p>
       <div className={styles.entryActions}>
-        <Link className={styles.projects} href="/#projects">View projects <span aria-hidden>↗</span></Link>
+        <Link className={styles.projects} href="/castle">View projects <span aria-hidden>↗</span></Link>
         <button className={styles.explore} disabled={phase === 'loading'} onClick={() => send({type: 'replay-intro'})}>Explore the room <span>Full intro · optional</span></button>
       </div>
       <span className={styles.signal} role="status">{signal ? 'Signal found. Stay curious.' : ''}</span>
-    </section> : <Link className={styles.directProjects} href="/#projects">View projects ↗</Link>}
+    </section> : phase !== 'explore' && <Link className={styles.directProjects} href="/castle">View projects ↗</Link>}
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
         <button ref={trigger} className={styles.trigger}><Settings2 size={16} aria-hidden /> Atmosphere</button>
@@ -86,7 +85,7 @@ export default function PlayPreview() {
             <fieldset className={styles.fieldset}><legend>Light</legend><div className={styles.moods}>
               {moods.map(({ id, label, icon: Icon }) => <button key={id} aria-pressed={mode === id} className={styles.mood} onClick={() => setMode(id)}><Icon size={21} aria-hidden /><span>{label}</span></button>)}
             </div></fieldset>
-            <label className={styles.pause}><span><strong>Pause ambient motion</strong><small>Still water, leaves, and lighthouse beam.</small></span><input type="checkbox" checked={paused} onChange={e => setPaused(e.target.checked)} /></label>
+            <label className={styles.pause}><span><strong>Pause ambient motion</strong><small>Still water, leaves, and lighthouse beam.</small></span><input type="checkbox" checked={paused} disabled={reduced} onChange={toggle} /></label>
             <div className={styles.footer}><button className={styles.replay} onClick={() => { send({ type: 'replay-intro' }); setOpen(false); }}><RotateCcw size={15} aria-hidden /> Replay intro</button><Dialog.Close asChild><button className={styles.return}>Done</button></Dialog.Close></div>
           </motion.section>
         </Dialog.Content>

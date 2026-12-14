@@ -1,3 +1,4 @@
+import { pageMetadata } from "@/lib/page-metadata";
 import HeroClouds from "@/components/HeroClouds";
 import HomeDaylight from "@/components/HomeDaylight";
 import PlayableHero from "@/components/PlayableHero";
@@ -7,6 +8,12 @@ import RetroSky from "@/components/RetroSky";
 
 import styles from "./home-refresh.module.css";
 
+export const metadata = pageMetadata(
+  "/",
+  "Quintin Vizza — Software Engineer",
+  "I build full-stack tools, interactive games and software that connects to hardware. Explore my One Piece card tracker, team pinball machine and other projects.",
+  "home",
+);
 
 export default function Home() {
   return (

@@ -2,12 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { HeldActions } from "@/lib/held-actions";
 import { PlayerSprite } from "./HeroIdleSprite";
 import { jumpWalker, stepWalker, type Walker } from "@/lib/portfolio-physics";
 import { PortfolioContent, smashTarget, type ContentSurface } from "@/lib/portfolio-content";
 import styles from "./portfolio-walk.module.css";
 
-const sections = [['top','Hero'],['projects','Projects'],['about','About'],['experience','Experience'],['contact','Contact']];
+const jumpCodes = new Set(['Space','ArrowUp','KeyW']);
 const keys = new Set(['ArrowLeft','ArrowRight','KeyA','KeyD','Space','ArrowUp','KeyW','ArrowDown','KeyS','KeyR','KeyX']);
 
 /** An opt-in document-coordinate layer. It never intercepts clicks on the portfolio. */
@@ -15,22 +16,26 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
   const root = useRef<HTMLDivElement>(null);
   const sprite = useRef<HTMLDivElement>(null);
   const lines = useRef<HTMLCanvasElement>(null);
-  const input = useRef(new Set<string>());
+  const input = useRef(new HeldActions());
+  const press = useRef<(code: string, source: string) => void>(() => {});
+  const release = useRef<(source: string) => void>(() => {});
+  const refresh = useRef<() => void>(() => {});
   const pausedRef = useRef(false);
   const showRef = useRef(false);
-  const travelRef = useRef<(id: string) => void>(() => {});
+  const travelRef = useRef<() => void>(() => {});
   const restoreRef = useRef<() => void>(() => {});
   const [broken, setBroken] = useState(0);
   const [paused, setPaused] = useState(false);
   const [show, setShow] = useState(false);
   const [count, setCount] = useState(0);
-  const [checkpoint, setCheckpoint] = useState('top');
+  const [letters, setLetters] = useState(true);
 
-  const pause = (value: boolean) => {
+  const pause = (value: boolean, focusWorld = true) => {
     pausedRef.current = value;
     input.current.clear();
     setPaused(value);
-    if (!value) root.current?.focus({preventScroll:true});
+    if (!value && focusWorld) root.current?.focus({preventScroll:true});
+    refresh.current();
   };
 
   useEffect(() => {
@@ -44,9 +49,10 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
     const s: Walker = {x:30,y:0,vy:0,grounded:false,jumps:0,support:null};
     let surfaces: ContentSurface[] = [];
     const content = new PortfolioContent(main);
+    setLetters(content.supportsLetters);
     const fragments: {x:number;y:number;vx:number;vy:number;life:number;glyph?:string;color:string}[] = [];
-    let facing = 1, lastSmash = 0;
-    let floor = 0, width = 0, header = 80, dockHeight = 100, currentCheckpoint = 'top';
+    let facing = 1, direction = 0, lastSmash = 0;
+    let floor = 0, width = 0, header = 80, dockHeight = 100;
     let frame = 0, previous = 0, accumulator = 0, measuredAt = -1000, dropUntil = 0, poseTime = 0;
     let lastSupport: number | null = null;
     document.documentElement.dataset.portfolioWalking = 'true';
@@ -61,19 +67,26 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
       canvas.width = innerWidth;
       canvas.height = innerHeight;
     };
-    const travel = (id: string) => {
-      currentCheckpoint = id;
-      measure();
-      const section = document.getElementById(id);
-      const target = id === 'top' ? document.querySelector('#top .level-ground') : section?.querySelector('h2');
-      const r = target?.getBoundingClientRect();
-      s.x = r ? Math.max(0,Math.min(width-28,r.left + 20)) : 30;
-      s.y = r ? r.top + scrollY : 100;
-      s.vy = 0; s.jumps = 0; s.grounded = true; s.support = null;
-      dropUntil = 0;
+    const cameraHeight = () => Math.min(innerHeight * .55, innerHeight - dockHeight - 44);
+    const travel = () => {
+      const title = content.supportsLetters ? main.querySelector('[data-walk-start]') : null;
+      const ground = main.querySelector('#top .level-ground');
+      const center = (target: Element | null) => {
+        const y = (target?.getBoundingClientRect().top ?? 0) + scrollY;
+        window.scrollTo({ top: Math.max(0, y - cameraHeight()), behavior: 'instant' });
+        measure(); // Letter geometry is limited to the visible part of the page.
+      };
+      center(title ?? ground);
+      const letter = title && surfaces.find(b => b.kind === 'letter' && title.contains(b.element));
+      if (title && !letter) center(ground);
+      const start = letter || surfaces.find(b => b.element === ground);
+      // Stand on the edge of the first intact letter, clear of the name above it.
+      s.x = Math.max(0, Math.min(width - 28, (start?.left ?? 0) + (letter ? -20 : 20)));
+      s.y = start?.top ?? 100;
+      s.vy = 0; s.jumps = 0; s.grounded = true; s.support = start?.id ?? null;
+      direction = 0; facing = 1; dropUntil = 0;
+      actor.dataset.facing = '1';
       pause(false);
-      window.scrollTo({top:Math.max(0,s.y-innerHeight*.65),behavior:'instant'});
-      measure(); // Glyphs are viewport-scoped; populate the destination before physics resumes.
     };
     const shatter = (target: ContentSurface) => {
       if(!content.break(target)) return;
@@ -88,38 +101,48 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
     };
     restoreRef.current=()=>{content.restore();fragments.length=0;setBroken(0);measure();pause(false);};
     travelRef.current = travel;
-    travel('top');
+    travel();
 
+    press.current = (code, source) => {
+      if (!heldInputs.press(source, jumpCodes.has(code) ? 'jump' : code)) return;
+      if (code === 'KeyX') {
+        const target = smashTarget(s, surfaces, facing);
+        if (target) shatter(target);
+        lastSmash = performance.now();
+      }
+      if (jumpCodes.has(code)) jumpWalker(s);
+      if (['ArrowDown','KeyS'].includes(code) && !surfaces.find(b => b.id === s.support)?.solid) {
+        dropUntil = performance.now() + 260; s.y += 2; s.vy = 90; s.grounded = false;
+      }
+      if (code === 'KeyR') travel();
+    };
+    release.current = source => {
+      if (heldInputs.release(source) === 'jump' && s.vy < 0) s.vy *= .55;
+    };
     const down = (e: KeyboardEvent) => {
       if (e.code === 'Escape') { e.preventDefault(); onExit(); return; }
-      const target = e.target as HTMLElement;
-      if (target.closest('input, textarea, select, button, a, [contenteditable="true"]')) return;
+      if (e.target !== root.current || e.metaKey || e.altKey || e.ctrlKey) return;
       if (!keys.has(e.code) || pausedRef.current) return;
       e.preventDefault();
-      if (e.repeat) return;
-      input.current.add(e.code);
-      if(e.code==='KeyX') { const target=smashTarget(s,surfaces,facing); if(target) shatter(target); lastSmash=performance.now(); }
-      if (['Space','ArrowUp','KeyW'].includes(e.code)) { s.jumps=0; jumpWalker(s); }
-      if (['ArrowDown','KeyS'].includes(e.code) && !surfaces.find(b=>b.id===s.support)?.solid) { dropUntil = performance.now()+260; s.y += 2; s.vy = 90; s.grounded = false; }
-      if (e.code === 'KeyR') travel(currentCheckpoint);
+      if (!e.repeat) press.current(e.code, e.code);
     };
-    const up = (e: KeyboardEvent) => {
-      input.current.delete(e.code);
-      if (['Space','ArrowUp','KeyW'].includes(e.code) && s.vy < 0) s.vy *= .55;
-    };
+    const up = (e: KeyboardEvent) => release.current(e.code);
     const stop = () => pause(true);
     const hidden = () => { if (document.hidden) stop(); };
     const interact = (e: Event) => {
       if (!(e.target instanceof Element) || e.target.closest('[data-portfolio-walk]')) return;
       stop();
     };
-    const resized = () => { measuredAt = -1000; stop(); };
+    const resized = () => {
+      content.restore(); fragments.length=0; setBroken(0);
+      showRef.current=false; setShow(false);
+      measuredAt = -1000; stop();
+    };
     const tick = (now: number) => {
+      frame = 0;
       const elapsed = previous ? Math.min((now-previous)/1000,.05) : 0;
       previous = now;
       if (now-measuredAt > 250) { measure(); measuredAt = now; }
-      const direction = Number(input.current.has('ArrowRight') || input.current.has('KeyD')) - Number(input.current.has('ArrowLeft') || input.current.has('KeyA'));
-      if(direction) facing=direction;
       if (!pausedRef.current) {
         if(input.current.has('KeyX') && now-lastSmash>130) {
           const target=smashTarget(s,surfaces,facing);
@@ -128,29 +151,32 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
         }
         accumulator += elapsed;
         while (accumulator >= 1/120) {
+          direction = Number(heldInputs.has('ArrowRight') || heldInputs.has('KeyD')) - Number(heldInputs.has('ArrowLeft') || heldInputs.has('KeyA'));
+          if (direction) facing = direction;
           const dropping = input.current.has('ArrowDown') || input.current.has('KeyS');
-          if (s.grounded && !dropping && ['Space','ArrowUp','KeyW'].some(key=>input.current.has(key))) jumpWalker(s);
           if(s.vy<0) {
             const head=s.y-58, nextHead=head+s.vy/120;
             const hit=surfaces.find(b=>b.kind==='letter' && s.x+28>b.left && s.x<b.right && head>=b.bottom-.5 && nextHead<=b.bottom);
             if(hit) shatter(hit);
           }
           stepWalker(s,surfaces,direction,1/120,width,floor,dropping || now<dropUntil);
+          heldInputs.advanceTaps(release.current);
           accumulator -= 1/120;
         }
         poseTime += elapsed;
         // Keep the player below the fixed navigation and above the control dock.
         const screenFeet = s.y-scrollY;
         if (screenFeet < header+100 || screenFeet > innerHeight-dockHeight-36) {
-          const target = Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,s.y-innerHeight*.55));
+          const target = Math.max(0,Math.min(document.documentElement.scrollHeight-innerHeight,s.y-cameraHeight()));
           window.scrollTo({top:motion.matches?target:scrollY+(target-scrollY)*.16,behavior:'instant'});
         }
-      } else accumulator = 0;
+      } else { accumulator = 0; direction = 0; }
       if (direction) actor.dataset.facing = direction < 0 ? '-1' : '1';
       actor.style.transform = `translate3d(${Math.round(s.x-10-scrollX)}px,${Math.round(s.y-64-scrollY)}px,0)`;
       actor.dataset.pose = !s.grounded ? '4' : direction && !pausedRef.current ? String(Math.floor(poseTime*9)%4) : '1';
       actor.dataset.x = String(Math.round(s.x)); actor.dataset.y = String(Math.round(s.y));
       actor.dataset.grounded = String(s.grounded);
+      actor.dataset.jumps = String(s.jumps);
       if (s.support !== lastSupport) {
         const support=surfaces.find(b=>b.id===s.support);
         actor.dataset.surface = support?.kind ?? (s.support===null?'air':'floor');
@@ -178,9 +204,13 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
           }
         }
       }
-      frame = requestAnimationFrame(tick);
+      if (!pausedRef.current) frame = requestAnimationFrame(tick);
     };
-    frame = requestAnimationFrame(tick);
+    refresh.current = () => {
+      previous = 0;
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    refresh.current();
     window.addEventListener('keydown',down);
     window.addEventListener('keyup',up);
     window.addEventListener('blur',stop);
@@ -190,6 +220,7 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
     document.addEventListener('focusin',interact);
     document.addEventListener('visibilitychange',hidden);
     return () => {
+      refresh.current = () => {};
       cancelAnimationFrame(frame);
       heldInputs.clear();
       content.destroy();
@@ -201,22 +232,41 @@ export default function PortfolioWalk({ onExit }: { onExit: () => void }) {
     };
   }, [onExit]);
 
-  return createPortal(<div ref={root} className={styles.world} data-portfolio-walk="" tabIndex={-1} role="group" aria-label="Explore portfolio game" aria-describedby="walk-help">
+  return createPortal(<div ref={root} className={styles.world} data-portfolio-walk="" tabIndex={-1} role="region" aria-label="Explore the home page" aria-describedby="walk-help">
     <style>{`::highlight(portfolio-break) { color: transparent; text-shadow: none; }`}</style>
     <canvas ref={lines} className={styles.lines} aria-hidden="true" />
     <div ref={sprite} className={`level-runner ${styles.actor}`} data-pose="1" data-facing="1" aria-hidden="true"><PlayerSprite /></div>
     <div className={styles.dock}>
       <div className={styles.toolbar}>
-        <strong>Explore portfolio</strong>
-        <label>Optional shortcut <select value={checkpoint} onChange={e=>{setCheckpoint(e.target.value);travelRef.current(e.target.value);}}>{sections.map(([id,name])=><option key={id} value={id}>{name}</option>)}</select></label>
+        <strong>Explore this page</strong>
+        <button onClick={() => travelRef.current()}>Reset position</button>
         <button onClick={()=>pause(!paused)}>{paused?'Resume':'Pause'}</button>
-        <button aria-pressed={show} onClick={()=>{showRef.current=!show;setShow(!show);}}>Surfaces {show?'on':'off'}</button>
+        <button aria-pressed={show} onClick={()=>{
+          showRef.current=!show;setShow(!show);
+          if(!pausedRef.current)root.current?.focus({preventScroll:true});
+          refresh.current();
+        }}>Surfaces {show?'on':'off'}</button>
         <button onClick={()=>restoreRef.current()}>Restore page</button>
         <button onClick={onExit}>Exit exploration</button>
       </div>
-      <p id="walk-help">← → / A D move · Space / ↑ jump (again in air) · X smash · ↓ drop · Esc exit · {broken} broken · {count} surfaces</p>
-      <div className={styles.touch}>
-        {[['ArrowLeft','Move left','←'],['ArrowRight','Move right','→'],['Space','Jump','Jump'],['ArrowDown','Drop through','↓'],['KeyX','Smash','Smash']].map(([code,label,text])=><button key={code} aria-label={label} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture(e.pointerId);if(pausedRef.current) pause(false);root.current?.focus({preventScroll:true});root.current?.dispatchEvent(new KeyboardEvent('keydown',{code,bubbles:true}));}} onPointerUp={()=>root.current?.dispatchEvent(new KeyboardEvent('keyup',{code,bubbles:true}))} onPointerCancel={()=>input.current.clear()} onLostPointerCapture={()=>input.current.delete(code)}>{text}</button>)}
+      <p id="walk-help">← → / A D move · Space / ↑ jump twice before landing · X smash · ↓ drop · Esc exit · {broken} broken · {count} surfaces
+        {!letters && " · Letter effects unavailable in this browser."}</p>
+      <div role="group" className={styles.touch} aria-label="Page exploration controls">
+        {[['ArrowLeft','Move left','←'],['ArrowRight','Move right','→'],['Space','Jump','Jump'],['ArrowDown','Drop through','↓'],['KeyX','Smash','Smash']].map(([code,label,text])=><button key={code} aria-label={label} onPointerDown={e=>{
+          e.preventDefault();
+          e.currentTarget.setPointerCapture(e.pointerId);
+          if(pausedRef.current) pause(false);
+          root.current?.focus({preventScroll:true});
+          press.current(code, 'pointer:' + e.pointerId);
+        }}
+        onPointerUp={e=>release.current('pointer:' + e.pointerId)}
+        onPointerCancel={e=>release.current('pointer:' + e.pointerId)}
+        onLostPointerCapture={e=>release.current('pointer:' + e.pointerId)}
+        onClick={e=>{
+          if(e.detail!==0)return;
+          if (pausedRef.current) pause(false, false);
+          input.current.tap(code, press.current);
+        }}>{text}</button>)}
       </div>
       <span className={styles.status} role="status">{paused?'Exploration paused. Browse normally or resume.':''}</span>
     </div>

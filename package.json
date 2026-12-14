@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint ."
+    "lint": "eslint . && npm run lint:vendor",
+    "lint:source": "eslint src scripts/*.mjs",
+    "lint:assets": "eslint \"scripts/*.cjs\" \"public/worlds/home-magicpixel/*.cjs\"",
+    "lint:vendor": "node scripts/check-atlas-vendor.mjs",
+    "test": "node --test src/lib/*.test.mjs",
+    "test:portfolio": "node scripts/test-portfolio.mjs",
+    "prepare:map-cards": "node scripts/prepare-map-cards.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

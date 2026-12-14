@@ -1,4 +1,5 @@
 import { useId, type CSSProperties } from "react";
+import { islandImage } from "@/lib/project-map-route";
 import styles from "./island-scene.module.css";
 import silhouettes from "../../public/worlds/archipelago/hit-shapes.json";
 
@@ -303,7 +304,7 @@ function UpgradedActivity({id}: {id:string}) {
       <g transform="translate(69 63)"><path className={styles.cardDeal} style={{animationDelay:'-2s'}} d="M0 0 3 1 1 2-2 1Z" fill="#c469cc" stroke="#f2dba5" strokeWidth=".4"/></g>
     </g>;
     case "tcg-shelf": return <g transform="translate(43 40) skewY(24)">
-      {['OP01-001','OP01-003','OP01-016'].map((card,i)=><g key={card} transform={`translate(${i*6.5} 0)`}><image href={`/worlds/archipelago/cards/${card}.png`} width="5.5" height="8" preserveAspectRatio="xMidYMid meet" style={{imageRendering:"auto"}}/><path className={styles.cardShine} style={{animationDelay:`${i*.5}s`}} d="M0 1 5.5 6.5v1L0 2Z" fill="#e0f7ff"/></g>)}
+      {['OP01-001','OP01-003','OP01-016'].map((card,i)=><g key={card} transform={`translate(${i*6.5} 0)`}><image href={`/worlds/archipelago/cards/${card}.map.webp`} width="5.5" height="8" preserveAspectRatio="xMidYMid meet" style={{imageRendering:"auto"}}/><path className={styles.cardShine} style={{animationDelay:`${i*.5}s`}} d="M0 1 5.5 6.5v1L0 2Z" fill="#e0f7ff"/></g>)}
     </g>;
     case "lavender": return <g><Butterfly/><Butterfly second/></g>;
     case "trading-agent": return <g><path className={styles.agentSignal} d="m43 44 7-3v4l-7 3z" fill="#7fd4f5" opacity=".3"/><g transform="translate(76 29)"><path className={styles.hangingLantern} d="M0 0v12m-2 0h4v3h-4z" fill="#edbd7e" stroke="#68513c" strokeWidth=".6"/></g></g>;
@@ -315,7 +316,7 @@ export default function IslandScene({id, shoreOnly=false}: {id:string; shoreOnly
   const uid = useId().replace(/:/g, "");
   const scene = id === 'gate' ? scenes[id] : scenes[id] ? {pieces:[]} as Scene : undefined;
   if (!scene) return null;
-  const src = `/worlds/archipelago/${id}.png?v=20261201-biomes`;
+  const src = islandImage(id);
   // The second half of the existing hit silhouette is the lower alpha edge,
   // ordered right to left. Reuse it so surf touches rock, never a guessed oval.
   const outline = silhouettes[id as keyof typeof silhouettes].split(",");

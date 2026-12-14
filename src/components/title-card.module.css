@@ -128,7 +128,15 @@
 .bar a:hover, .socials a:hover { text-decoration:underline; text-underline-offset:4px; }
 .bar a:focus-visible, .socials a:focus-visible { outline:2px solid currentColor; outline-offset:2px; }
 .surface svg { flex:none; }
-:global(#top) .surface .identity h1 { font-size:clamp(36px,4vw,52px); margin:3px 0 0; }
+.identity { container-type: inline-size; }
+/* Keep the seven square glyphs on their own line as text size increases. */
+:global(#top.hero-cursor-zone) .surface .identity h1 {
+  font-size: min(clamp(2.5rem, 3.8vw, 3.15rem), 12.5cqi);
+  margin:3px 0 0;
+}
+@media (min-width:768px) and (max-width:1000px) {
+  :global(#top.hero-cursor-zone) .surface .identity h1 { font-size: min(clamp(2.5rem,5vw,3.25rem), 12.5cqi); }
+}
 :global(#top) .surface .identity :global(.hero-role) { margin-top:18px; gap:1px; }
 :global(#top) .surface .identity :global(.hero-description) {
   font-size:16px;
@@ -175,6 +183,13 @@
 .employer img { flex:none; border-radius:9px; box-shadow:0 0 0 1px #0a0a1f18; }
 .employer strong { font-size:18px; font-weight:800; }
 .employer p { font-size:14px; }
+.identity :global(.hero-description) a {
+  color: #1446a0;
+  font-weight: 720;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.identity :global(.hero-description) a:is(:hover, :focus-visible) { color: #0a1a4a; }
 .profile .impact { margin-top:8px; text-wrap:pretty; }
 .impact strong {
   display:flex;
@@ -312,7 +327,7 @@
   .profile { padding:0; border:0; }
   .profile dl { gap:21px; }
   .bar p svg { width:21px; }
-  :global(#top) .surface .identity h1 { font-size:clamp(25px,8.5vw,38px); }
+  :global(#top.hero-cursor-zone) .surface .identity h1 { font-size:min(clamp(1.75rem,7.8vw,3rem), 12.5cqi); }
   :global(#top) .surface .identity :global(.hero-role) { margin-top:14px; }
   .location { font-size:13px; }
 }

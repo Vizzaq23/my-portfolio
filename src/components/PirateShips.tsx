@@ -1,5 +1,7 @@
 "use client";
 
+import { ambientMotion, watchMapMotion } from "@/lib/map-motion";
+
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import IslandShipVisits from "./IslandShipVisits";
 import { trafficClear, trafficStep, type TrafficMotion } from "@/lib/marine-traffic";
@@ -175,9 +177,7 @@ function PassingPirateShips({onVisit}:{onVisit:(id:string)=>void}) {
       delete group.dataset.pirateShip;
     }
     function sync() {
-      const active = visible && !document.hidden && !reduced.matches &&
-        document.documentElement.dataset.sceneryPaused !== "true" &&
-        document.documentElement.dataset.portfolioWalking !== "true";
+      const active = visible && ambientMotion(reduced);
       if (active === running) return;
       running = active;
       stop();
@@ -185,16 +185,11 @@ function PassingPirateShips({onVisit}:{onVisit:(id:string)=>void}) {
     }
     const observer = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync(); });
     observer.observe(svg);
-    const prefs = new MutationObserver(sync);
-    prefs.observe(document.documentElement, {attributes:true, attributeFilter:["data-scenery-paused","data-portfolio-walking"]});
-    reduced.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", sync);
+    const unwatch=watchMapMotion(reduced, sync);
     return () => {
       stop();
       observer.disconnect();
-      prefs.disconnect();
-      reduced.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", sync);
+      unwatch();
     };
   }, [onVisit]);
 

@@ -36,8 +36,8 @@
 .zoom button[aria-pressed="true"] {background:#e0f7ff;color:#0a1a4a;}
 .zoom button:focus-visible {outline:3px solid #e0f7ff;outline-offset:3px;}
 .explore.explore {width:100%;}
-.closeUp {min-width:1440px!important;}
-@media(max-width:780px){.closeUp{min-width:1100px!important}.zoom button{min-height:44px}}
+.closeUp {min-width:var(--phone-chart-width,1440px)!important;}
+@media(max-width:780px){.closeUp{min-width:var(--phone-chart-width,1100px)!important}.zoom button{min-height:44px}}
 @media(prefers-reduced-motion:no-preference) {
   .flowerStems {animation:flowerWind 3.7s ease-in-out infinite;}
   .telescope {animation:telescope 7s ease-in-out infinite;}

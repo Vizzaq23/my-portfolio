@@ -11,7 +11,7 @@ export default function PageContent({ children }: { children: ReactNode }) {
   useLayoutEffect(() => {
     if (previousPath.current === pathname) return;
     previousPath.current = pathname;
-    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (document.documentElement.dataset.sceneryPaused === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const transition = content.current?.animate([{ opacity: 0.93 }, { opacity: 1 }], {
       duration: 160,
       easing: "ease-out",

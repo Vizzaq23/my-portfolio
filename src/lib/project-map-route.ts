@@ -6,7 +6,15 @@ export type Island = (typeof chart)[number];
 export const islands = chart.filter(island => island.id !== "gate");
 export const gate = chart.find(island => island.id === "gate")!;
 export const projectLevelOrder = islands.map(island => island.id);
+// SVG, shortcut thumbnails and WebGL reflections must share one cache key.
+export const islandImage = (id: string) => `/worlds/archipelago/${id}.png?v=20261201-biomes`;
 export const dock: MapPoint = [423, 473];
+
+// In the 840-unit chart this frames TCG Shelf and the castle together.
+// Only the camera moves. The boat still leaves from its original mooring.
+export function harborCenter(viewWidth: number, boatX: number) {
+  return viewWidth <= 520 ? 678 : boatX;
+}
 
 export function islandPoint(island: Island, anchor: number[]): MapPoint {
   const [x, y, width, height] = island.box;

@@ -12,6 +12,19 @@ const compat = new FlatCompat({
 const eslintConfig = [
   ...compat.extends("next/core-web-vitals", "next/typescript"),
   {
+    files: ["scripts/*.cjs", "public/worlds/home-magicpixel/*.cjs"],
+    languageOptions: { sourceType: "commonjs" },
+    rules: {
+      "@typescript-eslint/no-require-imports": ["error", {
+        allow: [
+          "^(?:node:)?(?:fs(?:/promises)?|path|crypto)$",
+          "^sharp$",
+          "^\\./palettes\\.json$",
+        ],
+      }],
+    },
+  },
+  {
     rules: {
       "@next/next/no-img-element": "off",
       "@typescript-eslint/no-unused-vars": "off",
@@ -25,6 +38,10 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      // Pinned third-party modules. npm run lint checks their syntax and integrity separately.
+      "public/atlas/walk-preview/vendor/BufferGeometryUtils.js",
+      "public/atlas/walk-preview/vendor/GLTFLoader.js",
+      "public/atlas/walk-preview/vendor/three.module.js",
     ],
   },
 ];

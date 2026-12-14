@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { projects } from "@/data/projects";
-import { gate, islands, type Island } from "@/lib/project-map-route";
+import { projectPath, projects } from "@/data/projects";
+import { gate, harborCenter, islands, type Island } from "@/lib/project-map-route";
+import { castlePort } from "@/lib/project-sailing";
 import shapes from "../../public/worlds/archipelago/hit-shapes.json";
 import IslandScene from "./IslandScene";
 import sceneStyles from "./island-scene.module.css";
@@ -25,6 +26,7 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
   const [sound,setSound] = useState(false);
   const [music,setMusic] = useState(false);
   const [closeUp,setCloseUp] = useState(true);
+  const publicMap = Boolean(projectRail);
   const theme = useRef<HTMLAudioElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
   const audio = useRef<HTMLAudioElement>(null);
@@ -54,25 +56,19 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
     const board=el?.firstElementChild as HTMLElement | null;
     if (!el || !board) return;
     const linked=islands.find(i=>location.hash==="#project/"+i.id);
-    function focusIsland(island: Island) {
-      const [x,,w]=island.box;
-      el!.scrollLeft=board!.offsetLeft+(x+w/2)/840*board!.offsetWidth-el!.clientWidth/2;
-    }
-    if (linked) { setTarget(linked.id); focusIsland(linked); return; }
-    if (returnedId) return;
-    focusIsland(gate);
-  },[returnedId]);
+    if (linked) setTarget(linked.id);
+    else if (returnedId) return;
+    const [x,,w] = (linked ?? gate).box;
+    const center = publicMap && !linked ? harborCenter(el.clientWidth, castlePort.point[0]) : x + w / 2;
+    el.scrollLeft = board.offsetLeft + center / 840 * board.offsetWidth - el.clientWidth / 2;
+  },[returnedId,publicMap]);
 
   function visit(id:string) {
-    if(document.hidden || document.documentElement.dataset.sceneryPaused==="true") return;
+    if(document.hidden) return;
     const now=performance.now();
     if(last.current.id===id && now-last.current.time<1200) return;
     last.current={id,time:now};
     if(sound && audio.current) { audio.current.src="/worlds/level-sounds/"+id+".wav"; audio.current.volume=.36; void audio.current.play().catch(()=>{}); }
-  }
-  function travel(id:string) {
-    if(target===id) return;
-    setTarget(id);
   }
   function open(event:MouseEvent<HTMLAnchorElement>,index:number) {
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0) return;
@@ -110,10 +106,10 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
           {islands.map((island,index)=>{
             const project=projects[index];
             const style = {...position(island),"--shape":"polygon("+shapes[island.id as keyof typeof shapes]+")"} as CSSProperties;
-            return <a key={island.id} data-island={island.id} data-visited={target===island.id || undefined} href={"#project/"+project.id} aria-label={project.title}
+            return <a key={island.id} data-island={island.id} data-visited={target===island.id || undefined} href={projectRail ? projectPath(project.id) : "#project/"+project.id} aria-label={project.title}
               aria-current={target===island.id && currentIndex===index?"location":undefined}
               className={styles.destination} style={style}
-              onFocus={()=>{travel(island.id);}} onClick={event=>open(event,index)}>
+              onFocus={() => setTarget(island.id)} onClick={event=>open(event,index)}>
               <IslandScene id={island.id} shoreOnly/>
               <IslandScene id={island.id}/>
               <span className={styles.facade}/>
@@ -124,7 +120,9 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
               </svg>}
               {target===island.id && <span aria-hidden="true" className={styles.landingLight}
                 style={{left:island.door[0]*100+"%",top:island.door[1]*100+"%"}}/>}
-              <span className={styles.attachedSign} style={{"--title-delay":`${index*-.47}s`} as CSSProperties}><span className={styles.titleFloat}><span className={styles.titleText}><span className={styles.titleFace}>{island.label}</span><span className={styles.titleBack} aria-hidden="true">{island.label}</span></span></span></span>
+              <span className={styles.attachedSign} style={{"--title-delay":`${index*-.47}s`} as CSSProperties}>
+                <span data-island-label="" className={styles.titleFace}>{island.label}</span>
+              </span>
             </a>;
           })}
         </nav>
@@ -134,10 +132,10 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
             <button type="button" aria-pressed={closeUp} onClick={()=>setCloseUp(true)}>Close-up</button>
           </div>
           <div role="group" aria-label="Map audio">
-            <button type="button" aria-label="Harbor music" aria-pressed={music} onClick={()=>{if(music)theme.current?.pause();else playMusic();setMusic(!music);}}>Music {music?"on":"off"}</button>
-            <button type="button" aria-label="Map sound" aria-pressed={sound} onClick={()=>{audio.current?.pause();setSound(!sound);}}>Effects {sound?"on":"off"}</button>
+            <button type="button" aria-label="Music" aria-pressed={music} onClick={()=>{if(music)theme.current?.pause();else playMusic();setMusic(!music);}}>Music {music?"on":"off"}</button>
+            <button type="button" aria-label="Effects" aria-pressed={sound} onClick={()=>{audio.current?.pause();setSound(!sound);}}>Effects {sound?"on":"off"}</button>
           </div>
-          <p>Hold the mouse on the water to steer toward your cursor; release to slow down. WASD / arrows also sail · Space brakes · E docks. On touchscreens, use Steer and swipe the map to look around.</p>
+          <p>Hold the mouse on the water to steer. Use WASD or arrows to sail, Space to brake and E to dock. On touchscreens, use Steer and swipe to look around.</p>
         </>} onNear={id=>{if(id)visit(id);}} onDock={id=>{
           const link=viewport.current?.querySelector<HTMLAnchorElement>(`[data-island="${id}"]`);
           link?.click();

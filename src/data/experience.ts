@@ -26,12 +26,7 @@ export const experience: ExperienceItem[] = [
     date: "June 2025 – August 2025",
     location: "Remote",
     summary:
-      "Developed full-stack features for a production analytics platform, contributing across the interface, APIs, and database.",
-    bullets: [
-      { lead: "Production software for 500+ active users.", detail: "Shipped features with Next.js, React, TypeScript, Flask, and Supabase." },
-      { lead: "Analytics that made product activity visible.", detail: "Designed an admin dashboard for referrals, retention, engagement, and user growth using Supabase RPCs and SQL." },
-      { lead: "Backend development and team delivery.", detail: "Built REST APIs and data pipelines; worked with a 10+ member cross-functional team through pull requests, code reviews, and documentation." },
-    ],
+      "I worked on an analytics platform serving 500+ active users. I built React and Next.js features, REST APIs and data pipelines.",
     tags: ["Next.js", "TypeScript", "React", "Flask", "Supabase", "SQL", "REST APIs"],
     link: "https://withsentari.com/",
     linkLabel: "Company site",
@@ -43,7 +38,7 @@ export const experience: ExperienceItem[] = [
     org: "NCEES",
     date: "April 2026",
     summary:
-      "Passed the Fundamentals of Engineering exam in April 2026, demonstrating a foundation in engineering principles and problem-solving.",
+      "Passed the FE exam.",
     verifyUrl: "https://www.credly.com/badges/bab7b21d-e63a-4634-a44a-cfa8990246b3",
     verifyLabel: "Verify on Credly",
     showCredlyBadge: true,
@@ -56,6 +51,6 @@ export const experience: ExperienceItem[] = [
     date: "May 2026",
     location: "Fairfield, CT",
     summary:
-      "Graduated in May 2026 with a Bachelor of Science in Computer Engineering and a minor in Mathematics.",
+      "Graduated with a Mathematics minor and a 3.76 GPA.",
   },
 ];

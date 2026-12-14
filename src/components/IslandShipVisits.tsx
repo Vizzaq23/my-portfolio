@@ -1,9 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { ambientMotion, watchMapMotion } from "@/lib/map-motion";
 import VisitingCrew, { crews } from "./VisitingCrew";
 import { createPortal } from "react-dom";
 import { islandVisits, visitFrame, VISIT_DURATION } from "@/lib/island-visits";
+
+// Most objects stay in the same place for entire phases of a visit. Avoid
+// invalidating the SVG tree when a calculated attribute hasn't changed.
+function publish(node: Element | null, attribute: string, value: string) {
+  if (node && node.getAttribute(attribute) !== value) node.setAttribute(attribute, value);
+}
 
 export default function IslandShipVisits({ship,onComplete}:{ship:string;onComplete:()=>void}){
   const anchor=useRef<SVGGElement>(null),scene=useRef<SVGGElement>(null);
@@ -13,7 +20,12 @@ export default function IslandShipVisits({ship,onComplete}:{ship:string;onComple
     if(!host||!scene.current||!islandVisits.length)return;
     const root=scene.current,boat=root.querySelector<SVGGElement>("[data-visiting-ship]")!;
     const ferry=root.querySelector<SVGGElement>("[data-ferry]")!;
-    const crew=[...root.querySelectorAll<SVGGElement>("[data-crew]")];
+    const label = boat.querySelector("text");
+    const crew = [...root.querySelectorAll<SVGGElement>("[data-crew]")].map(node => ({
+      node,
+      poses: node.querySelectorAll("[data-crew-pose]"),
+      feet: node.querySelector("[data-feet]"),
+    }));
     function chooseVisit(){
     const bounds=host!.getBoundingClientRect();
     const ranked=[...islandVisits].sort((a,b)=>{
@@ -31,42 +43,54 @@ export default function IslandShipVisits({ship,onComplete}:{ship:string;onComple
     const readyAt=performance.now()+1000;
     let elapsed=6,last=performance.now(),frame=0,visible=false;
     const reduced=matchMedia("(prefers-reduced-motion: reduce)");
-    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;});
+    function sync(){
+      cancelAnimationFrame(frame);
+      last=performance.now();
+      if(visible && ambientMotion(reduced)) frame=requestAnimationFrame(paint);
+    }
+    const unwatch=watchMapMotion(reduced,sync);
+    const observer=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
     observer.observe(host);
     function paint(now:number){
-      const active=visible&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.sceneryPaused!=="true"&&document.documentElement.dataset.portfolioWalking!=="true";
+      if(!visible || !ambientMotion(reduced))return;
       if(!visit){
         last=now;
-        if(!active||now<readyAt){frame=requestAnimationFrame(paint);return;}
+        if(now<readyAt){frame=requestAnimationFrame(paint);return;}
         visit=chooseVisit();root.dataset.visitIsland=visit.id;
+        root.setAttribute("visibility","visible");
+      } else if (now - last < 1000 / 30 - .5) {
+        // Match the water surface on high-refresh screens.
+        frame=requestAnimationFrame(paint);
+        return;
       }
-      if(active)elapsed+=Math.min(.1,(now-last)/1000);
+      elapsed+=Math.min(.1,(now-last)/1000);
       last=now;
-      root.setAttribute("visibility",active?"visible":"hidden");
       if(elapsed>=VISIT_DURATION){onComplete();return;}
       const state=visitFrame(visit,elapsed);
-      root.dataset.visitPhase=state.phase;
-      root.dataset.visitTime=elapsed.toFixed(2);
-      root.setAttribute("opacity",String(state.opacity));
+      publish(root,"data-visit-phase",state.phase);
+      publish(root,"data-visit-time",elapsed.toFixed(2));
+      publish(root,"opacity",String(state.opacity));
       const direction=Math.sign(visit.berth[0]-visit.arrival[0])||1;
-      boat.setAttribute("transform",`translate(${state.ship.join(" ")}) scale(${elapsed<34?direction:-direction} 1)`);
-      boat.querySelector("text")?.setAttribute("transform",`scale(${elapsed<34?direction:-direction} 1)`);
-      boat.dataset.x=String(state.ship[0]);boat.dataset.y=String(state.ship[1]);
-      ferry.setAttribute("transform",`translate(${state.ferry.join(" ")})`);
-      ferry.setAttribute("visibility",state.ferryVisible?"inherit":"hidden");
-      crew.forEach((node,i)=>{
+      const facing = elapsed < 34 ? direction : -direction;
+      publish(boat,"transform",`translate(${state.ship.join(" ")}) scale(${facing} 1)`);
+      publish(label,"transform",`scale(${facing} 1)`);
+      publish(boat,"data-x",String(state.ship[0]));
+      publish(boat,"data-y",String(state.ship[1]));
+      publish(ferry,"visibility",state.ferryVisible?"inherit":"hidden");
+      if (state.ferryVisible) publish(ferry,"transform",`translate(${state.ferry.join(" ")})`);
+      crew.forEach(({node, poses, feet},i)=>{
+        publish(node,"visibility",state.crewVisible?"inherit":"hidden");
+        if (!state.crewVisible) return;
         const member=state.crew[i],step=member.walking?Math.sin(elapsed*12+i)*.65:0;
-        node.setAttribute("visibility",state.crewVisible?"inherit":"hidden");
-        node.setAttribute("transform",`translate(${member.point[0]+(i-1)*6} ${member.point[1]+step})`);
-        node.dataset.aboard=String(member.aboard);
+        publish(node,"transform",`translate(${member.point[0]+(i-1)*6} ${member.point[1]+step})`);
+        publish(node,"data-aboard",String(member.aboard));
         const pose=member.walking?Math.floor(elapsed*5+i)%2:0;
-        node.querySelectorAll("[data-crew-pose]").forEach(part=>part.setAttribute("visibility",part.getAttribute("data-crew-pose")===String(pose)?"inherit":"hidden"));
-        node.querySelector("[data-feet]")?.setAttribute("transform",`translate(${step*.5} 0)`);
+        poses.forEach(part=>publish(part,"visibility",part.getAttribute("data-crew-pose")===String(pose)?"inherit":"hidden"));
+        publish(feet,"transform",`translate(${step*.5} 0)`);
       });
       frame=requestAnimationFrame(paint);
     }
-    frame=requestAnimationFrame(paint);
-    return()=>{cancelAnimationFrame(frame);observer.disconnect();};
+    return()=>{cancelAnimationFrame(frame);observer.disconnect();unwatch();};
   },[host,onComplete,ship]);
   return <><g ref={anchor}/>{host&&createPortal(<svg viewBox="0 0 840 560" aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%",overflow:"visible",pointerEvents:"none",zIndex:7}}>
     <g ref={scene} visibility="hidden" data-island-visit="">

@@ -14,7 +14,12 @@
 .options>div{display:flex;gap:6px}.options>div>button{flex:1}
 .options p{font-size:11px;line-height:1.6;color:#7fd4f5;margin:8px 4px 0;max-width:36ch}
 .srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-:global(body:has([role="dialog"])) .helm{display:none}
+:global(body:has([role="dialog"])) .helm{opacity:0;pointer-events:none}
+.options .environment{margin:10px 2px 0;flex-direction:column;gap:3px}
+.options .environment button{font-size:14px;background:#1446a0;border:1px solid #7fd4f580;color:#e0f7ff}
+.options .environment button:hover{background:#2057b5}
+.options .environment button:disabled{color:#e0f7ff;background:transparent;cursor:default}
+.options .environment button[aria-pressed="true"]:enabled{background:#ffcf76;color:#0a1a4a}
 @media(max-width:600px){.helm{bottom:10px;max-width:calc(100vw - 16px)}.helm button{padding-inline:8px}.helm .dock{max-width:175px}}
 .mooring{color:#7fd4f5;opacity:0;visibility:hidden;transition:opacity .3s,color .3s,visibility .3s}
 .mooring[data-approaching="true"]{opacity:.72;visibility:visible}
@@ -33,12 +38,16 @@
 @keyframes harborFlow{to{stroke-dashoffset:-62}}
 
 /* Keep the closed helm a small edge control; retain44px touch targets. */
-.helm{padding:2px;gap:2px;background:#0a1a4ad9;border-color:#7fd4f540;box-shadow:0 2px 6px #0a1a4a30;font-size:11px}
-.toolbar{gap:0}
+.helm{padding:2px;gap:2px;background:#0a1a4af5;border-color:#7fd4f540;box-shadow:0 2px 6px #0a1a4a30;font-size:13px}
+.toolbar{gap:0;max-width:100%}
+.toolbar button:not(.dock) { flex-shrink: 0; }
+.toolbar .dock { min-width: 44px; }
+.options { order: -1; overflow-y: auto; max-height: calc(100dvh - 208px); overscroll-behavior: contain; }
+.options p { font-size: 13px; color: #e0f7ff; }
 .helm button{padding-inline:8px}
 .projectDock {
   position: fixed;
-  bottom: max(14px, env(safe-area-inset-bottom));
+  bottom: calc(var(--footer-cover, 0px) + max(12px, env(safe-area-inset-bottom)));
   left: 50%;
   z-index: 15;
   display: grid;
@@ -50,4 +59,14 @@
 }
 .projectDock > .helm { position: static; transform: none; }
 :global(body:has([role="dialog"])) .projectDock { opacity: 0; }
-@media (max-width: 600px) { .projectDock { bottom: max(10px, env(safe-area-inset-bottom)); } }
+.projectDock .options { max-height: max(100px, calc(100dvh - 208px - var(--footer-cover, 0px))); }
+@media (max-height: 510px) and (min-width: 480px) and (max-width: 980px) {
+  .projectDock:not(:has(.options,.pad,.dock)) {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+  }
+}
+@media (max-height: 510px) {
+  .projectDock:has(.options) > nav { display:none; }
+  .projectDock .options { max-height: max(90px, calc(100dvh - 100px - var(--footer-cover, 0px))); }
+}

@@ -91,9 +91,15 @@ section {
 
 
 
-/* Smooth scrolling for anchor links */
-html {
-  scroll-behavior: smooth;
+/* Keep keyboard focus movement instant, including when the map dock is fixed. */
+html { scroll-behavior: smooth; }
+html[data-scenery-paused="true"],
+html:has(:focus-visible) { scroll-behavior: auto; }
+main :is(a, button, summary, select, input):focus-visible { scroll-margin-block-start: 84px; }
+/* Include the sign above each island and the project controls below it. */
+.project-world [data-island]:focus-visible { scroll-margin-block: 112px 144px; }
+@media (max-height: 510px) and (min-width: 480px) and (max-width: 980px) {
+  .project-world [data-island]:focus-visible { scroll-margin-block-end: 74px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html {
@@ -469,5 +475,48 @@ body:has(> main > #top) .site-footer {
   border-top:1px solid #d3bda626;
 }
 body:has(> main > #top) .site-footer > div { width: 100%; }
-body:has(> main > #top) .site-footer a[href="/#top"] { display: none; }
+body:has(> main > #top) .site-footer :is(a[href="#main-content"], .scenery-toggle),
+body:has(.project-world) .site-footer .scenery-toggle { display:none; }
+.site-footer .scenery-toggle { border-radius: 4px; flex-shrink: 0; }
+html:is([data-map-covered="true"], [data-scenery-paused="true"]) .project-world * {
+  animation-play-state: paused !important;
+}
+html:is([data-map-covered="true"], [data-scenery-paused="true"]) .project-world *::before,
+html:is([data-map-covered="true"], [data-scenery-paused="true"]) .project-world *::after {
+  animation-play-state: paused !important;
+}
 body:has(> main > #top) .reading-progress { display: none; }
+
+#about .about-profile-panel,
+#about .profile-introduction > *,
+#about .profile-columns > *,
+#about .profile-proof-grid > * { min-width: 0; overflow-wrap: anywhere; }
+#about h1#about-heading {
+  max-width: 100%;
+  font-size: min(1.875rem, 11vw);
+  line-height: 1.35;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+#about .activity-code-links { display:flex; justify-content:center; flex-wrap:wrap; gap:4px 24px; padding:12px 6px 0; }
+#about .activity-code-links a { display:inline-flex; align-items:center; min-height:44px; font-size:1rem; }
+#about .activity-code-links a,
+#about a.profile-jump { color: #1446a0; font-weight: 730; text-decoration: underline; text-underline-offset: 3px; }
+#about .activity-code-links a:focus-visible,
+#about a.profile-jump:focus-visible { outline: 3px solid #1446a0; outline-offset: 2px; }
+#contact .contact-email { max-width: 100%; gap: clamp(6px, 2vw, 16px); }
+#contact .contact-address { min-width: 0; overflow-wrap: anywhere; user-select: text; }
+#contact .contact-email :is(svg, .contact-gmail-icon) { flex-shrink: 0; }
+#contact .contact-actions > * { max-width: 100%; white-space: normal; }
+@media(max-width: 370px) {
+  #contact .contact-email { font-size: 1rem; }
+}
+
+/* Native links and summaries remain usable when scripts are disabled. */
+@media (scripting: none) {
+  .scenery-toggle, .activity-motion-toggle, .activity-image-loading, .activity-refresh,
+  .one-piece-secret-trigger, #contact .contact-actions button, .hero-video-trigger,
+  .project-world [aria-label="Boat controls"] { display:none !important; }
+  body:has(.project-world) .site-footer { padding-bottom:calc(84px + env(safe-area-inset-bottom)); }
+  main *, main *::before, main *::after { animation-play-state:paused !important; }
+}

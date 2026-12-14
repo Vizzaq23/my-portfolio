@@ -2,16 +2,35 @@
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { castlePort, nearbyPort, navigable, oceanBounds, ports, sailStep, type BoatMotion, type SailingBounds } from "@/lib/project-sailing";
-import { islands, type MapPoint } from "@/lib/project-map-route";
+import { harborCenter, islands, type MapPoint } from "@/lib/project-map-route";
 import { clearSailingLine, createSailingRouter, sailingLookAhead } from "@/lib/sailing-route";
 import { cameraStep, cameraOverflow, type CameraAxis } from "@/lib/sailing-camera";
+import { hullTarget, type HullSample } from "@/lib/hull";
+import { ambientMotion, mapBlocked, watchMapMotion } from "@/lib/map-motion";
+import SceneryToggle from "./SceneryToggle";
+import WaveLesson from "./WaveLesson";
 import styles from "./project-boat.module.css";
 
 const directions:Record<string,readonly [number,number]>={ArrowUp:[0,-1],w:[0,-1],ArrowDown:[0,1],s:[0,1],ArrowLeft:[-1,0],a:[-1,0],ArrowRight:[1,0],d:[1,0]};
 
+function frameIsland(view: HTMLElement, link: HTMLElement) {
+  // A sliver of the transparent link can satisfy native focus scrolling. Check
+  // the painted sign and the island against the space between the fixed bars.
+  const art = link.getBoundingClientRect();
+  const sign = link.querySelector("[data-island-label]")?.getBoundingClientRect() ?? art;
+  const tray = view.querySelector("[data-project-rail]")?.getBoundingClientRect();
+  const right = document.documentElement.clientWidth;
+  if (art.left < 0 || art.right > right || sign.left < 4 || sign.right > right - 4 ||
+      sign.top < 64 || Math.max(sign.bottom, art.bottom) > (tray?.top ?? innerHeight)) {
+    link.scrollIntoView({ behavior: "instant", inline: "center", block: "center" });
+  }
+}
+
 export default function ProjectBoat({viewport,target,onDock,onNear,options,projectRail}:{options:ReactNode;projectRail?:ReactNode;viewport:RefObject<HTMLDivElement|null>;target:string;onDock:(id:string)=>void;onNear:(id:string)=>void}) {
   const sprite=useRef<SVGGElement>(null);
   const heading=useRef<SVGGElement>(null);
+  const latest=useRef<HullSample | null>(null);
+  const wake=useRef<() => void>(() => {});
   const bank=useRef<SVGGElement>(null);
   const position=useRef<MapPoint>(castlePort.point);
   const motion=useRef<BoatMotion>({x:castlePort.point[0],y:castlePort.point[1],vx:0,vy:0,angle:270});
@@ -23,6 +42,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
   const [panel,setPanel]=useState<"steer"|"options"|null>(null);
   const [visible,setVisible]=useState(true);
   const nearRef=useRef("gate");
+  const publicMap = Boolean(projectRail);
   useEffect(()=>{callbacks.current={onDock,onNear};},[onDock,onNear]);
   function dock(){if(nearRef.current&&nearRef.current!=="gate")callbacks.current.onDock(nearRef.current);}
   useEffect(()=>{
@@ -34,11 +54,21 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
     let router:ReturnType<typeof createSailingRouter>|undefined,route:MapPoint[]=[],routeAim:MapPoint=[Infinity,Infinity],lastRoute=-Infinity;
     let smoothAim:MapPoint|undefined,mouseThrottle=0;
     let cameraX:CameraAxis|undefined,cameraY:CameraAxis|undefined,writtenX=0,writtenY=0;
-    let boardWidth=0,manualCamera=false;
+    let boardWidth=0,viewWidth=0,manualCamera=false;
     const mapTouches=new Set<number>();
     const reduced=window.matchMedia("(prefers-reduced-motion: reduce)");
-    const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;setVisible(active);if(!active)keys.current.clear();},{threshold:.15});
+    const observer=new IntersectionObserver(([entry])=>{active=entry.isIntersecting;setVisible(active);sync();},{threshold:.15});
     observer.observe(view);
+    // Keep ambient labels off the screen edges and out of the shortcut bar.
+    // Observe the stationary artwork, never the moving letters. Focus and hover
+    // still reveal the name immediately, even before the camera has caught up.
+    const visibleFraction = .75;
+    const landmarks = publicMap ? new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-island-cropped", entry.intersectionRatio < visibleFraction);
+      }
+    }, { rootMargin: "0px 0px -64px", threshold: visibleFraction }) : null;
+    for (const {node} of titleZones) if (node) landmarks?.observe(node);
     const resize=new ResizeObserver(()=>{
       bounds.current=oceanBounds(board.offsetWidth,board.offsetHeight,board.offsetLeft,board.offsetTop,view.scrollWidth,view.clientHeight);
       router=createSailingRouter(bounds.current);route=[];lastRoute=-Infinity;
@@ -49,14 +79,44 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       if(navigable(x,y,area)){position.current=[x,y];motion.current={...motion.current,x,y};}
       // Mobile browser chrome changes viewport height while scrolling. Only
       // recenter for initial layout or a real map-scale/width change.
-      if(boardWidth!==board.offsetWidth){
-        view.scrollLeft=board.offsetLeft+position.current[0]/840*board.offsetWidth-view.clientWidth/2;
+      if(boardWidth!==board.offsetWidth || viewWidth!==view.clientWidth){
+        // The map already framed the requested island before the first paint.
+        const focused = publicMap && manualCamera && view.querySelector<HTMLElement>("[data-island]:focus-visible");
+        if (focused) {
+          frameIsland(view, focused);
+        } else if (boardWidth || !publicMap) {
+          const atGate = x === castlePort.point[0] && y === castlePort.point[1];
+          const center = publicMap && atGate ? harborCenter(view.clientWidth, x) : x;
+          view.scrollLeft=board.offsetLeft+center/840*board.offsetWidth-view.clientWidth/2;
+        }
         cameraX=undefined;cameraY=undefined;
         boardWidth=board.offsetWidth;
+        viewWidth=view.clientWidth;
       }
+      wakeBoat();
     });
     resize.observe(board);resize.observe(view);
-    const blocked=()=>document.hidden||!!document.querySelector('[role="dialog"]');
+    const blocked=mapBlocked;
+    function wakeBoat(){
+      if(!frame && active && !blocked()) frame=requestAnimationFrame(tick);
+    }
+    wake.current=wakeBoat;
+    function sync(){
+      cancelAnimationFrame(frame);
+      frame=last=0;
+      if(!active || blocked()){
+        clear();
+        if(element.dataset.following==="true")element.dataset.following="false";
+        mapTouches.clear();
+        lastSteer=-2000;
+        cameraX=cameraY=undefined;
+        return;
+      }
+      wakeBoat();
+    }
+    function publish(key:string,value:string){
+      if(element.dataset[key]!==value)element.dataset[key]=value;
+    }
     const releasePointer=()=>{
       const id=pointer.current?.id;
       pointer.current=null;
@@ -66,6 +126,17 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       view.style.removeProperty("cursor");
     };
     const clear=()=>{releasePointer();keys.current.clear();motion.current.vx=0;motion.current.vy=0;};
+    const focusIsland=(event:FocusEvent)=>{
+      const link = event.target;
+      if (!(link instanceof HTMLElement) || !link.matches("[data-island]:focus-visible")) return;
+      // Tab takes control even during a held key or the camera's trailing glide.
+      clear();
+      manualCamera=true;
+      lastSteer=-2000;
+      cameraX=cameraY=undefined;
+      frameIsland(view, link);
+      wakeBoat();
+    };
     const pointerDown=(event:PointerEvent)=>{
       if((event.target as Element).closest('[aria-label="Boat controls"],[data-project-rail]'))return;
       if(event.pointerType==="touch"){
@@ -80,6 +151,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       pointer.current={id:event.pointerId,x:event.clientX,y:event.clientY};
       view.setPointerCapture(event.pointerId);
       view.style.cursor="crosshair";
+      wakeBoat();
     };
     const pointerMove=(event:PointerEvent)=>{
       if(pointer.current?.id!==event.pointerId)return;
@@ -95,17 +167,22 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       if(focused&&focused!==document.body&&!view.closest(".project-world")?.contains(focused)&&!focused.contains(view))return;
       const key=event.key.length===1?event.key.toLowerCase():event.key;
       if(key===" "&&focused?.matches("button"))return;
-      if(directions[key]||key===" "){event.preventDefault();releasePointer();keys.current.add(key);}
+      if(directions[key]||key===" "){
+        event.preventDefault();
+        if(event.repeat)return;
+        releasePointer();keys.current.add(key);wakeBoat();
+      }
       if(key==="Escape")clear();
       if(key==="e"&&!event.repeat){event.preventDefault();if(nearRef.current&&nearRef.current!=="gate")callbacks.current.onDock(nearRef.current);}
     };
     const up=(event:KeyboardEvent)=>keys.current.delete(event.key.length===1?event.key.toLowerCase():event.key);
     function tick(time:number){
+      frame=0;
+      if(!active || blocked())return;
       const dt=Math.min((time-(last||time))/1000,.035);last=time;
       let dx=0,dy=0,moved=false,throttle=1,pointerBrake=false;
-      if(active&&!blocked())for(const key of keys.current){dx+=directions[key]?.[0]||0;dy+=directions[key]?.[1]||0;}
-      else clear();
-      if(pointer.current&&active&&!blocked()&&!keys.current.size){
+      for(const key of keys.current){dx+=directions[key]?.[0]||0;dy+=directions[key]?.[1]||0;}
+      if(pointer.current&&!keys.current.size){
         // Convert screen coordinates through the SVG matrix on every frame:
         // the map can zoom, pan and follow the boat while the cursor stays still.
         const matrix=element.ownerSVGElement?.getScreenCTM();
@@ -133,20 +210,21 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
           throttle=mouseThrottle;
           pointerBrake=!turning&&distance<8;
           if(pointerBrake){dx=0;dy=0;}
-          element.dataset.routePoints=String(route.length);
+          publish("routePoints",String(route.length));
         }
       }
       const [prevX,prevY]=position.current;
-      motion.current=sailStep(motion.current,[dx,dy],dt,keys.current.has(" ")||pointerBrake,throttle,bounds.current);
-      element.dataset.cursorSteering=String(!!pointer.current);
+      if(dx || dy || motion.current.vx || motion.current.vy)
+        motion.current=sailStep(motion.current,[dx,dy],dt,keys.current.has(" ")||pointerBrake,throttle,bounds.current);
+      publish("cursorSteering",String(!!pointer.current));
       const {x,y,vx,vy}=motion.current;
       position.current=[x,y];
       moved=x!==prevX||y!==prevY;
       if(moved)lastSteer=time;
-      // A swipe owns the camera until the next deliberate steering input.
-      if(!mapTouches.size&&(keys.current.size||pointer.current))manualCamera=false;
-      const following=active&&!blocked()&&!manualCamera&&time-lastSteer<1800;
-      element.dataset.following=String(following);
+      // A swipe or island focus owns the camera until the next steering input.
+      if(!mapTouches.size&&(moved || keys.current.size || pointer.current))manualCamera=false;
+      const following=!manualCamera&&time-lastSteer<1800;
+      publish("following",String(following));
       if(following){
         // Preserve subpixel spring state instead of feeding rounded scroll values
         // back into each frame. Resync when the user scrolls or the layout moves.
@@ -163,23 +241,38 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
         window.scrollTo({top:cameraY.position,behavior:"instant"});
         writtenX=view.scrollLeft;writtenY=window.scrollY;
       }else{cameraX=undefined;cameraY=undefined;}
-      element.setAttribute("transform",`translate(${x} ${y})`);
-      if(Math.abs(vx)>12)facing=vx<0?-1:1;
-      heading.current?.setAttribute("transform",`scale(${facing} 1)`);
-      const animate=active&&!blocked()&&!reduced.matches&&document.documentElement.dataset.sceneryPaused!=="true";
-      // Read the GPU surface at the two ends of the visible hull. This includes
-      // the ship's displaced water, incoming waves and Sea King splash energy.
-      const bow=Number(element.dataset.waterBow)||0,stern=Number(element.dataset.waterStern)||0;
-      const heelTarget=animate?Math.max(-9,Math.min(9,(stern-bow)*7))*facing:0;
-      const liftTarget=animate?-Math.max(-3.5,Math.min(3.5,(bow+stern)*1.8)):0;
-      heel+=(heelTarget-heel)*(1-Math.exp(-7*dt));
-      heave+=(liftTarget-heave)*(1-Math.exp(-7*dt));
-      bank.current?.setAttribute("transform",`translate(0 ${heave}) rotate(${heel})`);
-      element.dataset.roll=heel.toFixed(2);element.dataset.heave=heave.toFixed(2);
-      element.dataset.vx=vx.toFixed(2);element.dataset.vy=vy.toFixed(2);
-      element.dataset.moving=String(moved);
-      element.dataset.speed=Math.hypot(vx,vy).toFixed(2);
-      element.dataset.x=x.toFixed(2);element.dataset.y=y.toFixed(2);
+      const relocate=moved || element.dataset.x!==x.toFixed(2) || element.dataset.y!==y.toFixed(2);
+      if(relocate)element.setAttribute("transform",`translate(${x} ${y})`);
+      const nextFacing=Math.abs(vx)>12 ? Math.sign(vx) : facing;
+      if(nextFacing!==facing)heading.current?.setAttribute("transform",`scale(${nextFacing} 1)`);
+      facing=nextFacing;
+      // Link the explanation to the pair consumed by this frame, including
+      // smoothing. Opening it never asks the GPU for another sample.
+      const left=Number(element.dataset.waterStern),right=Number(element.dataset.waterBow);
+      let settling=false;
+      if(ambientMotion(reduced) && Number.isFinite(left) && Number.isFinite(right)){
+        const target=hullTarget(left,right);
+        const blend=1-Math.exp(-7*dt);
+        heel+=(target.angle*facing-heel)*blend;
+        heave+=(target.lift-heave)*blend;
+        settling=Math.abs(heel-target.angle*facing)>.001 || Math.abs(heave-target.lift)>.001;
+        latest.current={left,right,angle:heel*facing,lift:heave};
+      }else{
+        latest.current=null;
+        if(!Number.isFinite(left) || !Number.isFinite(right)) heel=heave=0;
+      }
+      const transform=`translate(0 ${heave.toFixed(3)}) rotate(${heel.toFixed(3)})`;
+      if(bank.current?.getAttribute("transform")!==transform)bank.current?.setAttribute("transform",transform);
+      publish("roll",heel.toFixed(2));publish("heave",heave.toFixed(2));
+      publish("vx",vx.toFixed(2));publish("vy",vy.toFixed(2));
+      publish("moving",String(moved));
+      publish("speed",Math.hypot(vx,vy).toFixed(2));
+      publish("x",x.toFixed(2));publish("y",y.toFixed(2));
+      if(relocate)updateProximity(x,y);
+      if(settling || keys.current.size || pointer.current || vx || vy || following)wakeBoat();
+      else last=0;
+    }
+    function updateProximity(x:number,y:number) {
       for(const {box:[left,top,width,height],node} of titleZones){
         // Distance to shore, with hysteresis to avoid flicker at the reveal edge.
         const distance=Math.hypot(x-Math.max(left,Math.min(left+width,x)),y-Math.max(top,Math.min(top+height,y)));
@@ -192,13 +285,25 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       }
       const next=nearbyPort(position.current)?.id||"";
       if(next!==nearRef.current){nearRef.current=next;setNear(next);callbacks.current.onNear(next);}
-      frame=requestAnimationFrame(tick);
     }
-    window.addEventListener("keydown",down);window.addEventListener("keyup",up);window.addEventListener("blur",clear);document.addEventListener("visibilitychange",clear);
-    view.addEventListener("pointerdown",pointerDown);view.addEventListener("pointermove",pointerMove);window.addEventListener("pointerup",pointerUp);window.addEventListener("pointercancel",pointerUp);view.addEventListener("lostpointercapture",pointerUp);
-    frame=requestAnimationFrame(tick);
-    return()=>{clear();cancelAnimationFrame(frame);observer.disconnect();resize.disconnect();window.removeEventListener("keydown",down);window.removeEventListener("keyup",up);window.removeEventListener("blur",clear);document.removeEventListener("visibilitychange",clear);view.removeEventListener("pointerdown",pointerDown);view.removeEventListener("pointermove",pointerMove);window.removeEventListener("pointerup",pointerUp);window.removeEventListener("pointercancel",pointerUp);view.removeEventListener("lostpointercapture",pointerUp);};
-  },[viewport]);
+    const unwatch=watchMapMotion(reduced, sync);
+    const events=new AbortController(),opts={signal:events.signal};
+    window.addEventListener("keydown",down,opts);
+    window.addEventListener("keyup",up,opts);
+    window.addEventListener("blur",clear,opts);
+    if(publicMap)view.addEventListener("focusin",focusIsland,opts);
+    view.addEventListener("pointerdown",pointerDown,opts);
+    view.addEventListener("pointermove",pointerMove,opts);
+    window.addEventListener("pointerup",pointerUp,opts);
+    window.addEventListener("pointercancel",pointerUp,opts);
+    view.addEventListener("lostpointercapture",pointerUp,opts);
+    element.addEventListener("hull-sample",wakeBoat,opts);
+    wakeBoat();
+    return()=>{
+      wake.current=()=>{};
+      events.abort();unwatch();clear();cancelAnimationFrame(frame);observer.disconnect();landmarks?.disconnect();resize.disconnect();
+    };
+  },[viewport,publicMap]);
   const destination=ports.find(port=>port.id===near);
 
   return <>
@@ -217,22 +322,34 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
     </svg>
     {visible&&<div className={projectRail ? styles.projectDock : undefined}>
       {projectRail}
-      <aside className={styles.helm} aria-label="Boat controls" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();keys.current.clear();setPanel(null);}}}>
-      {panel==="options"&&<div id="map-options" className={styles.options}>{options}</div>}
+      <div role="group" className={styles.helm} aria-label="Boat controls" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();keys.current.clear();setPanel(null);}}}>
       <div className={styles.toolbar}>
         <button type="button" aria-expanded={panel==="steer"} aria-controls="sailing-pad" onClick={()=>{keys.current.clear();setPanel(panel==="steer"?null:"steer");}}>Steer {panel==="steer"?"−":"+"}</button>
         {near&&near!=="gate"&&<button className={styles.dock} type="button" onClick={dock} aria-label={`Dock · ${destination?.label}`}>Dock · {destination?.label}</button>}
-        <button type="button" aria-label="Map settings and help" aria-expanded={panel==="options"} aria-controls="map-options" onClick={()=>{keys.current.clear();setPanel(panel==="options"?null:"options");}}>Map {panel==="options"?"−":"+"}</button>
+        <button type="button" aria-label="Map settings and help" aria-expanded={panel==="options"} aria-controls="map-options" onClick={()=>{keys.current.clear();setPanel(panel==="options"?null:"options");}}>Map settings {panel==="options"?"−":"+"}</button>
       </div>
-      <span role="status" className={styles.srOnly}>{near&&near!=="gate"?`${destination?.label}: ready to dock`:"Sailing"}</span>
-      {panel==="steer"&&<div id="sailing-pad" className={styles.pad} aria-label="Steer boat">
-        {[["ArrowUp","↑","north"],["ArrowLeft","←","west"],["ArrowDown","↓","south"],["ArrowRight","→","east"]].map(([key,label,name])=><button key={key} type="button" aria-label={`Sail ${name}`}
-          onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);keys.current.add(key);}}
-          onPointerUp={()=>keys.current.delete(key)} onPointerCancel={()=>keys.current.delete(key)} onLostPointerCapture={()=>keys.current.delete(key)}
-          onClick={event=>{if(event.detail===0){const [dx,dy]=directions[key];const [x,y]=position.current;if(navigable(x+dx*12,y+dy*12,bounds.current)){position.current=[x+dx*12,y+dy*12];motion.current={...motion.current,x:x+dx*12,y:y+dy*12,vx:0,vy:0};}}}}>{label}</button>)}
-        <button className={styles.brake} type="button" aria-label="Brake boat" onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);keys.current.add(" ");}} onPointerUp={()=>keys.current.delete(" ")} onPointerCancel={()=>keys.current.delete(" ")} onLostPointerCapture={()=>keys.current.delete(" ")} onClick={()=>{motion.current.vx=0;motion.current.vy=0;}}>■</button>
+      {panel==="options"&&<div id="map-options" className={styles.options}>
+        {options}
+        <div className={styles.environment}><SceneryToggle /><WaveLesson latest={latest} /></div>
       </div>}
-      </aside>
+      <span role="status" className={styles.srOnly}>{near&&near!=="gate"?`${destination?.label}: ready to dock`:"Sailing"}</span>
+      {panel==="steer"&&<div id="sailing-pad" role="group" className={styles.pad} aria-label="Steer boat">
+        {[["ArrowUp","↑","north"],["ArrowLeft","←","west"],["ArrowDown","↓","south"],["ArrowRight","→","east"]].map(([key,label,name])=><button key={key} type="button" aria-label={`Sail ${name}`}
+          onPointerDown={event=>{event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);keys.current.add(key);wake.current();}}
+          onPointerUp={()=>keys.current.delete(key)} onPointerCancel={()=>keys.current.delete(key)} onLostPointerCapture={()=>keys.current.delete(key)}
+          onClick={event=>{
+            if(event.detail!==0)return;
+            const [dx,dy]=directions[key];
+            const x=motion.current.x+dx*12,y=motion.current.y+dy*12;
+            if(navigable(x,y,bounds.current)){
+              // The next frame commits position and follows this keyboard step.
+              motion.current={...motion.current,x,y,vx:0,vy:0};
+              wake.current();
+            }
+          }}>{label}</button>)}
+        <button className={styles.brake} type="button" aria-label="Brake boat" onPointerDown={event=>{event.currentTarget.setPointerCapture(event.pointerId);keys.current.add(" ");wake.current();}} onPointerUp={()=>keys.current.delete(" ")} onPointerCancel={()=>keys.current.delete(" ")} onLostPointerCapture={()=>keys.current.delete(" ")} onClick={()=>{motion.current.vx=0;motion.current.vy=0;}}>■</button>
+      </div>}
+      </div>
     </div>}
   </>;
 }

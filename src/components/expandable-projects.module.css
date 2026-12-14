@@ -51,8 +51,8 @@
 @media(max-width:600px) { .body { padding:18px; } .dialog { width:calc(100vw - 20px); max-height:calc(100dvh - 24px); } }
 
 .dialog[data-map] {
-  width: min(396px, calc(100vw - 24px));
-  inset: 0; margin: auto; translate: none; height: min(558px, calc(100dvh - 32px));
+  width: min(404px, calc(100vw - 24px));
+  inset: 0; margin: auto; translate: none; height: min(628px, calc(100dvh - 32px));
 }
 .dialog[data-map] .face {
   height: 100%;
@@ -70,7 +70,17 @@
 }
 .levelStamp { display:inline-flex; align-items:center; gap:10px; font: 9px/1.5 var(--font-pixel), monospace; }
 .levelStamp img { image-rendering:pixelated; }
-.dialogBar .close { width:44px; background:transparent; border:0; font-size:24px; }
+.dialog[data-map] .dialogBar { gap: 5px; }
+.dialogBar .levelStamp { margin-right:auto; }
+.dialogBar .more {
+  white-space:nowrap; min-width:50px; min-height:44px; color:#1446a0; font-weight:740; font-size:14px;
+  text-decoration:underline; text-underline-offset:3px; cursor:pointer;
+}
+.dialogBar .close { order:1; flex-shrink:0; width:44px; background:transparent; border:0; font-size:24px; }
+@media(max-width:365px) {
+  .dialogBar .levelStamp img { display:none; }
+  .dialogBar .levelStamp { font-size:8px; }
+}
 .artwork { margin: 0 10px; }
 .cardName {
   margin: 0;
@@ -96,7 +106,38 @@
   font: 700 13px/1.4 var(--font-body),sans-serif;
 }
 .dialog[data-map] .body { padding: 0 14px 16px; }
-.dialog[data-map] .scroll { scrollbar-width: thin; scrollbar-color: #aa9872 #fff3d9; }
+.dialog[data-map] .scroll { scrollbar-width: thin; scrollbar-color: #876f40 #fff3d9; scroll-padding: 10px; }
+.dialog[data-map] :is(a,button,summary):focus-visible { outline: 3px solid #1446a0; outline-offset: 1px; }
+.dialog[data-map] .cardName { overflow-wrap: anywhere; }
+.dialog[data-map] .artPlate:has(.playfield) { height:clamp(105px, 21dvh, 165px); }
+.artPlate .playfield { height: 100%; margin: auto; }
+.scroll .notes { margin-top: 10px; }
+.notes summary { min-height:44px; }
+.dialog[data-map] .actions { gap: 3px 14px; }
+@media (max-height: 640px) {
+  .dialog[data-map] .artPlate, .dialog[data-map] .artPlate:has(.playfield) { height: clamp(80px, 16dvh, 110px); }
+  .dialog[data-map] .body > .summary { line-height:1.4; margin: 7px 0; font-size:15px; }
+  .dialog[data-map] .actions a:first-child { padding-inline: 7px; }
+}
+@media (max-height: 495px) and (min-width: 500px) {
+  .dialog[data-map] { width: min(700px, calc(100vw - 32px)); }
+  .dialog[data-map] .scroll { display:grid; grid-template-columns: 38% minmax(0, 1fr); align-items:start; }
+  .dialog[data-map] .body { padding: 10px 16px 16px 8px; }
+  .dialog[data-map] .artPlate, .dialog[data-map] .artPlate:has(.playfield) { height: min(31dvh, 130px); }
+  .dialog[data-map] .cardName { font-size: 15px; }
+  .artPlate .playfield { max-width:100%; }
+}
+@media (max-height: 495px) and (max-width: 499px) {
+  .dialog[data-map] .artwork { display:grid; grid-template-columns:minmax(0, 1fr) 30%; column-gap:8px; align-items:center; }
+  .dialog[data-map] .artPlate, .dialog[data-map] .artPlate:has(.playfield) { grid-area:1/2/3; height:70px; }
+  .artPlate .playfield { max-width:100%; }
+  .dialog[data-map] .typeLine { padding-top:0; }
+  .dialog[data-map] .cardName { font-size:13px; }
+}
+@media (max-height: 420px) and (max-width: 499px) {
+  .dialog[data-map] .body { display:flex; flex-direction:column; }
+  .dialog[data-map] .actions { order:-1; }
+}
 .body > .summary { margin: 10px 0; line-height: 1.5; }
 .body > .tags { margin: 8px 0; }
 .body > .actions { margin-top: 10px; }

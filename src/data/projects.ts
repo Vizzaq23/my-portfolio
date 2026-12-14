@@ -2,6 +2,9 @@ import { projectLevelOrder } from "@/lib/project-map-route";
 
 export type Project = {
   id: string;
+  /** A short, concrete reason to choose this project in the map list. */
+  shortcut: string;
+  shortTitle?: string;
   title: string;
   year: string;
   category: string;
@@ -26,6 +29,7 @@ export type Project = {
 const projectCatalog: Project[] = [
   {
     "id": "sunny-hq",
+    shortcut: "Private · Desktop app",
     "category": "Desktop AI workspace",
     "title": "Sunny HQ",
     "year": "2026",
@@ -49,6 +53,7 @@ const projectCatalog: Project[] = [
   },
   {
     "id": "tcg-coach",
+    shortcut: "Private · Replays",
     "category": "Game reconstruction & AI practice",
     "title": "One Piece TCG Coach",
     "year": "2026",
@@ -72,6 +77,7 @@ const projectCatalog: Project[] = [
   },
   {
     "id": "trading-agent",
+    shortcut: "Private · Paper trades",
     "category": "Research & paper-trading systems",
     "title": "Trading Agent",
     "year": "2026",
@@ -95,6 +101,8 @@ const projectCatalog: Project[] = [
 
   {
     id: "lavender",
+    shortTitle: "Project Lavender",
+    shortcut: "Tokens & pins",
     category: "Community & fabrication",
     title: "Project Lavender — Tokens & Pins",
     year: "2021",
@@ -114,6 +122,7 @@ const projectCatalog: Project[] = [
   },
   {
     id: "arcade",
+    shortcut: "Two-player build",
     category: "Design & systems integration",
     title: "Custom Arcade Cabinet",
     year: "2021",
@@ -133,6 +142,7 @@ const projectCatalog: Project[] = [
   },
   {
     id: "game-balancer",
+    shortcut: "Analytics prototype",
     category: "Data & analytics prototype",
     title: "AI Game Balancer",
     year: "2025",
@@ -152,6 +162,7 @@ const projectCatalog: Project[] = [
   },
   {
     id: "adaptive-shooter",
+    shortcut: "Unity walkthrough",
     category: "Unity & gameplay",
     title: "Adaptive Combat Trainer",
     year: "2026",
@@ -171,6 +182,7 @@ const projectCatalog: Project[] = [
   },
   {
     id: "pinball",
+    shortcut: "Team software lead",
     category: "Hardware & game systems",
     title: "Pinball",
     year: "2026",
@@ -191,6 +203,8 @@ const projectCatalog: Project[] = [
   },
   {
     id: "tcg-shelf",
+    shortTitle: "TCG Shelf",
+    shortcut: "Live app & code",
     category: "Full-stack application",
     title: "One Piece TCG Shelf",
     year: "2026",
@@ -217,3 +231,14 @@ export const projects: Project[] = projectLevelOrder.map((id) => projectCatalog.
 // Featured work is curated independently of the complete project map.
 const featuredProjectIds = ["tcg-shelf", "pinball", "adaptive-shooter"];
 export const featuredProjects: Project[] = featuredProjectIds.map((id) => projectCatalog.find((project) => project.id === id)!);
+
+// The hiring order is independent of the island coordinates and World 02 numbering.
+export const browseProjects = [...featuredProjects, ...projects.filter(p => !featuredProjectIds.includes(p.id))];
+
+export function projectPath(id: string) {
+  return `/projects/${id}`;
+}
+
+export function mapLink(id: string) {
+  return `/castle#project/${id}`;
+}

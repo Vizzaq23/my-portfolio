@@ -9,17 +9,17 @@ export default function NotFound() {
         aria-hidden
       />
 
-      <div className="relative z-10 mt-12 max-w-md border-4 border-black bg-gray-900 px-6 py-8 shadow-[6px_6px_0_#000]">
+      <div className="relative z-10 mt-12 w-full max-w-md break-words border-4 border-black bg-gray-900 px-6 py-8 shadow-[6px_6px_0_#000]">
         <p className="mb-2 font-display text-[0.65rem] uppercase tracking-[0.2em] text-gray-400 sm:text-xs">
           Game over
         </p>
         <h1 className="font-display text-xl text-brand-accent sm:text-2xl">Wrong castle</h1>
         <p className="mt-4 font-sans text-sm leading-relaxed text-gray-300">
-          This pipe doesn&apos;t lead anywhere. You fell in a pit — head back to the start.
+          This pipe doesn’t lead anywhere. Head back to the start.
         </p>
         <Link
           href="/"
-          className="no-underline mt-8 inline-block border-4 border-black bg-red-500 px-6 py-3 font-display text-xs text-white shadow-[4px_4px_0_#000] transition hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400 sm:text-sm"
+          className="no-underline mt-8 inline-block border-4 border-black bg-red-700 px-6 py-3 font-display text-xs text-white shadow-[4px_4px_0_#000] transition hover:scale-[1.02] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400 sm:text-sm"
         >
           World 1-1 (home)
         </Link>

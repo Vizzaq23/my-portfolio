@@ -7,7 +7,7 @@ const personSchema = {
   "@type": "Person",
   name: "Quintin Vizza",
   jobTitle: "Software Engineer",
-  ...(siteUrl ? { url: siteUrl } : {}),
+  url: siteUrl,
   sameAs: [
     "https://www.linkedin.com/in/quintin-vizza/",
     "https://github.com/Vizzaq23",

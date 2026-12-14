@@ -1,17 +1,18 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useScenery } from "./SceneryToggle";
 import { getDailyRefresh } from "@/lib/daily-refresh";
 
 const GITHUB_USERNAME = "Vizzaq23";
 const GITHUB_PROFILE_URL = `https://github.com/${GITHUB_USERNAME}`;
 const HEATMAP_URL = `https://ghchart.xqsit94.in/light:22c55e/${GITHUB_USERNAME}`;
 
-export default function GitHubHeatmap() {
+export default function GitHubHeatmap({ heading: Heading = "h2" }: { heading?: "h2" | "h3" }) {
   // Keep server and initial client markup identical; determine today's key on mount.
   const [heatmapUrl, setHeatmapUrl] = useState(HEATMAP_URL);
   const [imageState, setImageState] = useState({ url: "", status: "loading" });
-  const [motionPaused, setMotionPaused] = useState(false);
+  const { paused: motionPaused, toggle, reduced } = useScenery();
   const imageStatus = imageState.url === heatmapUrl ? imageState.status : "loading";
 
   useEffect(() => {
@@ -46,9 +47,9 @@ export default function GitHubHeatmap() {
           <p className="small-label text-sky-900">
             Continuing to build
           </p>
-          <h3 className="content-heading mt-1">
+          <Heading className="content-heading mt-1">
             GitHub activity
-          </h3>
+          </Heading>
         </div>
         <a
           href={GITHUB_PROFILE_URL}
@@ -64,7 +65,7 @@ export default function GitHubHeatmap() {
       <div className="activity-console">
         <div className="activity-console-header">
           <p className="activity-console-label"><span aria-hidden="true">&lt;/&gt;</span> Contribution map</p>
-          <span className="activity-refresh"><i aria-hidden="true" /> Refreshes daily</span>
+          {imageStatus !== "error" && <span className="activity-refresh"><i aria-hidden="true" /> Refreshes daily</span>}
         </div>
 
         <div className="activity-screen" data-image-status={imageStatus}>
@@ -73,7 +74,7 @@ export default function GitHubHeatmap() {
             target="_blank"
             rel="noopener noreferrer"
             className="activity-chart-link no-underline"
-            aria-label={`GitHub contribution heat map for ${GITHUB_USERNAME} (opens in a new tab)`}
+            aria-label={imageStatus === "error" ? "See my activity on GitHub (opens in a new tab)" : `GitHub contribution heat map for ${GITHUB_USERNAME} (opens in a new tab)`}
             aria-describedby="activity-chart-note"
           >
             {/* Keep the real chart mounted while loading; no placeholder contribution data. */}
@@ -90,12 +91,18 @@ export default function GitHubHeatmap() {
               className="activity-chart"
             />
             {imageStatus === "error" && (
-              <span className="activity-image-message">
+              <span className="activity-image-message" role="status">
                 The contribution map couldn’t load.
                 <strong>See my activity on GitHub ↗</strong>
               </span>
             )}
           </a>
+          {imageStatus === "error" && (
+            <div className="activity-code-links">
+              <a href="https://github.com/Vizzaq23/TCG">TCG Shelf code ↗</a>
+              <a href="https://github.com/Vizzaq23/pinball-scoreboard">Pinball scoreboard code ↗</a>
+            </div>
+          )}
           {imageStatus === "loading" && (
             <span className="activity-image-message activity-image-loading" role="status">
               Loading contribution map…
@@ -104,14 +111,14 @@ export default function GitHubHeatmap() {
         </div>
 
         <div className="activity-console-footer">
-          <p>Code. Commit. Keep building.</p>
+          <p>{imageStatus === "error" ? "Browse the public repositories." : "One square per day."}</p>
           <button
             type="button"
             className="activity-motion-toggle"
-            onClick={() => setMotionPaused((paused) => !paused)}
+            aria-pressed={motionPaused} disabled={reduced} onClick={toggle}
           >
             <span aria-hidden="true">{motionPaused ? "▶" : "Ⅱ"}</span>
-            {motionPaused ? "Resume motion" : "Pause motion"}
+            {reduced ? "Reduced motion enabled" : motionPaused ? "Resume scenery" : "Pause scenery"}
           </button>
         </div>
 
@@ -131,7 +138,8 @@ export default function GitHubHeatmap() {
         </div>
       </div>
       <p id="activity-chart-note" className="activity-chart-note">
-        Public contributions over the past year.<span className="activity-scroll-hint"> Swipe the chart to explore →</span>
+        {imageStatus === "error" ? "The live chart is unavailable. The links above still work without it." :
+          <>Public contributions over the past year.<span className="activity-scroll-hint"> Swipe the chart to explore →</span></>}
       </p>
     </div>
   );

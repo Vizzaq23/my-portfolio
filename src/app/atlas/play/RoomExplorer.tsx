@@ -35,9 +35,12 @@ export default function RoomExplorer({frame}: {frame: RefObject<HTMLIFrameElemen
  return <>
   {phase==='title'&&<button className={styles.explore} onClick={()=>send({type:'explore-room'})}><Gamepad2 size={17}/> Explore the room <span>2 objects to discover</span></button>}
   {phase==='explore'&&<>
-   <header className={styles.header}><div><span className={styles.kicker}>QUINTIN’S ROOM</span><h2>A few things I’m building.</h2><p>Pick up a cartridge or open the notebook.</p></div><button onClick={()=>send({type:'return-title'})}><ArrowLeft size={16}/> Back to Cartridge</button></header>
+   <header className={styles.header}><div><span className={styles.kicker}>QUINTIN’S ROOM</span><h2>A few things I’m building.</h2><p>Pick up a cartridge or open the notebook.</p></div><div className={styles.returns}>
+      <button onClick={()=>send({type:'return-title'})}><ArrowLeft size={16}/> Back to Cartridge</button>
+      <Link href="/castle">View projects ↗</Link>
+    </div></header>
    <nav className={styles.objects} aria-label="Room objects"><button ref={returnFocus} onClick={()=>inspect('cartridge')}><Gamepad2 size={17}/> Project cartridges</button><button ref={notebookFocus} onClick={()=>inspect('notebook')}><BookOpen size={17}/> My notebook</button></nav>
-   {!selected&&points.filter(p=>p.visible).map(p=><button key={p.id} className={styles.hotspot} style={{left:`${p.x}%`,top:`${p.y}%`}} aria-label={p.id==='cartridge'?'Inspect project cartridge':'Open notebook'} onClick={()=>inspect(p.id)}><span/><small>{p.id==='cartridge'?'Projects':'About me'}</small></button>)}
+   {!selected&&points.filter(p=>p.visible).map(p=><button key={p.id} className={styles.hotspot} style={{left:`clamp(42px, ${p.x}%, calc(100% - 42px))`,top:`${p.y}%`}} aria-label={p.id==='cartridge'?'Inspect project cartridge':'Open notebook'} onClick={()=>inspect(p.id)}><span/><small>{p.id==='cartridge'?'Projects':'About me'}</small></button>)}
   </>}
   <Dialog.Root open={selected!==null} onOpenChange={open=>{if(!open)close();}}>
    <Dialog.Portal><Dialog.Overlay className={styles.veil}/><Dialog.Content asChild onCloseAutoFocus={e=>{e.preventDefault();(lastItem.current==='notebook'?notebookFocus:returnFocus).current?.focus();}}>
@@ -58,7 +61,7 @@ export default function RoomExplorer({frame}: {frame: RefObject<HTMLIFrameElemen
       </motion.article></AnimatePresence>
      </>:<div className={styles.notes}><p className={styles.intro}>I build full-stack products, data tools, and interactive systems—from production dashboards to software that powers physical hardware.</p>
       {experience.filter(e=>e.kind==='work'||e.kind==='education').map(e=><article key={e.id}><span className={styles.kicker}>{e.date}</span><h3>{e.title}</h3><strong>{e.org}</strong><p>{e.summary}</p>{e.tags&&<div className={styles.tags}>{e.tags.map(t=><span key={t}>{t}</span>)}</div>}</article>)}
-      <Link className={styles.link} href="/#about">More about me <ArrowUpRight size={17}/></Link>
+      <Link className={styles.link} href="/player-stats#about">More about me <ArrowUpRight size={17}/></Link>
      </div>}
     </motion.section>
    </Dialog.Content></Dialog.Portal>

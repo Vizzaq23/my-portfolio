@@ -2,12 +2,12 @@
 
 // Aceternity UI / Manu Arora: CLI-installed expandable-card-demo-standard.
 // Original source: vendor/ui/expandable-card-demo-standard.json.
-import { useEffect, useSyncExternalStore, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type RefObject, type CSSProperties, type PointerEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import * as Dialog from "@radix-ui/react-dialog";
 import { motion, useSpring } from "motion/react";
-import { projects } from "@/data/projects";
+import { projects, projectPath } from "@/data/projects";
 import styles from "./expandable-projects.module.css";
 
 function observeMotion(change: () => void) {
@@ -21,6 +21,30 @@ function motionPaused() {
   return matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.sceneryPaused === "true";
 }
 
+function ScrollCue({ content }: { content: RefObject<HTMLDivElement | null> }) {
+  const [direction, setDirection] = useState<"more" | "top" | null>(null);
+  // Wait for both siblings of the portalled bar to attach their refs.
+  useEffect(() => {
+    const box = content.current;
+    if (!box) return;
+    const measure = () => {
+      const room = box.scrollHeight - box.clientHeight;
+      setDirection(room < 2 ? null : room - box.scrollTop > 2 ? "more" : "top");
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(box);
+    for (const block of box.children) size.observe(block);
+    box.addEventListener("scroll", measure, { passive: true });
+    measure();
+    return () => { size.disconnect(); box.removeEventListener("scroll", measure); };
+  }, [content]);
+  if (!direction) return null;
+  return <button type="button" className={styles.more} onClick={() => {
+    const box = content.current;
+    if (box) box.scrollTop = direction === "top" ? 0 : box.scrollTop + box.clientHeight * .8;
+  }}>{direction === "more" ? "More ↓" : "Top ↑"}</button>;
+}
+
 export default function ProjectCard({ currentIndex, open, revealOffset, onClose, restoreFocus }: {
   currentIndex: number;
   open: boolean;
@@ -28,9 +52,10 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
   onClose: () => void;
   restoreFocus: () => void;
 }) {
+  const content = useRef<HTMLDivElement>(null);
   const active = open ? projects[currentIndex] : null;
   const reducedMotion = useSyncExternalStore(observeMotion, motionPaused, () => true);
-  const reveal = !reducedMotion;
+  const reveal = !reducedMotion && revealOffset !== null;
   const pinballLaunch = reveal && active?.id === "pinball" && revealOffset !== null;
   const rotateX = useSpring(0, { stiffness: 260, damping: 24 });
   const rotateY = useSpring(0, { stiffness: 260, damping: 24 });
@@ -81,8 +106,9 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
                 <div className={styles.dialogBar}>
                   <span className={styles.levelStamp}><Image src="/worlds/home-magicpixel/castle.png" alt="" width={26} height={25} />World 02 · Level {String(currentIndex + 1).padStart(2, "0")}</span>
                   <Dialog.Close className={styles.close} aria-label="Close project details">×</Dialog.Close>
+                  <ScrollCue key={active.id} content={content} />
                 </div>
-                <div className={styles.scroll}>
+                <div ref={content} className={styles.scroll} key={active.id}>
                   <header className={styles.artwork}>
                     <Dialog.Title className={styles.cardName}>{active.title}</Dialog.Title>
                     <div className={styles.artPlate} data-card-art="">
@@ -91,20 +117,22 @@ export default function ProjectCard({ currentIndex, open, revealOffset, onClose,
                         {reveal && <video src="/demos/pinball-reveal.mp4" poster="/demos/pinball-reveal.webp" aria-label="Pinball playfield in action" autoPlay muted playsInline
                           onError={event => { event.currentTarget.hidden = true; }}/>}
                         {pinballLaunch && <i className={styles.matchBall} aria-hidden="true"/>}
-                      </div> : <Image src={active.image} alt={active.imageAlt} draggable={false} width={800} height={450} sizes="(max-width: 464px) 94vw, 434px" className={styles.image} />}
+                      </div> : <Image src={active.image} alt={active.imageAlt} unoptimized={active.image.endsWith(".svg")} draggable={false} width={800} height={450} sizes="(max-width: 464px) 94vw, 434px" className={styles.image} />}
                     </div>
                     <p className={styles.typeLine}>{active.category} · {active.year}</p>
                   </header>
                   <div className={styles.body}>
                     <Dialog.Description className={styles.summary}>{active.summary}</Dialog.Description>
-                    <ul className={styles.tags} aria-label="Technologies">{active.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
                     <div className={styles.actions}>
+                      <Link href={projectPath(active.id)} prefetch={false}>
+                        {active.id === "tcg-shelf" ? "Engineering case study" : active.id === "pinball" ? "How scoring works" : "Project details"} →
+                      </Link>
                       {active.link ? <a href={active.link} target="_blank" rel="noopener noreferrer">{active.linkLabel} ↗</a> : <p className={styles.status}>{active.status}</p>}
                       {active.id === "pinball" && <a href="https://www.linkedin.com/feed/update/urn:li:activity:7453827527732539392/" target="_blank" rel="noopener noreferrer">Watch showcase ↗</a>}
-                      {(active.id === "tcg-shelf" || active.id === "adaptive-shooter") && <a href={active.id === "tcg-shelf" ? "/demos/tcg-20260911.mp4" : "/demos/trainer-20260911.mp4"} target="_blank" rel="noopener noreferrer">Watch demo ↗</a>}
+                      {(active.id === "tcg-shelf" || active.id === "adaptive-shooter") && <a href={active.id === "tcg-shelf" ? "/demos/tcg-20260911.mp4" : "/demos/trainer-20260911.mp4"} target="_blank" rel="noopener noreferrer">Sept 2026 demo ↗</a>}
                       {active.id === "tcg-shelf" && <a href="https://github.com/Vizzaq23/TCG" target="_blank" rel="noopener noreferrer">Source code ↗</a>}
-                      {active.id === "tcg-shelf" && <Link href="/projects/tcg-shelf">Engineering case study →</Link>}
                     </div>
+                    <ul className={styles.tags} aria-label="Technologies">{active.tags.map(tag => <li key={tag}>{tag}</li>)}</ul>
                     <details className={styles.notes}>
                       <summary>Engineering notes</summary>
                       <ul className={styles.highlights}>{active.highlights.map(item => <li key={item}>{item}</li>)}</ul>

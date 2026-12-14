@@ -6,7 +6,8 @@ import {
   Scene, ShaderMaterial, Texture, Vector2, Vector4, WebGLRenderer,
 } from "three";
 import { createCastleWater, type SeaKingPass } from "@/lib/castle-water";
-import { gate, islands } from "@/lib/project-map-route";
+import { ambientMotion, mapBlocked, watchMapMotion } from "@/lib/map-motion";
+import { gate, islands, islandImage } from "@/lib/project-map-route";
 import { oceanFragment, windTexture } from "./castle-ocean-shader";
 import styles from "./map-wave.module.css";
 
@@ -27,7 +28,7 @@ async function paintReflections() {
   const output=ctx.createImageData(840,560);
   const coast=ctx.createImageData(210,140);coast.data.fill(255);
   const sprites=[...islands,gate];
-  const images=await Promise.all(sprites.map(s=>loadImage("/worlds/archipelago/"+s.id+".png?v=20261201-biomes")));
+  const images=await Promise.all(sprites.map(s=>loadImage(islandImage(s.id))));
   sprites.forEach(({box:[left,top,w,h]},index)=>{
     ctx.clearRect(0,0,w,h);ctx.drawImage(images[index],0,0,w,h);
     const pixels=ctx.getImageData(0,0,w,h).data;
@@ -70,7 +71,8 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
     const viewport=board.parentElement!;
     const skiff=board.querySelector<SVGGElement>("[data-water-skiff]");
     const player=board.querySelector<SVGGElement>("[data-player-boat]");
-    const playerSurface={bow:0,stern:0};
+    const playerSurface={bow:NaN,stern:NaN};
+    let publishedBow=NaN, publishedStern=NaN;
     let renderer:WebGLRenderer;
     try { renderer=new WebGLRenderer({canvas,antialias:false,alpha:false,depth:false,stencil:false,powerPreference:"low-power"}); }
     catch (error) { console.warn("Castle ocean renderer unavailable",error); return; }
@@ -97,9 +99,9 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
     let paddingX=-1,paddingY=-1;
     let contact: {id:number; x:number; y:number; targetX:number; targetY:number; pressed:boolean} | undefined;
     function endStroke(){contact=undefined;}
-    function moving(){return visible&&!document.hidden&&!reduced.matches&&document.documentElement.dataset.sceneryPaused!=="true"&&document.documentElement.dataset.portfolioWalking!=="true";}
+    function moving(){return visible && ambientMotion(reduced);}
     function draw(){
-      if(!sim||lost||disposed)return;
+      if(!sim||lost||disposed||mapBlocked())return;
       const a=world.getBoundingClientRect(),b=board.getBoundingClientRect();
       if(!b.width||!b.height)return;
       // UVs share the island coordinate system through native pan, zoom and resize.
@@ -137,8 +139,13 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
       if(player){
         const px=Number(player.dataset.x),py=Number(player.dataset.y);
         if(ticks%6===3&&Number.isFinite(px)&&Number.isFinite(py))sim.sampleHull(px,py,playerSurface,5);
-        player.dataset.waterBow=String(playerSurface.bow);
-        player.dataset.waterStern=String(playerSurface.stern);
+        // Publish only completed, changed pairs from the existing async GPU read.
+        const {bow,stern}=playerSurface;
+        if(Number.isFinite(bow) && Number.isFinite(stern) && (bow!==publishedBow || stern!==publishedStern)){
+          player.dataset.waterBow=String(publishedBow=bow);
+          player.dataset.waterStern=String(publishedStern=stern);
+          player.dispatchEvent(new Event("hull-sample"));
+        }
       }
       if(skiff){
         pitch+=(Math.max(-10,Math.min(10,(sim.pitch.stern-sim.pitch.bow)*12))-pitch)*.12;
@@ -156,7 +163,7 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
     function sync(){
       endStroke();
       cancelAnimationFrame(frame); frame=last=0;bank=0;
-      if(!sim||!visible||lost||document.hidden)return;
+      if(!sim||!visible||lost||mapBlocked())return;
       draw();
       if(moving())frame=requestAnimationFrame(paint);
     }
@@ -197,15 +204,18 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
       uniforms.king.value.set(pass.x,pass.y,pass.angle,pass.opacity);
       if(moving()&&pass.opacity>.12)sim?.stroke("king",pass.prevX,pass.prevY,pass.x,pass.y,pass.opacity);
     }
-    function contextLost(){lost=true;canvas.hidden=true;cancelAnimationFrame(frame);}
+    function contextLost(){
+      lost=true;canvas.hidden=true;cancelAnimationFrame(frame);
+      if(player) { delete player.dataset.waterBow; delete player.dataset.waterStern; }
+      publishedBow=publishedStern=playerSurface.bow=playerSurface.stern=NaN;
+    }
     function restored(){lost=false;sim?.dispose();sim=undefined;resize();}
     function pan(){endStroke();if(!frame&&visible)draw();}
     const visibility=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;sync();});
     visibility.observe(world);
     const size=new ResizeObserver(resize);size.observe(world);size.observe(board);
-    const prefs=new MutationObserver(sync);prefs.observe(document.documentElement,{attributes:true,attributeFilter:["data-scenery-paused","data-portfolio-walking"]});
+    const unwatch=watchMapMotion(reduced, sync);
     const abort=new AbortController(),opts={passive:true,signal:abort.signal};
-    reduced.addEventListener("change",sync,opts); document.addEventListener("visibilitychange",sync,opts);
     world.addEventListener("pointerdown",ripple,opts);world.addEventListener("pointermove",ripple,opts);
     for(const name of ["pointerleave","pointercancel","pointerup"])world.addEventListener(name,endStroke,opts);
     world.addEventListener("castle-water-splash",splash,opts);world.addEventListener("castle-ship-wake",shipWake,opts);world.addEventListener("castle-sea-king",seaKing,opts);
@@ -219,7 +229,7 @@ export default function MapWaveSurface({children}:{children:ReactNode}) {
       resize();
     }).catch(error=>{console.warn("Castle ocean initialization failed",error);canvas.hidden=true;});
     return ()=>{
-      disposed=true;abort.abort();cancelAnimationFrame(frame);visibility.disconnect();size.disconnect();prefs.disconnect();
+      disposed=true;abort.abort();cancelAnimationFrame(frame);visibility.disconnect();size.disconnect();unwatch();
       sim?.dispose();geometry.dispose();material.dispose();wind.dispose();shadow.dispose();shoreReflection.dispose();renderer.dispose();
     };
   },[]);

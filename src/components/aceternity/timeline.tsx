@@ -68,15 +68,15 @@ export const Timeline = ({ data }: { data: TimelineEntry[] }) => {
               <div aria-hidden="true" className="h-8 absolute left-0 w-8 rounded-full bg-[#172b50] flex items-center justify-center">
                 <div className="h-4 w-4 rounded-full bg-amber-300 border-2 border-amber-100" />
               </div>
-              <h3 className="timeline-date hidden md:block md:pl-12 text-xl font-bold text-slate-950">
+              <p aria-hidden="true" className="timeline-date hidden md:block md:pl-12 text-xl font-bold text-slate-950">
                 {item.title}
-              </h3>
+              </p>
             </div>
 
             <div className="relative min-w-0 pl-10 md:pl-0 w-full">
-              <h3 className="timeline-date md:hidden block text-lg mb-4 text-left font-bold text-slate-950">
+              <p aria-hidden="true" className="timeline-date md:hidden block text-lg mb-4 text-left font-bold text-slate-950">
                 {item.title}
-              </h3>
+              </p>
               {item.content}{" "}
             </div>
           </div>

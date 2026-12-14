@@ -51,7 +51,7 @@ export default function NavBar() {
 
   return <header className={styles.header}>
     <nav className={styles.nav} aria-label="Primary">
-      <Link href="/#top" aria-label="Quintin Vizza — home" className={styles.mark}>QV</Link>
+      <Link href="/#top" aria-label="QV — Quintin Vizza home" className={styles.mark}>QV</Link>
       <Link href={destinations.projects} aria-current={castle ? "page" : undefined}>Projects</Link>
       <Link href={destinations.about} aria-current={pathname === "/player-stats" && statsSection === "about" ? "location" : undefined}>About</Link>
       <Link href={destinations.experience} aria-label="Experience" aria-current={pathname === "/player-stats" && statsSection === "experience" ? "location" : undefined}>

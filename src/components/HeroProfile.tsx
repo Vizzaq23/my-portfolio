@@ -39,9 +39,9 @@ export default function HeroProfile() {
         </h1>
         <p className={`hero-role ${styles.role}`}>
           <span className={styles.roleScope}>Full-stack</span>{" "}
-          <span className={styles.roleTitle}>Software engineer<span className={styles.roleDot}>.</span></span>
+          <span className={styles.roleTitle} data-walk-start="">Software engineer<span className={styles.roleDot}>.</span></span>
         </p>
-        <p className="hero-description">From full-stack apps to real-world game systems. Built with an engineer’s mindset and a player’s curiosity.</p>
+        <p className="hero-description">I built <Link prefetch={false} href="/projects/tcg-shelf">TCG Shelf</Link> for card collectors and led software development for our team’s <Link prefetch={false} href="/projects/pinball">pinball machine</Link>.</p>
         <div className="hero-actions">
           <Link href="/castle" data-castle-preview="" className={`dev-button dev-button-primary no-underline ${scenery.projectButton}`}>
             <Castle size={20} aria-hidden="true" />View projects
@@ -60,7 +60,7 @@ export default function HeroProfile() {
           ))}
         </nav>
       </div>
-      <aside className={card.profile} aria-label="Engineering at a glance">
+      <section className={card.profile} aria-label="Engineering at a glance">
         <dl>
           <div>
             <dt>Experience</dt>
@@ -70,8 +70,8 @@ export default function HeroProfile() {
                 <div><strong>Sentari AI</strong><p>Software Engineering Intern · 2025</p></div>
               </div>
               <p className={card.impact}>
-                Helped build a platform serving{" "}
-                <strong><span>500+</span> active users.</strong>
+                I built a SQL and Supabase dashboard to track referrals and retention.
+                <strong><span>500+</span> active platform users</strong>
               </p>
             </dd>
           </div>
@@ -93,7 +93,7 @@ export default function HeroProfile() {
             </dd>
           </div>
         </dl>
-      </aside>
+      </section>
     </HeroRender>
   );
 }

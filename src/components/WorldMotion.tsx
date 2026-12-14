@@ -9,7 +9,7 @@ export default function WorldMotion() {
     let cleanup = () => {};
     const setup = () => {
       cleanup();
-      if (preference.matches) return;
+      if (preference.matches || document.documentElement.dataset.sceneryPaused === "true") return;
       const scenes = Array.from(document.querySelectorAll<HTMLElement>(
         // On phones the cloud bands and playable level can be a screen apart.
         "#top, #top .world-clouds, #top .retro-cloud-drift, #top .lakitu-flight, #top [data-playing], " +
@@ -54,8 +54,10 @@ export default function WorldMotion() {
       };
     };
     setup();
+    const pause = new MutationObserver(setup);
+    pause.observe(document.documentElement, { attributes: true, attributeFilter: ["data-scenery-paused"] });
     preference.addEventListener("change", setup);
-    return () => { cleanup(); preference.removeEventListener("change", setup); };
+    return () => { cleanup(); pause.disconnect(); preference.removeEventListener("change", setup); };
   }, []);
   return null;
 }

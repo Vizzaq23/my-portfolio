@@ -1,4 +1,5 @@
 "use client";
+import { HeldActions } from "@/lib/held-actions";
 import SceneryToggle from "./SceneryToggle";
 import ScrambleReveal from "./ScrambleReveal";
 
@@ -33,7 +34,7 @@ export default function PlayableHero() {
   const scene = useRef<HTMLDivElement>(null);
   const player = useRef<HTMLAnchorElement>(null);
   const state = useRef(fresh());
-  const inputs = useRef(new Set<string>());
+  const inputs = useRef(new HeldActions());
   const [canPan, setCanPan] = useState(false);
   const [playing, setPlaying] = useState(false);
   const router = useRouter();
@@ -52,23 +53,30 @@ export default function PlayableHero() {
   const exploreButton = useRef<HTMLButtonElement>(null);
   const exitExploration = useCallback(() => {
     setExploring(false);
-    exploreButton.current?.focus({preventScroll:true});
+    // Exploration can take the player a full page away from the controls.
+    const menu = exploreButton.current?.closest("details");
+    if (menu) menu.open = true;
+    exploreButton.current?.focus();
   }, []);
-  const pause = () => { inputs.current.clear(); setPlaying(false); };
+  const pause = useCallback(() => {
+    if (inputs.current.has("jump") && state.current.vy > 0) state.current.vy *= .45;
+    inputs.current.clear();
+    state.current.buffer = 0;
+    setPlaying(false);
+  }, []);
   const start = () => {
 
     if (exit) return;
     setPlaying(true); viewport.current?.focus({ preventScroll: true });
   };
-  const press = (code: string) => {
+  const press = (code: string, source = code) => {
     if (finish.current.phase !== "playing") return;
-    if (bindings[code] === "jump" && !inputs.current.has(code)) state.current.buffer = .12;
-    inputs.current.add(code);
+    const action = bindings[code];
+    if (inputs.current.press(source, action) && action === "jump") state.current.buffer = .12;
   };
-  const lift = (code: string) => {
-    inputs.current.delete(code);
-    if (bindings[code] === "jump" && state.current.vy > 0) state.current.vy *= .45;
-  };
+  const lift = useCallback((source: string) => {
+    if (inputs.current.release(source) === "jump" && state.current.vy > 0) state.current.vy *= .45;
+  }, []);
 
   useEffect(() => {
     if (!playing || !scene.current) return;
@@ -113,8 +121,9 @@ export default function PlayableHero() {
     measure();
     // Observe after initial size delivery without treating it as a user resize.
     let firstResize = true;
-    const observer = new ResizeObserver(() => { if (firstResize) { firstResize = false; return; } measure(); inputs.current.clear(); setPlaying(false); });
+    const observer = new ResizeObserver(() => { if (firstResize) { firstResize = false; return; } measure(); pause(); });
     observer.observe(viewport.current ?? root);
+    let direction = 0;
     const tick = (now: number) => {
       const renderDt=previous?Math.min((now-previous)/1000,.05):1/60;
       accumulator += previous ? Math.min((now - previous) / 1000, .05) : 0;
@@ -123,9 +132,9 @@ export default function PlayableHero() {
       const dt = 1 / 120;
       const keys = inputs.current;
       const ending = finish.current;
-      let direction = Number(keys.has("ArrowRight") || keys.has("KeyD")) - Number(keys.has("ArrowLeft") || keys.has("KeyA"));
       while (accumulator >= dt) {
         accumulator -= dt;
+        direction = Number(keys.has("right")) - Number(keys.has("left"));
         s.time += dt; s.buffer -= dt;
         s.coyote = s.grounded ? .1 : s.coyote - dt;
         if (s.buffer > 0 && s.coyote > 0) { s.vy = 820; s.buffer = 0; s.coyote = 0; s.grounded = false; }
@@ -175,8 +184,9 @@ export default function PlayableHero() {
           setCoinCount(collected.current.size);
         }
         const center = s.x + runner.center;
-        const enterPipe = pipe && (keys.has("ArrowDown") || keys.has("KeyS")) && s.grounded && Math.abs(s.y - pipe.top) < 1 &&
+        const enterPipe = pipe && keys.has("enter") && s.grounded && Math.abs(s.y - pipe.top) < 1 &&
           center >= pipe.x + 8 && center <= pipe.right - 8;
+        keys.advanceTaps(lift);
         if (ending.phase === "playing" && center >= poleX) {
           ending.phase = "flag";
           root.dataset.finish = "flag";
@@ -236,14 +246,14 @@ export default function PlayableHero() {
       frame = requestAnimationFrame(tick);
     };
     frame = requestAnimationFrame(tick);
-    const stop = () => { inputs.current.clear(); setPlaying(false); };
+    const stop = pause;
     const visibility = () => { if (document.hidden) stop(); };
     window.addEventListener("blur", stop);
     document.addEventListener("visibilitychange", visibility);
     const intersection = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); });
     intersection.observe(root);
     return () => { cancelAnimationFrame(frame); observer.disconnect(); intersection.disconnect(); window.removeEventListener("blur", stop); document.removeEventListener("visibilitychange", visibility); };
-  }, [playing]);
+  }, [playing, pause, lift]);
 
   useEffect(() => {
     const view=viewport.current, course=scene.current;
@@ -255,20 +265,40 @@ export default function PlayableHero() {
   const pan=(direction:number)=>{pause();const view=viewport.current;if(view)view.scrollBy({left:direction*view.clientWidth*.7,behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});};
 
   const gameControls = <div className={styles.controls}>
-      <button disabled={!!exit} onClick={playing ? pause : start}>{playing ? "Pause level" : <ScrambleReveal text="Play level" />}</button>
+      <button disabled={!!exit || exploring} onClick={playing ? pause : start}>{playing ? "Pause level" : <ScrambleReveal text="Play level" />}</button>
 
-      {canPan && <span className={styles.panControls} aria-label="Look around the level"><button onClick={()=>pan(-1)} aria-label="Scroll level left">←</button><button onClick={()=>pan(1)} aria-label="Scroll level right">→</button></span>}
-      <details className={styles.extraControls}><summary aria-label="More level controls">•••</summary><div><SceneryToggle /><button ref={exploreButton} onClick={() => { pause(); setExploring(true); }}><ScrambleReveal text="Explore portfolio" /></button></div></details>
+      {canPan && <span role="group" className={styles.panControls} aria-label="Look around the level"><button onClick={()=>pan(-1)} aria-label="Scroll level left">←</button><button onClick={()=>pan(1)} aria-label="Scroll level right">→</button></span>}
+      <details className={styles.extraControls}><summary aria-label="More level controls">•••</summary><div><SceneryToggle /><button ref={exploreButton} onClick={event => {
+        pause();
+        const menu = event.currentTarget.closest("details");
+        if (menu) menu.open = false;
+        setExploring(true);
+      }}><ScrambleReveal text="Explore this page" /></button></div></details>
       {(playing || coinCount > 0) && <span aria-live="polite">Coins {coinCount}/2</span>}
       <span hidden={!playing && !exit} id="original-level-controls" role="status">{exit ? (exit === "/contact" ? "Entering pipe…" : "Entering castle…") : <ScrambleReveal text="← → / A D move · Space / ↑ / W jump · ↓ / S enter pipe · Esc pause" />}</span>
     </div>;
-  return <div className={styles.level}>
+  return <div className={styles.level} onBlur={event => {
+    if (playing && !event.currentTarget.contains(event.relatedTarget) && !controlsTarget?.contains(event.relatedTarget)) pause();
+  }}>
     {controlsTarget && createPortal(gameControls, controlsTarget)}
+    {/* Keep the pad reachable via Shift+Tab while the level is running. */}
+    <div role="group" className={styles.touch} hidden={!playing} aria-label="Touch game controls"
+      onKeyDown={event => {
+        if (event.key === "Escape") { pause(); viewport.current?.focus({ preventScroll: true }); }
+      }}
+      onKeyUp={event => lift(event.code)}>
+      {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"],["ArrowDown","Enter pipe","↓"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
+        onClick={event => { if (event.detail === 0) inputs.current.tap(code, press); }}
+        onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); press(code, "pointer:" + event.pointerId); }}
+        onPointerUp={event => lift("pointer:" + event.pointerId)}
+        onPointerCancel={event => lift("pointer:" + event.pointerId)}
+        onLostPointerCapture={event => lift("pointer:" + event.pointerId)}>{text}</button>)}
+    </div>
     <div ref={viewport} className={styles.scene} data-playing={playing} tabIndex={0} role="group" aria-label="Original Mario level" aria-describedby="original-level-controls"
-      onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget) && !controlsTarget?.contains(event.relatedTarget)) pause(); }}
       onKeyDown={event => { if (event.target !== event.currentTarget) return; if (event.code === "Escape") { pause(); return; } if (playing && bindings[event.code]) { event.preventDefault(); if (!event.repeat) press(event.code); } }}
       onKeyUp={event => { if (playing && bindings[event.code]) { event.preventDefault(); lift(event.code); } }}>
-      <div ref={scene} className={styles.course}>
+      {/* Let the browser scroll to focused scenery without the camera snapping back to the player. */}
+      <div ref={scene} className={styles.course} onFocus={playing ? pause : undefined}>
       <RetroOverworld />
       <OnePieceEasterEgg kind="nami" />
       <div className={styles.blocks}>
@@ -292,11 +322,6 @@ export default function PlayableHero() {
       </Link>
       <div className="pointer-events-none absolute inset-0 z-[45]"><Staircase /><EndScene /></div>
       </div>
-    </div>
-    <div className={styles.touch} hidden={!playing} aria-label="Touch game controls">
-      {[["ArrowLeft","Move left","←"],["ArrowRight","Move right","→"],["Space","Jump","Jump"],["ArrowDown","Enter pipe","↓"]].map(([code,label,text]) => <button key={code} aria-label={label} disabled={!playing}
-        onPointerDown={event => { event.preventDefault(); event.currentTarget.setPointerCapture(event.pointerId); press(code); }}
-        onPointerUp={() => lift(code)} onPointerCancel={() => lift(code)} onLostPointerCapture={() => lift(code)}>{text}</button>)}
     </div>
     {exploring && <PortfolioWalk onExit={exitExploration} />}
   </div>;

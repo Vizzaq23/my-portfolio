@@ -8,6 +8,7 @@ import * as Dialog from "@radix-ui/react-dialog"
 import { Play, XIcon } from "lucide-react"
 import { AnimatePresence, motion, useReducedMotion } from "motion/react"
 
+import { useScenery } from "@/components/SceneryToggle"
 import { cn } from "@/lib/utils"
 
 type AnimationStyle =
@@ -87,7 +88,8 @@ export function HeroVideoDialog({
   onOpenChange,
 }: HeroVideoProps) {
   const [isVideoOpen, setIsVideoOpen] = useState(false)
-  const reducedMotion = useReducedMotion()
+  const { paused } = useScenery()
+  const reducedMotion = useReducedMotion() || paused
   const selectedAnimation = animationVariants[reducedMotion ? "fade" : animationStyle]
   const setOpen = (open: boolean) => { setIsVideoOpen(open); onOpenChange?.(open) }
 

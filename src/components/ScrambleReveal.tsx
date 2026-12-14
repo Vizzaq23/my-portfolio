@@ -71,7 +71,7 @@ export default function ScrambleReveal({ text, duration = 620 }: { text: string;
   const root = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   useEffect(() => {
-    if (!root.current || matchMedia("(prefers-reduced-motion: reduce)").matches ||
+    if (!root.current || document.documentElement.dataset.sceneryPaused === "true" || matchMedia("(prefers-reduced-motion: reduce)").matches ||
         document.documentElement.dataset.portfolioWalking === "true") {
       setProgress(1);
       return;
