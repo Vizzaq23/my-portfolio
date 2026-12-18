@@ -42,7 +42,7 @@ export default function About({ playerStats = false }: { playerStats?: boolean }
             <p>I’d like to work across a product with a team that reviews code together. I’m especially interested in games, sports, collectibles and consumer products.</p>
             <div className="profile-career-actions">
               <a href="/resume" className="dev-button dev-button-dark no-underline">View résumé <span aria-hidden="true">↗</span></a>
-              <Link href="/contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></Link>
+              <a href="/contact" className="text-link">Let&apos;s talk <span aria-hidden="true">→</span></a>
             </div>
           </div>
         </div>

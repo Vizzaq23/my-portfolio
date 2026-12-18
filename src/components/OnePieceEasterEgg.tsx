@@ -80,8 +80,8 @@ export default function OnePieceEasterEgg({ kind, placement }: { kind: Secret; p
       <p>{secret.message}</p>
       {kind === "nami" && <nav className="nami-routes" aria-label="Choose a destination">
         <Link href="/castle">Castle → Projects</Link>
-        <Link href="/contact">Pipe → Contact</Link>
-        <Link href="/player-stats">Player → About me</Link>
+        <a href="/contact">Pipe → Contact</a>
+        <a href="/player-stats">Player → About me</a>
       </nav>}
     </div>, kind === "nami" && root.current ? root.current : document.body)}
   </div>;

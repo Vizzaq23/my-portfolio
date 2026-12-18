@@ -201,6 +201,30 @@ try {
     }, { viewport: { width, height }, reducedMotion: "reduce" });
   }
 
+  await check("cave entrances request the standalone documents directly", async page => {
+    const routes = new Set(["/player-stats", "/pinball", "/experience", "/contact"]);
+    const requests = [];
+    page.on("request", request => {
+      const url = new URL(request.url());
+      if (url.origin === base.origin && routes.has(url.pathname)) {
+        requests.push([url.pathname, request.resourceType()]);
+      }
+    });
+
+    for (const [from, selector, to, room] of [
+      ["/", "a.level-runner", "/player-stats", "about"],
+      ["/", 'a.runner-obstacle[href="/contact"]', "/contact", "contact"],
+      ["/", '.hero-copy a[href="/contact"]', "/contact", "contact"],
+      ["/projects/tcg-shelf", 'main a[href="/contact"]', "/contact", "contact"],
+    ]) {
+      await page.goto(from);
+      await page.locator(selector).press("Enter");
+      await page.locator(`main[data-stage="${room}"] h1`).waitFor();
+      // These HTML rewrites have no React Server Component payload to fetch.
+      assert.deepEqual(requests.splice(0), [[to, "document"]], selector);
+    }
+  }, { viewport: { width: 1440, height: 900 }, isMobile: false, hasTouch: false, reducedMotion: "reduce" });
+
   await check("Tab releases the level camera and reveals the castle while playing", async page => {
     await page.goto("/");
     const play = page.getByRole("button", { name: "Play level", exact: true });
