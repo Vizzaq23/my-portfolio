@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { castlePort, nearbyPort, navigable, oceanBounds, ports, sailStep, type BoatMotion, type SailingBounds } from "@/lib/project-sailing";
+import { castlePort, cavePort, nearbyPort, navigable, oceanBounds, ports, sailStep, type BoatMotion, type SailingBounds } from "@/lib/project-sailing";
 import { harborCenter, islands, type MapPoint } from "@/lib/project-map-route";
 import { clearSailingLine, createSailingRouter, sailingLookAhead } from "@/lib/sailing-route";
 import { cameraStep, cameraOverflow, type CameraAxis } from "@/lib/sailing-camera";
@@ -48,6 +48,10 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
   useEffect(()=>{
     const element=sprite.current!,board=element.closest(".project-map-artboard") as HTMLElement;
     const view=viewport.current!;
+    if (location.hash==="#cave") {
+      position.current=cavePort.point;
+      motion.current={x:cavePort.point[0],y:cavePort.point[1],vx:0,vy:0,angle:90};
+    }
     const moorings=ports.map(port=>({port,node:board.querySelector<SVGGElement>(`[data-mooring="${port.id}"]`)}));
     const titleZones=islands.map(island=>({box:island.box,node:board.querySelector<HTMLElement>(`[data-island="${island.id}"]`)}));
     let frame=0,last=0,lastSteer=-2000,facing=1,heel=0,heave=0,active=true;
@@ -81,7 +85,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       // recenter for initial layout or a real map-scale/width change.
       if(boardWidth!==board.offsetWidth || viewWidth!==view.clientWidth){
         // The map already framed the requested island before the first paint.
-        const focused = publicMap && manualCamera && view.querySelector<HTMLElement>("[data-island]:focus-visible");
+        const focused = publicMap && manualCamera && view.querySelector<HTMLElement>("[data-island]:focus-visible,[data-cave]:focus-visible");
         if (focused) {
           frameIsland(view, focused);
         } else if (boardWidth || !publicMap) {
@@ -128,7 +132,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
     const clear=()=>{releasePointer();keys.current.clear();motion.current.vx=0;motion.current.vy=0;};
     const focusIsland=(event:FocusEvent)=>{
       const link = event.target;
-      if (!(link instanceof HTMLElement) || !link.matches("[data-island]:focus-visible")) return;
+      if (!(link instanceof HTMLElement) || !link.matches("[data-island]:focus-visible,[data-cave]:focus-visible")) return;
       // Tab takes control even during a held key or the camera's trailing glide.
       clear();
       manualCamera=true;
@@ -325,7 +329,7 @@ export default function ProjectBoat({viewport,target,onDock,onNear,options,proje
       <div role="group" className={styles.helm} aria-label="Boat controls" onKeyDown={event=>{if(event.key==="Escape"){event.currentTarget.querySelector<HTMLButtonElement>('button[aria-expanded="true"]')?.focus();keys.current.clear();setPanel(null);}}}>
       <div className={styles.toolbar}>
         <button type="button" aria-expanded={panel==="steer"} aria-controls="sailing-pad" onClick={()=>{keys.current.clear();setPanel(panel==="steer"?null:"steer");}}>Steer {panel==="steer"?"−":"+"}</button>
-        {near&&near!=="gate"&&<button className={styles.dock} type="button" onClick={dock} aria-label={`Dock · ${destination?.label}`}>Dock · {destination?.label}</button>}
+        {near&&near!=="gate"&&<button className={styles.dock} type="button" onClick={dock} aria-label={near==="cave" ? "Enter cave" : `Dock · ${destination?.label}`}>{near==="cave"?"Enter cave":"Dock · "+destination?.label}</button>}
         <button type="button" aria-label="Map settings and help" aria-expanded={panel==="options"} aria-controls="map-options" onClick={()=>{keys.current.clear();setPanel(panel==="options"?null:"options");}}>Map settings {panel==="options"?"−":"+"}</button>
       </div>
       {panel==="options"&&<div id="map-options" className={styles.options}>

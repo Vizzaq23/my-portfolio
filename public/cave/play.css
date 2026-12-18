@@ -1,0 +1,369 @@
+/* The cabinet and Play both enter the game. The switch test is optional. */
+.passage[data-over-table][data-stage='pinball'] { cursor: pointer; }
+.try-switch {
+  display:inline-flex; align-items:center; gap:9px; margin-top:8px; min-height:44px;
+  color:var(--mute); font:550 14px/1.3 var(--technical);
+  transition:color .18s;
+}
+.try-switch svg:first-child {color:var(--amber);}
+.try-switch:is(:hover,:focus-visible,[aria-expanded='true']) {color:var(--paper);}
+.pinball .tester {margin-top:0;}
+.pinball .tester:not([hidden]) {animation:reveal .22s var(--curve) both;}
+.signal-test, .signal-test .hit {display: flex; align-items: center;}
+.signal-test {gap: 16px; margin-top: 9px;}
+.signal-test .hit {
+  gap: 9px; padding: 0 11px; min-height: 39px; white-space: nowrap;
+  font-size: 14px; font-weight: 620; border-radius: 6px;
+  color: var(--paper); border: 1px solid #accaea6e;
+  background: linear-gradient(0deg,#20314a69,#35486088);
+}
+.signal-test .hit:hover { border-color:var(--amber); }
+.signal-test .button-cap {width:14px;height:14px;}
+.signal-test .readout {gap:10px;margin-top:0;line-height:1.32;}
+.pinball .tester {padding-block:14px;}
+@media(max-width: 1020px),(max-height: 710px) {
+  .pinball .tester {padding-block:8px;}
+  .signal-test {margin-top:6px;gap:10px;}
+  .signal-test .hit {min-height:36px;}
+  .signal-test .readout svg {display:none;}
+}
+@media(max-width: 360px),(max-height: 430px) {
+  .signal-test .readout, .signal-test .hit {font-size:13px;}
+  .signal-test .hit {min-height:33px;padding-inline:8px;}
+}
+@media (orientation:landscape) and (max-height:550px) {
+  .try-switch {margin-top:3px; min-height:36px;}
+  .pinball[data-testing=true] .kicker {display:none;}
+}
+.passage[data-playing='true'] :is(.header,.chapter,.shade,.skip) {
+  opacity:0;visibility:hidden;pointer-events:none;
+}
+.play-table {
+  --edge: clamp(16px, 3.7vw, 68px);
+  --top: max(env(safe-area-inset-top),clamp(12px,3.4vh,42px));
+  --gap: max(env(safe-area-inset-bottom),clamp(18px,4.4vh,56px));
+  --rail: max(16px,calc(25vw - 15.8vh - 6.2rem));
+  --pad: 156px;
+  --pad-height: 48px;
+  --inset-x: max(var(--edge),env(safe-area-inset-left),env(safe-area-inset-right),var(--rail));
+  position:fixed; inset:0; margin:0; padding:0;
+  width:100%; height:100%; max-width:none; max-height:none;
+  border:0; color:var(--paper); font-family:var(--font-body);
+  background:transparent; outline:0; cursor:default;
+  isolation:isolate; overflow:hidden; user-select:none; touch-action:none;
+  -webkit-touch-callout:none; overscroll-behavior:none;
+}
+.play-table::backdrop {
+  background:linear-gradient(90deg, #030a17d9, #06102188 19%, transparent 38%, transparent 62%,#030a1799 81%,#030a17e0),
+    radial-gradient(ellipse at center, transparent 35%,#03081782 90%);
+  animation: fade-to-seat .62s var(--curve) both;
+}
+@keyframes fade-to-seat { from {opacity:0;} to {opacity:1;} }
+.play-table :is(.arena-score,.play-controls,.table-header) {
+  animation:fade-to-seat .36s .41s var(--curve) both;
+}
+.play-table .table-header {animation-delay:0s;}
+.play-table button {touch-action:none;}
+.play-table .round-control:disabled {opacity:.55;cursor:default;}
+.table-header {
+  position:absolute; top:var(--top); left:max(var(--edge),env(safe-area-inset-left));
+  right:max(var(--edge),env(safe-area-inset-right));
+  display:flex; align-items:center; justify-content:space-between; gap:10px;
+  z-index:4; pointer-events:none;
+}
+.table-header button {pointer-events:auto;}
+.step-back, .round-control, .table-options, .play-controls, .flipper,
+.launch-ball, .ball-count, .house-rules dl div, .house-rules dt, .marquee {
+  display:flex;align-items:center;
+}
+.table-options {gap:10px;}
+.step-back, .round-control, .flipper {
+  justify-content:center; color:var(--ice);
+  background:linear-gradient(160deg,#162a41eb,#061324e8);
+  border:1px solid #accae654;
+  box-shadow: 0 2px 9px #02071335;
+  transition: border-color .18s,background-color .18s,translate .12s;
+}
+.step-back,.round-control {min-width:44px; min-height:44px;border-radius:24px;}
+.step-back {gap:8px;font-size:15px;font-weight:620;padding-inline:12px 18px;}
+.play-table :is(.round-control,.step-back,.flipper):hover {border-color:#d2e9ffb3;}
+.play-table :is(.round-control,.step-back):active {translate:0 2px;}
+.arena-score {
+  position:absolute; bottom:calc(var(--gap) + var(--pad-height) + 13px);
+  inset-inline:var(--inset-x); display:flex; justify-content:space-between; align-items:center;
+  text-shadow:0 1px 9px #051123,0 2px 16px #000;
+  z-index:1;pointer-events:none;white-space:nowrap;font-variant-numeric:tabular-nums;
+}
+.arena-score strong {
+  position:absolute; bottom:calc(100% + 5px); width:var(--pad); text-align:center;
+  font:650 28px/1.1 var(--font-display);font-variant-numeric:tabular-nums;
+  letter-spacing:-.025em;color:var(--paper);
+}
+/* The cabinet already shows the live score on large 3D views. Keep the
+   text value accessible and visible on small screens or on the flat rink. */
+@media (aspect-ratio > 11/10) and (min-height:600px) and (forced-colors:none) {
+  .play-table[data-world='ready'] .arena-score strong {
+    width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+  }
+}
+.ball-count,.record {width:var(--pad);text-align:center;justify-content:center;font-size:15px;}
+.ball-count {gap:4px; font-weight:630;}
+.ball-count span {color:var(--mute);font-weight:480;}
+/* These four small icons appear together during the camera move. Solid layers
+   avoid a first-paint stall from their gradients on a cold GPU context. */
+.ball-count i {
+  position:relative;display:block;width:14px;height:14px;border-radius:50%;margin-right:3px;
+  background:#1c3756;
+  box-shadow:0 0 0 1px #c4ddff5e,0 2px 4px #000,inset 1px -2px 1px #97bdde,
+    inset 3px 3px 3px #76aed2,inset -3px -2px 3px #06152b;
+}
+.ball-count i::after {
+  content:"";position:absolute;left:4px;top:3px;width:7px;height:4px;
+  transform:rotate(-22deg);border-radius:50%;background:#f2faff;
+}
+.record {color:var(--paper);font-weight:600;}
+.record span {color:var(--mute);font-weight:470;margin-right:4px;}
+.house-rules {font-size:16px;}
+.house-rules dl {margin:14px 0 18px; padding-bottom:14px; border-bottom:1px solid var(--rule);}
+.house-rules dl div {justify-content:space-between;min-height:33px;gap:10px;}
+.house-rules dt {gap:12px;font-weight:500;color:var(--ice);}
+.house-rules dd {margin:0;font-weight:640;}
+.house-rules i {display:block;width:17px;height:15px;}
+.goal-icon {
+  position:relative;border:3px solid #ff7875;border-bottom:none;border-radius:4px 4px 0 0;
+}
+.goal-icon::after {
+  content:"";position:absolute;inset:0;margin:auto;width:1px;
+  background:#cee9fc91;box-shadow:-3px 0 #cee9fc91,3px 0 #cee9fc91;
+}
+.pop-icon {
+  background:#dc1238;border-radius:50%;border:1px solid #ff726f;
+  box-shadow:0 2px 0 #7f1734,0 3px 0 #dbe6ff,inset 1px 3px 2px #ff7e8e;
+}
+.target-icon {
+  position:relative;border-inline:4px solid #ff616e;transform:rotate(-23deg) scale(.85);
+}
+.target-icon::before {
+  content:"";position:absolute;inset:2px -2px;border-block:3px solid #eef;
+}
+.marquee {gap:5px;justify-content:space-between;}
+.marquee span {
+  color:var(--mute); font:700 18px/1.6 var(--font-display);
+  text-align:center;flex:1; border-bottom:2px solid #8cbbd880;
+}
+.marquee [data-lit='true'] {color:var(--amber);border-color:currentColor; text-shadow:0 0 11px #fba82998;}
+.house-rules p {margin-top:11px;font-size:14px;color:var(--mute);line-height:1.46;text-wrap:pretty;}
+.play-zones {position:absolute; inset:0; touch-action:none;}
+.play-controls {
+  position:absolute;bottom:var(--gap);left:0;right:0;
+  justify-content:space-between; gap:12px;pointer-events:none;
+  padding-inline:var(--inset-x);
+}
+.play-controls button {pointer-events:auto;}
+.flipper,.launch-ball,.shot-result {
+  font-weight:620;font-size:15px; min-height:var(--pad-height); border-radius:8px;
+}
+.flipper,.launch-ball {gap:9px;}
+.flipper {
+  box-shadow:0 3px 0 #020915,0 -4px 0 #051226 inset,0 1px 1px #a0d1ff2a inset;
+  min-width:var(--pad);
+}
+.play-controls kbd {
+  font:inherit; font-size:14px; border:1px solid #95b7d171; border-radius:5px;
+  padding:3px 7px; display:grid; place-items:center; min-height:26px;
+}
+.flipper.right {flex-direction:row-reverse;}
+.flipper[data-down='true'] {
+  border-color:var(--amber);background:linear-gradient(140deg,#664728,#443021);
+  color:#ffe6b8; translate:0 3px; box-shadow:0 0 20px #e2944444;
+}
+.launch-ball,.shot-result {
+  position:absolute; left:50%; translate:-50% 0; display:flex;justify-content:center;
+  align-items:center; width:clamp(202px,27vw,226px);
+}
+.launch-ball {
+  background:linear-gradient(160deg,#ffe09e,#ffc366); color:#1b1411;
+  box-shadow:0 3px 0 #a36128,0 8px 21px #01091daf,0 1px 2px #ffebc0 inset;
+  border:1px solid #ffe5ae;overflow:visible;
+}
+.launch-ball[data-down='true'] {translate:-50% 2px;}
+.launch-ball kbd {border-color:#6a411a82;}
+/* Inset the meter so a moving fill doesn't need a rounded clip on the first pull. */
+.launch-ball i {
+  position:absolute;left:7px;right:7px;bottom:3px;height:4px;border-radius:2px;transform-origin:left;
+  transform:scaleX(var(--power,0));background:#ad261c;
+}
+.shot-result {
+  color:var(--paper);background:#070e1cce;box-shadow:0 0 16px #0813239f;
+  text-shadow:0 2px 4px #020713; font:650 17px/1.2 var(--font-display);
+  animation:shot-in .21s var(--curve);white-space:pre;
+}
+.shot-result:empty {background:none;box-shadow:none;}
+/* Keep the horizontal anchor in translate untouched throughout each award. */
+@keyframes shot-in {
+  from {opacity:.76;transform:translateY(3px);}
+}
+[data-phase='goal'] .shot-result {color:var(--amber);}
+.intermission {
+  position:absolute; inset:0; background:#030912de;display:grid;
+  place-items:safe center;overflow-y:auto; z-index:3;
+  padding: max(66px,calc(env(safe-area-inset-top) + 64px)) 18px max(18px,env(safe-area-inset-bottom));
+  touch-action:pan-y;
+}
+.pause-content {
+  width:min(100%,300px);text-align:center;display:grid;justify-items:center;gap:10px;
+}
+.pause-content h2 {font:640 clamp(34px,5.2vh,48px)/1.05 var(--font-display);letter-spacing:-.014em;}
+.round-total {font:630 clamp(24px,3.5vh,32px)/1.2 var(--font-display);color:var(--amber);}
+.round-total span,.pause-content p {font:460 16px/1.4 var(--font-body); color:var(--mute);}
+.play-table[data-phase='over'] .intermission {
+  padding-block:max(56px,calc(env(safe-area-inset-top) + 50px)) max(56px,env(safe-area-inset-bottom));
+}
+.pause-content .round-record {display:flex;align-items:center;gap:8px;}
+.round-record svg {color:var(--amber);}
+@media (prefers-reduced-motion:no-preference) {
+  .passage[data-still='false'] .play-table {
+    & .ball-count i { --entry:-6px -2px; --turn:-90deg; }
+    & .goal-icon { --entry:0 -4px; }
+    & .pop-icon { --wait:.075s; }
+    & .target-icon { --turn:24deg; --wait:.15s; }
+    & .round-record svg { --entry:0 6px; --turn:-17deg; }
+    & :is(.ball-count i,.house-rules i,.round-record svg) {
+      animation:icon-in .46s var(--curve) var(--wait,0s) backwards;
+    }
+    & .flipper.left { --entry:4px 0; --intent:translateX(-2px); }
+    & .flipper.right { --entry:-4px 0; --intent:translateX(2px); }
+    & .flipper[data-down='true'] svg { transition-duration:60ms; }
+    & .flipper.left[data-down='true'] svg { transform:rotate(28deg) translateY(-2px); }
+    & .flipper.right[data-down='true'] svg { transform:rotate(-28deg) translateY(-2px); }
+  }
+}
+.pause-content .primary {margin-top:8px;}
+.pause-content .house-rules {width:min(100%,245px);}
+.pause-content .house-rules dl {margin:0 0 8px;}
+.back-to-cave {min-height:44px;font-size:15px;font-weight:600;color:var(--ice);}
+.back-to-cave:hover {text-decoration:underline;}
+[data-interrupted='true'] .arena-score {display:none;}
+.flat-rink {
+  display:block;position:absolute; height:min(90%,141vw);width:auto;top:46%;left:50%;
+  translate:-50% -50%;background-position:center;background-size:100% 100%;
+  border-radius:7px;box-shadow:0 0 0 3px #263a51,0 9px 38px #000a;
+}
+.play-table:not([data-world='ready']) {background:radial-gradient(ellipse,#16335b,#040c1a 86%);}
+.passage[data-still='true'] .play-table::backdrop {animation:none;}
+@media (min-aspect-ratio:11/10) and (max-width:1020px) {
+  .play-table {--edge:18px;--pad:150px;}
+  .house-rules {font-size:14px;}
+}
+@media (max-aspect-ratio:11/10) {
+  .play-table {--edge:clamp(9px,3.2vw,24px);--top:max(9px,env(safe-area-inset-top));--gap:max(env(safe-area-inset-bottom),18px);}
+  .play-table::backdrop {background:linear-gradient(#020918f5,#020a18a1 9%,transparent 24%,transparent 68%,#020a18c9 87%,#030917 99%);}
+  .step-back span,.arena-score .record,.arena-score .ball-count i {display:none;}
+  .step-back {padding:0;}
+  .table-options {gap:7px;}
+  .arena-score {
+    inset:var(--top) auto auto 50%; translate:-50% 0;gap:13px;
+    align-items:center; height:44px;white-space:nowrap;
+  }
+  .arena-score strong {position:static;width:auto;font-size:25px;}
+  .ball-count {width:auto;font-size:14px;gap:3px;}
+  .play-controls {
+    display:grid; grid-template-columns:1fr 1.45fr 1fr; padding:0 var(--edge);
+    left:50%;translate:-50% 0;width:min(100%,620px);gap:8px;
+  }
+  .play-controls .flipper, .play-controls .launch-ball, .play-controls .shot-result {
+    position:relative; left:auto; translate:none;min-width:0;width:100%; min-height:64px;
+    flex-direction:column; gap:3px;font-size:14px;line-height:1.25;
+  }
+  .play-controls .shot-result { font-size:15px;background:none;box-shadow:none;white-space:normal;text-align:center;}
+  .play-controls .long-word {display:none;}
+  .play-controls kbd {border:0; padding:0; min-height:19px;}
+  .play-controls .launch-ball kbd {font-size:12px;}
+  .play-controls button[data-down='true'] {translate:0 2px;}
+  .flat-rink {top:48%;height:min(71%,143vw);}
+}
+@media (pointer:coarse) {
+  .launch-ball kbd {display:none;}
+  .flipper kbd {border:0;}
+}
+@media (max-height: 535px) and (aspect-ratio > 11/10) {
+  .play-table {--top:max(6px,env(safe-area-inset-top));--gap:max(11px,env(safe-area-inset-bottom));--pad:126px;--pad-height:44px;}
+  .arena-score strong {font-size:24px;}
+  .ball-count,.record {font-size:14px;}
+  .house-rules dl {margin:0 0 5px;padding:0 0 5px;}
+  .house-rules dl div {min-height:26px;}
+  .play-controls {gap:5px;}
+  .flipper,.launch-ball,.shot-result {min-height:44px;font-size:14px;}
+  .flipper {gap:6px;}
+  .flipper kbd {padding:2px;}
+  .step-back {padding-inline:8px 13px;}
+  .launch-ball,.shot-result {width:190px;gap:8px;}
+  .table-options {gap:5px;}
+  .play-table:not([data-phase='over']) .pause-content {
+    width:min(92%,570px);grid-template-columns:1fr 1fr;gap:8px 24px;
+  }
+  .pause-content .house-rules {grid-column:2;grid-row:1 / span 4;}
+  .pause-content .back-to-cave {min-height:36px;}
+  .pause-content h2 {font-size:36px;}
+}
+@media(max-width: 640px) and (aspect-ratio > 11/10) {
+  .play-table {--edge:10px;--pad:85px;}
+  .step-back span,.long-word,.record,.launch-ball kbd {display:none;}
+  .step-back {padding:0;}
+  .launch-ball,.shot-result {width:min(130px,calc(100% - 214px));}
+  .shot-result {font-size:14px;white-space:normal;text-align:center;text-wrap:balance;}
+  .arena-score strong {font-size:21px;}
+  .ball-count {font-size:13px;}
+}
+@media(max-width: 399px) and (max-aspect-ratio:11/10) {
+  .arena-score {left:44%;gap:8px;}
+  .table-options {gap:2px;}
+  .arena-score strong {font-size:21px;}
+  .ball-count {font-size:13px;}
+  .launch-ball {padding-inline:6px;}
+  .play-controls .launch-ball {font-size:13px;}
+}
+@media(max-height: 650px) {
+  .pause-content {gap:7px;}
+  .pause-content .primary {min-height:44px;}
+  .pause-content .house-rules p {font-size:13px;}
+  .pause-content .house-rules dl div {min-height:26px;}
+}
+@media(max-height:485px) and (max-aspect-ratio:11/10) {
+  .intermission {padding-block:56px max(8px,env(safe-area-inset-bottom));}
+  .pause-content {gap:5px;}
+  .pause-content h2 {font-size:30px;}
+  .round-total {font-size:23px;}
+  .pause-content .house-rules {width:100%;}
+  .pause-content .house-rules dl {display:flex;justify-content:space-around;padding:0;margin:0 0 3px;}
+  .pause-content .house-rules dl div {flex-direction:column;gap:1px;font-size:14px;padding-block:3px;}
+  .pause-content .house-rules dt {gap:5px;}
+  .pause-content .marquee span {font-size:14px;}
+  .pause-content .house-rules p {margin:4px 0 0;line-height:1.2;}
+  .pause-content .primary {margin-top:2px;}
+  .pause-content .back-to-cave {min-height:35px;}
+}
+@media(max-height:360px) and (max-aspect-ratio:11/10) {
+  .pause-content {gap:3px;}
+}
+@media (forced-colors: active) {
+  .play-table :is(.shot-result,.intermission,.arena-score > *) {
+    background:Canvas;color:CanvasText;border-radius:6px;
+  }
+  .play-table button {border:1px solid ButtonText;color:ButtonText;background:ButtonFace;}
+  .play-table button:focus-visible {outline:3px solid Highlight;outline-offset:2px;}
+  .play-table .flat-rink {forced-color-adjust:none;}
+  .play-controls button[data-down='true'] {outline:3px solid Highlight;outline-offset:-4px;}
+  .marquee [data-lit='true'] {border-bottom:3px solid Highlight;}
+  .launch-ball i {background:Highlight;}
+}
+@media (forced-colors:active) and (min-aspect-ratio:11/10) {
+  .play-table .arena-score > * {box-shadow:0 0 0 4px Canvas;}
+}
+[data-interrupted='true'] .play-controls {visibility:hidden;}
+@media (orientation:landscape) and (max-height:375px){
+  .pinball .tester {padding-block:2px;margin-top:6px;}
+  .signal-test {margin-top:2px;}
+  .signal-test .readout {font-size:12px;line-height:1.16;padding-bottom:0;}
+  .signal-test .hit {font-size:12px;min-height:30px;}
+}

@@ -3,13 +3,13 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { IconBriefcase2, IconMail } from "@tabler/icons-react";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { trackPortfolioEvent } from "@/lib/analytics";
 import styles from "./nav-bar.module.css";
 
 const destinations: Record<string, string> = {
   about: "/player-stats#about",
-  experience: "/player-stats#experience",
+  experience: "/experience#experience",
   contact: "/contact",
   projects: "/castle#projects",
   "all-projects": "/castle#all-projects",
@@ -19,13 +19,14 @@ export default function NavBar() {
   const pathname = usePathname();
   const router = useRouter();
   const castle = pathname === "/castle";
-  const [statsSection, setStatsSection] = useState("about");
 
   useEffect(() => {
     function followOldLink() {
       const id = location.hash.slice(1);
       if (pathname === "/" || (castle && ["about", "experience", "contact"].includes(id))) {
-        if (Object.hasOwn(destinations, id)) router.replace(destinations[id]);
+        if (!Object.hasOwn(destinations, id)) return;
+        if (id === "projects" || id === "all-projects") router.replace(destinations[id]);
+        else window.location.replace(destinations[id]);
       }
     }
     followOldLink();
@@ -33,33 +34,17 @@ export default function NavBar() {
     return () => window.removeEventListener("hashchange", followOldLink);
   }, [castle, pathname, router]);
 
-  useEffect(() => {
-    if (pathname !== "/player-stats") return;
-    function updateSection() {
-      const top = document.getElementById("experience")?.getBoundingClientRect().top ?? Infinity;
-      setStatsSection(top <= 160 ? "experience" : "about");
-    }
-    const frame = requestAnimationFrame(updateSection);
-    window.addEventListener("scroll", updateSection, { passive: true });
-    window.addEventListener("resize", updateSection);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", updateSection);
-      window.removeEventListener("resize", updateSection);
-    };
-  }, [pathname]);
-
   return <header className={styles.header}>
     <nav className={styles.nav} aria-label="Primary">
       <Link href="/#top" aria-label="QV — Quintin Vizza home" className={styles.mark}>QV</Link>
       <Link href={destinations.projects} aria-current={castle ? "page" : undefined}>Projects</Link>
-      <Link href={destinations.about} aria-current={pathname === "/player-stats" && statsSection === "about" ? "location" : undefined}>About</Link>
-      <Link href={destinations.experience} aria-label="Experience" aria-current={pathname === "/player-stats" && statsSection === "experience" ? "location" : undefined}>
+      <a href={destinations.about}>About</a>
+      <a href={destinations.experience} aria-label="Experience">
         <IconBriefcase2 className={styles.compactIcon} size={17} aria-hidden="true" /><span className={styles.fullLabel}>Experience</span>
-      </Link>
-      <Link href={destinations.contact} aria-label="Contact" aria-current={pathname === "/contact" ? "page" : undefined}>
+      </a>
+      <a href={destinations.contact} aria-label="Contact">
         <IconMail className={styles.compactIcon} size={17} aria-hidden="true" /><span className={styles.fullLabel}>Contact</span>
-      </Link>
+      </a>
       <a href="/resume" onClick={() => trackPortfolioEvent("resume_click", { source: "nav" })}>Résumé</a>
     </nav>
   </header>;

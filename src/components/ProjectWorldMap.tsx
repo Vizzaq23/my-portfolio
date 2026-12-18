@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { projectPath, projects } from "@/data/projects";
 import { gate, harborCenter, islands, type Island } from "@/lib/project-map-route";
-import { castlePort } from "@/lib/project-sailing";
+import { castlePort, cavePort } from "@/lib/project-sailing";
 import shapes from "../../public/worlds/archipelago/hit-shapes.json";
 import IslandScene from "./IslandScene";
 import sceneStyles from "./island-scene.module.css";
@@ -23,6 +23,7 @@ function position(island: Island): CSSProperties {
 export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballReveal,projectRail}: Props) {
   const [pinballHits,setPinballHits] = useState(0);
   const [target,setTarget] = useState(returnedId || "gate");
+  const cave=useRef<HTMLAnchorElement>(null);
   const [sound,setSound] = useState(false);
   const [music,setMusic] = useState(false);
   const [closeUp,setCloseUp] = useState(true);
@@ -55,6 +56,11 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
     const el=viewport.current;
     const board=el?.firstElementChild as HTMLElement | null;
     if (!el || !board) return;
+    if (location.hash==="#cave" && cave.current && !returnedId) {
+      el.scrollLeft=board.offsetLeft+cavePort.point[0]/840*board.offsetWidth-el.clientWidth/2;
+      cave.current.focus({preventScroll:true});
+      return;
+    }
     const linked=islands.find(i=>location.hash==="#project/"+i.id);
     if (linked) setTarget(linked.id);
     else if (returnedId) return;
@@ -68,7 +74,7 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
     const now=performance.now();
     if(last.current.id===id && now-last.current.time<1200) return;
     last.current={id,time:now};
-    if(sound && audio.current) { audio.current.src="/worlds/level-sounds/"+id+".wav"; audio.current.volume=.36; void audio.current.play().catch(()=>{}); }
+    if(id!=="cave" && sound && audio.current) { audio.current.src="/worlds/level-sounds/"+id+".wav"; audio.current.volume=.36; void audio.current.play().catch(()=>{}); }
   }
   function open(event:MouseEvent<HTMLAnchorElement>,index:number) {
     if(event.ctrlKey||event.metaKey||event.shiftKey||event.altKey||event.button!==0) return;
@@ -126,6 +132,10 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
             </a>;
           })}
         </nav>
+        <a className={styles.cave} ref={cave} data-cave="" href="/player-stats#about" aria-label="Enter cave · About Quintin">
+          <span aria-hidden="true" className={styles.caveArt} />
+          <span className={styles.titleFace} data-island-label=""><span>Enter </span>Cave</span>
+        </a>
         <ProjectBoat viewport={viewport} target={target} projectRail={projectRail} options={<>
           <div role="group" aria-label="Map scale">
             <button type="button" aria-pressed={!closeUp} onClick={()=>setCloseUp(false)}>Wide view</button>
@@ -137,6 +147,7 @@ export default function ProjectWorldMap({currentIndex,onOpen,returnedId,pinballR
           </div>
           <p>Hold the mouse on the water to steer. Use WASD or arrows to sail, Space to brake and E to dock. On touchscreens, use Steer and swipe to look around.</p>
         </>} onNear={id=>{if(id)visit(id);}} onDock={id=>{
+          if (id==="cave") { cave.current?.click(); return; }
           const link=viewport.current?.querySelector<HTMLAnchorElement>(`[data-island="${id}"]`);
           link?.click();
         }}/>
