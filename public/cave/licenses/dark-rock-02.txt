@@ -1,0 +1,9 @@
+Dark Rock 02 by Amal Kumar, via Poly Haven
+https://polyhaven.com/a/dark_rock_02
+CC0 1.0 Universal
+https://creativecommons.org/publicdomain/zero/1.0/
+https://polyhaven.com/license
+
+The cave uses a packed texture derived from the 1K diffuse, occlusion,
+displacement and OpenGL normal maps. The original files and checksums are
+listed in tools/stone-source.json in the source distribution.

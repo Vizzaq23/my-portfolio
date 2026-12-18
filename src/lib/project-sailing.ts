@@ -9,11 +9,19 @@ export const ports = [...islands,gate].map(island => {
   const angle=Number((Math.atan2(x-point[0],point[1]-y)*180/Math.PI).toFixed(3));
   return {id:island.id,label:island.label,shore:[x,y] as MapPoint,point,angle,length:Number(Math.hypot(point[0]-x,point[1]-y).toFixed(3))};
 });
+// The north mooring leads to About. Keep the nine project destinations unchanged.
+export const cavePort = {
+  id:"cave", label:"Cave", shore:[702,-21] as MapPoint, point:[697,12] as MapPoint,
+  angle:8.616, length:Math.hypot(5,33),
+};
+ports.push(cavePort);
 export const castlePort = ports.find(port=>port.id==="gate")!;
-const outlines = [...islands,gate].map(island=>shapes[island.id as keyof typeof shapes].split(",").map(point=>{
+const outlines:MapPoint[][] = [...islands,gate].map(island=>shapes[island.id as keyof typeof shapes].split(",").map(point=>{
   const [x,y]=point.trim().split(" ").map(parseFloat);
   return [island.box[0]+x*island.box[2]/100,island.box[1]+y*island.box[3]/100] as MapPoint;
 }));
+// Leave the waterline, pier and approach clear for the whole hull.
+outlines.push([[651,-45],[663,-77],[696,-89],[728,-81],[751,-52],[740,-31],[722,-26],[664,-26]]);
 function inside(x:number,y:number,polygon:MapPoint[]) {
   let hit=false;
   for(let i=0,j=polygon.length-1;i<polygon.length;j=i++) {

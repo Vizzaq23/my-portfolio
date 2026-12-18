@@ -310,3 +310,95 @@
   .destination[data-visited] :is(.crt,.marquee,.foil) { animation-duration:1s; }
   .destination[data-visited] :is(.pinball,.arrow,.balance,.lens,.hoist,.butterfly) { animation-duration:1.8s; }
 }
+
+/* Keep the link separate from the project polygons, which have their own
+   card and focus restoration. The landing aligns with the new mooring. */
+.cave {
+  position:absolute;
+  left:76.31%;
+  width:14.3%;
+  bottom:102.15%;
+  aspect-ratio:172 / 128;
+  display:block;
+  color:#ffe79a;
+  text-decoration:none;
+  z-index:4;
+  touch-action:manipulation;
+  scroll-margin-top:82px;
+}
+.caveArt {
+  position:absolute;
+  inset:0;
+  display:block;
+  background:url("/worlds/archipelago/cave.png") center / contain no-repeat;
+  image-rendering:pixelated;
+  filter:drop-shadow(0 2px 2px #0b164c7d);
+}
+.cave::before {
+  content:"";
+  position:absolute;
+  inset:56% -7% -9%;
+  background:radial-gradient(ellipse closest-side,#7ffff8cc 42%,#65f5fc71 74%,transparent 100%);
+}
+.cave .titleFace {
+  position:absolute;
+  bottom:99%;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:clamp(12px,1.2cqw,19px);
+  color:#ffe1a1;
+  white-space:nowrap;
+}
+.cave:is(:focus-visible,:hover) .caveArt {filter:brightness(1.16) drop-shadow(0 0 6px #aaffff)}
+.cave:focus-visible {outline:2px solid #fff1ad;outline-offset:3px;border-radius:22%}
+.cave:is(:focus-visible,:hover) .titleFace {text-decoration:underline;text-underline-offset:4px}
+/* Reserve the sea between the nav and the dock for both landmarks. The
+   cave extends above the chart by ~9% of its width, the ship below by 22%. */
+@media (min-width:521px) and (max-height:760px), (min-aspect-ratio:21/10) {
+  .castleScene .viewport .surface {
+    --fit-width: max(540px, calc(308svh - 685px));
+    --phone-chart-width:min(1440px,var(--fit-width));
+    min-width:min(780px,var(--fit-width));
+    max-width:var(--fit-width);
+    margin-inline:max(144px, 10%, (100% - var(--fit-width)) / 2);
+    margin-top:clamp(165px, calc(32svh + 6px), 275px);
+  }
+  .cave {width:10.6%; left:78.15%}
+  .cave .titleFace {font-size:clamp(12px,1.12cqw,16px);bottom:96%}
+}
+@media (min-width:521px) and (max-width:780px) {
+  .castleScene .viewport .surface {--phone-chart-width:min(1100px,var(--fit-width,1100px))}
+}
+@media (max-width:520px) and (min-height:511px) {
+  .castleScene .world > .chartHeader {top:65px}
+  .castleScene .world > .chartHeader p {display:none}
+  .castleScene .world .viewport {
+    --phone-chart-width:min(clamp(780px,245vw,1100px), max(780px, calc(275svh - 675px)));
+    padding-top:clamp(64px,calc(28svh - 87px),131px);
+  }
+  .cave {width:12.7%;left:77.11%}
+  .cave .titleFace {font-size:13px}
+  .cave .titleFace span {display:none}
+}
+@media (max-height:510px) {
+  .castleScene .viewport .surface {
+    --fit-width:max(536px,calc(312svh - 467px));
+    --phone-chart-width:min(1080px,var(--fit-width));
+    margin-top:clamp(115px,calc(30svh + 20px),165px);
+    min-width:min(730px, var(--fit-width));
+    max-width:var(--fit-width);
+  }
+  .cave {width:11.3%;left:77.81%;bottom:100.65%}
+  .cave .titleFace {font-size:12px;left:104%;bottom:39%;transform:none}
+  .cave .titleFace span {display:none}
+}
+
+@media (min-width:981px) and (max-height:510px) {
+  .castleScene .viewport .surface {
+    --fit-width:max(534px,calc(305svh - 658px));
+    margin-top:max(114px,calc(30svh + 5px));
+  }
+}
+@media (max-width:520px) and (max-height:613px) and (min-height:511px) {
+  .cave {width:11%; left:77.95%}
+}

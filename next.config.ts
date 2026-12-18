@@ -10,7 +10,14 @@ const nextConfig: NextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   async rewrites() {
-    return [{ source: "/resume.pdf", destination: "/resume" }];
+    // Each cave room is a complete document, including its no-script view.
+    return [
+      { source: "/resume.pdf", destination: "/resume" },
+      { source: "/player-stats", destination: "/cave/index.html" },
+      { source: "/pinball", destination: "/cave/pinball.html" },
+      { source: "/experience", destination: "/cave/experience.html" },
+      { source: "/contact", destination: "/cave/contact.html" },
+    ];
   },
 };
 

@@ -1,0 +1,1590 @@
+/* The camera measures these edges to keep the model beside the caption. */
+.chapter {
+  position:absolute;
+  display:flex;
+  align-items:center;
+  inset: max(var(--scene-y, 0px), calc(74px + env(safe-area-inset-top))) auto calc(28px + env(safe-area-inset-bottom)) calc(var(--gutter) - 12px);
+  width:min(calc(43.5vw + 24px), 512px);
+  pointer-events:none;
+}
+.chapter:has(.caption) { width:min(calc(39.5vw + 24px),454px); }
+.chapter:has(.caption) .reading { width:100%; }
+.passage .shade {
+  z-index:-2;
+  opacity:var(--exposure,1);
+  background:radial-gradient(ellipse var(--rx, 35vw) var(--ry, 38vh) at var(--x, 20%) var(--y, 54%),
+    rgb(1 7 12 / .79),rgb(2 7 11 / .64) 48%,rgb(3 8 12 / .35) 69%,transparent 100%);
+}
+.passage:has(.detail, .git-log, .pinball[data-testing='true']) .shade {
+  background:radial-gradient(ellipse var(--rx, 40vw) var(--ry, 62vh) at var(--x, 21%) var(--y, 50%),
+    rgb(2 7 12 / .95),rgb(2 7 12 / .87) 62%,rgb(2 7 12 / .32) 80%,transparent);
+}
+@media(max-aspect-ratio:4/3) and (min-width:737px) {
+  .passage .chapter { width:calc(47vw + 24px); }
+}
+@media(orientation:landscape) and (max-height:665px) {
+  .passage .chapter {
+    top:max(var(--scene-y, 0px),58px,calc(env(safe-area-inset-top) + 46px));
+    bottom:calc(8px + env(safe-area-inset-bottom));
+    width:calc(48vw + 24px);
+  }
+}
+@media(orientation:landscape) and (max-height:500px) {
+  .passage .chapter { top:max(var(--scene-y, 0px),calc(43px + env(safe-area-inset-top))); bottom:env(safe-area-inset-bottom); }
+  .passage .reading { padding-block:6px; }
+}
+@media(max-width:736px) and (orientation:portrait),(max-aspect-ratio:9/10) {
+  .passage .chapter, .passage .chapter:has(.caption) {
+    inset:auto calc(var(--gutter) - 8px) calc(clamp(16px, 4.2dvh, 55px) + env(safe-area-inset-bottom));
+    display:block;
+    width:auto;
+    --limit:calc(100dvh - max(95px + env(safe-area-inset-top),var(--scene-y, 0px) + clamp(16px, 4.2dvh, 55px)) - env(safe-area-inset-bottom));
+    max-height:var(--limit);
+  }
+  .passage .chapter .reading {
+    padding:8px;
+    max-height:var(--limit);
+  }
+  .passage .shade { --ry:38vh; --rx:100vw; --x:50%; --y:88%; }
+  .passage[data-hydrated='false'] .shade { background:linear-gradient(transparent 45%,#030709ba 75%,#030709e8); }
+}
+/* Match the still to the camera when the scene is loading or WebGL is unavailable. */
+@media (min-aspect-ratio: 8/5) {
+  .stage picture {
+    /* Preserve the full 1440 × 900 shot on short phones and ultrawide monitors. */
+    width: 160dvh;
+    left: auto;
+    right: max(0px, 29vw - 54dvh);
+    mask-image: linear-gradient(90deg, transparent, black 24%, black 91%, transparent);
+  }
+}
+@media (max-aspect-ratio: 4/3) {
+  /* Reserve the rock beside the exhibit when a landscape still fills a square. */
+  .stage img {
+    object-position: 81% 50%;
+  }
+}
+@media (max-aspect-ratio: 4/3) and (min-width: 737px) {
+  .passage {
+    --gutter: 5vw;
+  }
+  .mailbox {
+    min-height: 70px;
+  }
+  .mailbox > a {
+    font-size: clamp(17px, 2.5vw, 26px);
+  }
+  .story {
+    max-width: 94%;
+  }
+}
+@media (max-width: 1000px) {
+  .sliders .roomy {
+    display: none;
+  }
+  .signal-choice button {
+    font-size: 13px;
+    width: 81px;
+  }
+  .points {
+    font-size: 12px;
+  }
+  .readout {
+    font-size: 13px;
+    gap: 9px;
+  }
+  .primary {
+    font-size: 15px;
+    min-height: 48px;
+    padding-inline: 17px;
+  }
+  .external,
+  .socials a,
+  .reset {
+    font-size: 15px;
+  }
+  .copy {
+    min-width: 86px;
+  }
+}
+@media (max-height: 720px) and (orientation: landscape) {
+  .header {
+    top: 10px;
+  }
+  .story {
+    margin-top: 16px;
+    font-size: 16px;
+  }
+  .actions {
+    margin-top: 21px;
+  }
+  .tester, .sliders, .mailbox, .garden {
+    margin-top: 17px;
+  }
+  .detail .back,
+  .git-log .back {
+    margin: 0 0 6px;
+  }
+  .detail h1 {
+    font-size: 43px;
+  }
+}
+@media (max-width: 736px) and (orientation: portrait), (max-aspect-ratio: 9/10) {
+  .passage {
+    --gutter: clamp(18px, 6.3vw, 43px);
+    --inset: 13px;
+  }
+  .header {
+    top: max(12px, env(safe-area-inset-top));
+  }
+  .stage img {
+    object-position: 50% 34%;
+  }
+  h1 {
+    font-size: clamp(32px, min(9.8vw, 5.3dvh), 52px);
+  }
+  .intro h1 {
+    font-size: clamp(18px, min(5.7vw, 3dvh), 32px);
+  }
+  .detail h1,
+  .git-log h1 {
+    font-size: clamp(26px, 7.8vw, 40px);
+  }
+  .story,
+  .git-log .story {
+    margin-top: 9px;
+    font-size: clamp(16px, 3vw, 18px);
+    line-height: 1.4;
+    max-width: min(100%, 26em);
+  }
+  .actions {
+    margin-top: 15px;
+    gap: 5px 22px;
+  }
+  .detail .actions,
+  .pinball .actions,
+  .experience .actions {
+    margin-top: 12px;
+  }
+  .detail .back,
+  .git-log .back {
+    margin: 0 0 3px;
+    min-height: 36px;
+  }
+  .primary {
+    min-height: 46px;
+    font-size: 15px;
+    padding-inline: 16px;
+    gap: 9px;
+  }
+  .layers {
+    width: 20px;
+  }
+  .external,
+  .socials a,
+  .reset,
+  .back {
+    font-size: 15px;
+    gap: 6px;
+  }
+  .mailbox, .tester, .sliders, .garden-frame, .scrub {
+    margin-top: 14px;
+    width: 100%;
+  }
+  .tester {
+    padding-block: 11px 10px;
+  }
+  .readout {
+    margin-top: 9px;
+  }
+  .readout svg {
+    width: 50px;
+  }
+  .points {
+    font-size: 12px;
+    gap: 2px;
+  }
+  .signal-choice button {
+    width: 81px;
+    min-height: 34px;
+  }
+  .signal-row {
+    gap: 3px;
+  }
+  .signal-row .icon {
+    width: 36px;
+  }
+  .sliders {
+    gap: 22px;
+  }
+  .sliders label > span {
+    font-size: 15px;
+  }
+  .scrub {
+    margin: 11px 0 0;
+    font-size: 12px;
+  }
+  .mailbox {
+    min-height: 62px;
+    padding-block: 7px;
+    gap: 5px;
+  }
+  .mailbox > a {
+    font-size: clamp(17px, 5.45vw, 25px);
+  }
+  .copy {
+    height: 40px;
+    font-size: 14px;
+    min-width: 82px;
+    padding: 0 10px;
+  }
+  .copy {
+    gap: 5px;
+  }
+  .copy svg {
+    width: 16px;
+  }
+  .socials {
+    margin-top: 6px;
+    gap: 21px;
+  }
+  .parts {
+    margin-top: 9px;
+    width: 100%;
+  }
+  .parts [role='tabpanel'] {
+    font-size: clamp(16px, min(4.28vw, 2.3dvh), 20px);
+    min-height: 4.28em;
+  }
+  .detail .parts .story {
+    margin-top: 11px;
+  }
+  .detail .sliders {
+    margin-top: 13px;
+  }
+  .part-tabs button {
+    font-size: 15px;
+    min-height: 40px;
+  }
+  .turntable {
+    inset: var(--scene-y, 63px) 0 auto;
+    height: calc(var(--content-y, 45vh) - var(--scene-y, 63px));
+  }
+  .pin {
+    --reach: 19px;
+  }
+  .pin span {
+    font-size: 10px;
+    padding: 3px 6px;
+    letter-spacing: 0;
+  }
+  .months {
+    margin-bottom: 6px;
+    font-size: 11px;
+  }
+  .garden-frame {
+    margin-top: 13px;
+  }
+  .mailbox .copy {
+    flex-shrink: 0;
+  }
+  .scrub {
+    gap: 6px;
+  }
+  .stage picture {
+    --start: var(--scene-y, 58px);
+    top: var(--start);
+    bottom: auto;
+    height: max(135px, calc(var(--content-y, 51dvh) - var(--start)));
+  }
+  .stage picture img {
+    width: 100%;
+    /* Keep the straw brim on the rock at the edge of tall screens. */
+    height: min(205vw, max(180%, calc(100% + 126px)));
+    top: 50%;
+    transform: translateY(-50%);
+    object-fit: cover;
+    /* The top of the compass sits 29% of the way down the portrait still. */
+    object-position: 50% 32%;
+  }
+  [data-stage='experience'] .stage picture img {
+    /* The outside card extends farther right than the other keepsakes. */
+    max-height: 181vw;
+  }
+  [data-stage='experience'][data-collection='true'] .stage picture img {
+    /* The lowest shelf sits 71% down the close-up, below the poster row. */
+    height: 170%;
+    object-position: 50% 69%;
+  }
+  [data-hydrated='false'][data-stage='about'] {
+    --content-y: calc(100dvh - 288px);
+  }
+  [data-hydrated='false'][data-stage='contact'] {
+    --content-y: calc(100dvh - 342px);
+  }
+  [data-hydrated='false'][data-stage='experience'] {
+    --content-y: calc(100dvh - 350px);
+  }
+  [data-hydrated='false'][data-stage='pinball'] {
+    --content-y: calc(100dvh - 265px);
+  }
+}
+@media (max-width: 365px) {
+  .primary {
+    min-height: 43px;
+    padding-inline: 11px;
+    font-size: 14px;
+    gap: 7px;
+  }
+  .actions {
+    gap: 5px 16px;
+  }
+  .external,
+  .socials a {
+    font-size: 14px;
+  }
+  .readout {
+    font-size: 12px;
+    gap: 7px;
+  }
+  .readout svg {
+    width: 42px;
+  }
+  .signal-choice button {
+    width: 70px;
+    font-size: 12px;
+  }
+  .points {
+    font-size: 10px;
+  }
+  .socials {
+    gap: 15px;
+  }
+  .socials svg {
+    height: 16px;
+    width: 16px;
+  }
+  .copy {
+    min-width: 74px;
+    padding-inline: 7px;
+  }
+}
+@media (max-height: 755px) and (orientation: portrait) {
+  [data-hydrated='false'][data-stage='experience'] {
+    --content-y: calc(100dvh - 404px);
+  }
+  [data-hydrated='false'][data-stage='about'],
+  [data-hydrated='false'][data-stage='pinball'] {
+    --content-y: calc(100dvh - 284px);
+  }
+  [data-hydrated='false'][data-stage='contact'] {
+    --content-y: calc(100dvh - 338px);
+  }
+  .story,
+  .detail .story,
+  .pinball .story,
+  .git-log .story {
+    font-size: 15px;
+    line-height: 1.34;
+    margin-top: 9px;
+  }
+  .actions,
+  .detail .actions,
+  .pinball .actions,
+  .experience .actions {
+    margin-top: 10px;
+  }
+  .tester, .sliders, .mailbox {
+    margin-top: 10px;
+  }
+  .sliders input {
+    height: 29px;
+  }
+  .detail .parts .story {
+    margin-top: 9px;
+  }
+  .detail .parts [role='tabpanel'] {
+    font-size: 15px;
+    min-height: 4.04em;
+  }
+  .detail .part-tabs button {
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .parts {
+    margin-top: 7px;
+  }
+  .detail .sliders {
+    margin-top: 8px;
+  }
+  .pin span {
+    font-size: 9px;
+  }
+  .mailbox > a {
+    font-size: clamp(16px, 5.16vw, 20px);
+  }
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .passage {
+    --gutter: 4vw;
+  }
+  .header {
+    top: 5px;
+  }
+  .nav > a {
+    min-height: 38px;
+  }
+  h1 {
+    font-size: clamp(28px, min(5.8vw, 9vh), 44px);
+  }
+  .intro h1 {
+    font-size: clamp(17px, min(3.3vw, 6vh), 26px);
+  }
+  .story,
+  .pinball .story,
+  .detail .story,
+  .git-log .story {
+    font-size: 14px;
+    margin-top: 8px;
+    line-height: 1.34;
+  }
+  .actions,
+  .detail .actions,
+  .experience .actions,
+  .pinball .actions {
+    margin-top: 10px;
+  }
+  .primary {
+    font-size: 14px;
+    padding-inline: 13px;
+    min-height: 40px;
+  }
+  .mailbox, .tester, .sliders, .garden-frame {
+    min-height: auto;
+    margin-top: 9px;
+    padding-block: 0;
+  }
+  .mailbox > a {
+    font-size: 18px;
+  }
+  .copy {
+    font-size: 13px;
+    height: 33px;
+  }
+  .socials {
+    margin-top: 0;
+  }
+  .points {
+    font-size: 10px;
+  }
+  .signal-choice button {
+    min-height: 28px;
+  }
+  .readout {
+    margin: 0;
+    padding-bottom: 4px;
+  }
+  .signal-row .icon {
+    height: 39px;
+  }
+}
+/* Reserve the gap between the inspector's controls and the projected part label. */
+@media (min-width: 1000px) and (min-height: 666px) and (min-aspect-ratio: 9/10) {
+  .detail {
+    max-width: 468px;
+  }
+}
+@media (min-width: 1121px) and (max-width: 1350px) {
+  .pin {
+    --reach: 31px;
+  }
+  .pin span {
+    font-size: 11px;
+    padding: 5px 8px;
+  }
+}
+@media (max-width: 1120px) and (orientation: landscape) {
+  .pin {
+    --reach: 26px;
+  }
+  .pin span {
+    font-size: 10px;
+    padding: 4px 7px;
+  }
+  .part-tabs button {
+    font-size: 14px;
+  }
+}
+@media (max-width: 600px) and (orientation: landscape) {
+  .nav > a {
+    padding-inline: 3px;
+  }
+}
+@media (max-width: 350px) {
+  .contact .mailbox > a {
+    font-size: 16px;
+  }
+  .copy {
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .copy svg {
+    width: 15px;
+  }
+  .actions .external,
+  .socials a {
+    font-size: 13px;
+  }
+  .primary {
+    font-size: 13.5px;
+    padding-inline: 10px;
+  }
+  .scrub {
+    font-size: 11px;
+    gap: 2px;
+  }
+}
+/* Preserve the entire interactive surface when the usable height is shorter than a phone. */
+@media (orientation: landscape) and (max-height: 665px), (orientation: portrait) and (max-height: 629px) {
+  .detail,
+  .git-log {
+    display: grid;
+    grid-template-columns: 36px minmax(0, 1fr);
+    grid-auto-rows: auto;
+    align-items: center;
+    width: 100%;
+  }
+  .detail > *,
+  .git-log > * {
+    grid-column: 1/-1;
+  }
+  .detail .back,
+  .git-log .back {
+    grid-column: 1;
+    grid-row: 1;
+    min-height: 35px;
+    justify-content: flex-start;
+    margin: 0;
+  }
+  .detail .back span,
+  .git-log .back span,
+  .sliders .roomy {
+    display: none;
+  }
+  .detail h1,
+  .git-log h1 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: clamp(23px, 4.45vw, 35px);
+    max-width: none;
+  }
+  .detail .parts {
+    margin-top: 8px;
+    width: 100%;
+  }
+  .detail .parts [role='tabpanel'] {
+    min-height: 4em;
+    font-size: 14px;
+  }
+  .detail .parts .story {
+    font-size: 14px;
+    line-height: 1.33;
+    margin-top: 8px;
+    max-width: 100%;
+  }
+  .part-tabs button {
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .detail .sliders {
+    width: 100%;
+    margin-top: 7px;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .sliders label > span,
+  .sliders output {
+    font-size: 13px;
+    gap: 6px;
+  }
+  .sliders label > span svg {
+    width: 16px;
+  }
+  .sliders input {
+    height: 29px;
+  }
+  .detail .actions,
+  .experience .actions {
+    margin-top: 6px;
+  }
+  .detail .actions > *,
+  .experience .actions > *,
+  .git-log .external {
+    min-height: 32px;
+    font-size: 14px;
+  }
+  .git-log .story {
+    font-size: 14px;
+    max-width: 100%;
+    margin-top: 5px;
+  }
+  .git-log .months {
+    margin-bottom: 4px;
+    font-size: 11px;
+  }
+  .git-log .garden-frame {
+    margin-top: 8px;
+    width: 100%;
+  }
+  .garden {
+    gap: 2px;
+  }
+  .git-log .scrub {
+    font-size: 12px;
+    width: 100%;
+    margin: 8px 0 0;
+  }
+  .git-log .scrub input {
+    height: 29px;
+  }
+  .turntable {
+    left: 54vw;
+  }
+}
+@media (orientation: portrait) and (max-height: 629px) {
+  .turntable {
+    left: 0;
+  }
+  .detail h1,
+  .git-log h1 {
+    font-size: clamp(24px, 7.65vw, 36px);
+  }
+  .detail .sliders {
+    gap: 14px;
+  }
+  .experience h1 {
+    font-size: 32px;
+  }
+  .tester {
+    padding-block: 7px;
+  }
+  .mailbox .copy {
+    height: 36px;
+  }
+  .scrub {
+    gap: 0;
+  }
+}
+@media (max-width: 364px), (orientation: portrait) and (max-height: 629px) {
+  .detail .sliders label > span svg {display:none;}
+}
+@media (orientation: landscape) and (max-height: 550px) {
+  .passage {
+    --gutter: max(4vw, env(safe-area-inset-left));
+    --inset: max(3vw, env(safe-area-inset-left));
+  }
+  .experience h1 {
+    font-size: clamp(26px, 8.6vh, 40px);
+  }
+  /* A short landscape screen has space for the notes beside the selected role.
+     Use all of that width for the three summaries until the reader opens one. */
+
+  .experience .actions > * {
+    min-height: 29px;
+    margin: 0;
+    font-size: 13px;
+  }
+  .experience .actions {
+    margin-top: 3px;
+  }
+  .detail .sliders {
+    gap: 20px;
+  }
+  .git-log > .story {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .git-log .external {
+    justify-self: start;
+  }
+  .socials {
+    gap: 14px;
+  }
+  .socials a,
+  .external,
+  .reset {
+    font-size: 14px;
+    gap: 5px;
+  }
+  .pin {
+    --reach: 18px;
+  }
+  .pin span {
+    font-size: 9px;
+    padding: 3px 5px;
+  }
+  .mailbox {
+    min-height: 42px;
+  }
+  .contact .story,
+  .pinball .story {
+    max-width: 31em;
+  }
+  .actions {
+    gap: 6px 19px;
+  }
+}
+@media (orientation: landscape) and (max-height: 375px), (orientation: landscape) and (max-width: 690px) {
+  .nav > a {
+    min-height: 35px;
+  }
+  .detail h1,
+  .git-log h1 {
+    font-size: clamp(22px, 4.1vw, 28px);
+  }
+  .story,
+  .pinball .story,
+  .detail .parts .story,
+  .contact .story {
+    font-size: 13px;
+    line-height: 1.25;
+    margin-top: 5px;
+  }
+  .detail .parts {
+    margin-top: 2px;
+  }
+  .detail .part-tabs button {
+    min-height: 29px;
+    font-size: 13px;
+  }
+  .detail .parts [role='tabpanel'] {
+    min-height: 3.78em;
+    font-size: 13px;
+  }
+  .sliders label > span svg,
+  .pin span,
+  .pin b {
+    display: none;
+  }
+  .sliders input {
+    height: 26px;
+  }
+  .detail .actions,
+  .detail .sliders {
+    margin-top: 3px;
+  }
+  .detail .actions > *,
+  .actions .external {
+    font-size: 13px;
+    min-height: 30px;
+  }
+  .git-log .months {
+    display: none;
+  }
+  .git-log .external {
+    min-height: 27px;
+    font-size: 13px;
+  }
+  .git-log .scrub {
+    margin-top: 4px;
+    font-size: 11.5px;
+  }
+  .git-log .scrub input {
+    height: 25px;
+  }
+  .pinball h1,
+  .contact h1 {
+    font-size: clamp(28px, 8.76vh, 33px);
+  }
+  .pinball .tester {
+    margin-top: 7px;
+    width: 100%;
+  }
+  .primary {
+    font-size: 13px;
+    min-height: 35px;
+    gap: 8px;
+    padding-inline: 10px;
+  }
+  .actions,
+  .pinball .actions {
+    margin-top: 7px;
+    gap: 5px 15px;
+  }
+  .readout {
+    font-size: 12px;
+    line-height: 1.17;
+    gap: 8px;
+  }
+  .signal-choice button {
+    width: 70px;
+    font-size: 12px;
+    min-height: 26px;
+  }
+  .readout svg {
+    width: 42px;
+  }
+  .signal-row .icon {
+    width: 32px;
+    height: 35px;
+  }
+  .signal-row {
+    gap: 5px;
+  }
+  .mailbox > a {
+    font-size: 16px;
+  }
+  .mailbox .copy {
+    min-width: 72px;
+    padding: 0 7px;
+  }
+  .socials a {
+    font-size: 13px;
+    min-height: 35px;
+  }
+  .socials svg {
+    width: 15px;
+  }
+  .contact .feedback {
+    font-size: 12px;
+    line-height: 1.17;
+  }
+}
+@media (orientation: landscape) and (max-height: 340px) {
+  .git-log .garden-frame {
+    margin-top: 2px;
+  }
+  .git-log .scrub {
+    margin-top: 3px;
+  }
+  .git-log > .external {
+    min-height: 26px;
+  }
+  .git-log .back {
+    min-height: 30px;
+  }
+}
+@media (orientation: landscape) and (min-height: 551px) and (max-height: 603px) {
+  .mailbox, .tester {
+    margin-top: 13px;
+  }
+  .story,
+  .pinball .story {
+    font-size: 15px;
+  }
+  .contact .actions,
+  .experience .actions,
+  .pinball .actions {
+    margin-top: 7px;
+  }
+}
+@media (min-width: 738px) and (max-width: 960px) and (min-aspect-ratio: 9/10) and (min-height: 601px) {
+  .detail h1,
+  .git-log h1 {
+    font-size: clamp(36px, 5.1vw, 49px);
+  }
+  .actions {
+    gap: 5px 17px;
+  }
+  .part-tabs button {
+    font-size: 14px;
+  }
+  .sliders input {
+    height: 33px;
+  }
+  .points {
+    font-size: 11px;
+  }
+  .signal-row {
+    gap: 6px;
+  }
+  .signal-choice button {
+    width: 75px;
+  }
+  .mailbox > a {
+    font-size: 2.25vw;
+  }
+  .copy {
+    min-width: 77px;
+    padding-inline: 8px;
+    font-size: 14px;
+  }
+  .socials {
+    gap: 14px;
+  }
+}
+@media (max-width: 736px) and (orientation: landscape) and (min-height: 551px) {
+  .passage {
+    --gutter: 3vw;
+    --inset: 2vw;
+  }
+  .actions {
+    gap: 5px 14px;
+  }
+  .primary {
+    font-size: 13px;
+    padding-inline: 12px;
+    gap: 8px;
+  }
+  .external,
+  .socials a,
+  .reset {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .signal-choice button {
+    width: 68px;
+    font-size: 12px;
+  }
+  .signal-row {
+    gap: 4px;
+  }
+  .points {
+    font-size: 10px;
+  }
+  .socials {
+    gap: 11px;
+  }
+  .mailbox > a {
+    font-size: 16px;
+  }
+  .mailbox {
+    min-height: 65px;
+  }
+  .copy {
+    font-size: 13px;
+    min-width: 73px;
+    padding-inline: 6px;
+  }
+}
+.pin[data-tight='true'] b,
+.pin[data-tight='true'] span {
+  display: none;
+}
+[data-still='true'] *,
+[data-still='true'] *:before,
+[data-still='true'] *:after {
+  animation: none !important;
+  transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+.nav .motion-switch:focus-visible {
+  outline-offset: -2px;
+  border-radius: 5px;
+}
+@media (prefers-contrast: more) and (forced-colors: none) {
+  :root {
+    --body-ink: white;
+    --mute: #f0f8ff;
+    --paper: white;
+    --amber: #ffda92;
+    --rule: #a1bad0;
+  }
+  .reading,
+  .nav {
+    background: #040c19;
+    border-radius: 8px;
+  }
+  .nav {
+    border-radius: 999px;
+  }
+  .external,
+  .mailbox a {
+    text-decoration: underline;
+    text-underline-offset: 0.17em;
+  }
+}
+@media (forced-colors: active) {
+  /* Keep the thing being inspected visible. The text and every control
+     sit on the visitor's own system colors, independent of the canvas. */
+  .stage,
+  .shade,
+  .passage:before {
+    forced-color-adjust: none;
+  }
+  .passage,
+  .reading,
+  .nav,
+  .motion-switch,
+  .pin span {
+    color: CanvasText;
+    background: Canvas;
+  }
+  .reading,
+  .motion-switch {
+    border-radius: 6px;
+  }
+  .nav > a,
+  .nav .motion-switch {
+    border-radius: 4px;
+  }
+  .nav [aria-current],
+  .garden button[aria-pressed='true'],
+  .signal-choice [aria-pressed='true'],
+  .part-tabs [aria-selected='true'] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  :where(button:not(.motion-switch)) {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+  .nav .mark,
+  .part-tabs [aria-selected='true'],
+  .degree[aria-expanded='true'] {
+    text-decoration: underline;
+    text-underline-offset: 0.16em;
+  }
+  .signal-choice:before,
+  .part-tabs:after,
+  .garden button[data-selected='true']::before {
+    display: none;
+  }
+  .garden .level1 {
+    --activity: 20%;
+  }
+  .garden .level2 {
+    --activity: 37%;
+  }
+  .garden .level3 {
+    --activity: 54%;
+  }
+  .garden .level4 {
+    --activity: 71%;
+  }
+  /* Bar height carries the contribution level without implying a count. */
+  .garden button::after {
+    content: '';
+    display: block;
+    margin: auto;
+    width: 48%;
+    height: var(--activity, 0%);
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .readout svg,
+  .readout .bounce {
+    stroke: currentColor;
+  }
+  .pin b,
+  .pin i {
+    forced-color-adjust: none;
+    background: CanvasText;
+    box-shadow: none;
+  }
+  .pin i {
+    background: Highlight;
+    outline: 2px solid Canvas;
+  }
+  .pin b {
+    outline: 1px solid Canvas;
+  }
+  .pin span {
+    outline: 1px solid CanvasText;
+  }
+  .passage input[type='range'] {
+    --fill: CanvasText;
+    background: transparent;
+  }
+  input[type='range']::-webkit-slider-runnable-track {
+    border-top: 2px solid CanvasText;
+  }
+  input[type='range']::-moz-range-track {
+    border-top: 2px solid CanvasText;
+  }
+  .passage .nav > :is(a, button):hover,
+  .passage :is(a, button):focus-visible {
+    text-decoration: underline;
+  }
+  .passage :is(a, button, input, [role='tabpanel'], h1):focus-visible,
+  .passage .reading:focus-visible h1 {
+    outline: 3px double CanvasText;
+    outline-offset: 2px;
+  }
+  .passage .nav a:focus-visible,
+  .passage .nav .motion-switch:focus-visible {
+    outline-offset: -3px;
+  }
+  .passage input[type='range']:focus-visible {
+    outline-offset: -1px;
+  }
+}
+
+/* The posted collection shares the existing row of text actions. */
+[data-stage='experience'][data-over-desk] { cursor: pointer; }
+.case-button[aria-pressed='true'],
+[data-over-desk='case'] .case-button,
+[data-over-desk='activity'] .activity-button {
+  color: var(--amber);
+}
+.case-button[aria-pressed='true']::after { scale: 1 1; }
+@media(max-width: 969px) {
+  .experience .activity-long { display: none; }
+  .experience .actions { column-gap: clamp(12px, 4vw, 20px); }
+  .experience .actions > .external { gap: 5px; white-space: nowrap; }
+}
+@media(max-width: 357px), (max-width: 735px) and (orientation:landscape) {
+  .experience .actions { column-gap: 12px; }
+  .experience .actions > .external { font-size: 13px; gap: 4px; }
+  .experience .actions a.external svg { display: none; }
+}
+
+/* Keep the entire right wall in the still when the viewport is nearly square. */
+@media (orientation: landscape), (min-width:737px) and (aspect-ratio > 9/10) {
+  [data-stage='experience'] .stage picture {
+    width: min(100vw, 160dvh);
+    height: min(100dvh, 62.5vw);
+    left: auto;
+    right: max(0px, 29vw - 54dvh);
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    mask-image: linear-gradient(180deg,transparent,black 9%,black 91%,transparent);
+  }
+  [data-stage='experience'] .stage picture img { object-position: right center; }
+}
+
+/* Keep short captions over the stone. Full tools get their own measured frame. */
+.passage .reading .caption {
+  display:flex;
+  flex-direction:column;
+  align-items:flex-start;
+  gap:0;
+  width:100%;
+  color:var(--paper);
+  text-shadow:0 1px 4px #000a;
+}
+.caption > .water-title {
+  font:670 clamp(36px,min(3.8vw,6.2vh),60px)/1.15 var(--font-display);
+  letter-spacing:-.032em;
+  overflow-wrap:anywhere;
+  width:max-content;
+  max-width:100%;
+  padding:0;
+  margin:0;
+  user-select:text;
+  text-shadow:0 2px 8px #020506aa;
+}
+.intro.caption > .water-title {
+  font:400 clamp(16px,min(2.62vw,3.8vh),32px)/1.35 var(--font-pixel),monospace;
+  letter-spacing:-.04em;
+}
+.passage .caption.appear > .water-title { animation:none; }
+/* The leading edge picks up the light of this chamber. The last line of
+   pixels catches the cooler bounce from the water below. */
+@media (forced-colors:none) and (prefers-contrast:no-preference) {
+  .passage { --glint:#a7e6ff; --edge-light:#3b8197; }
+  [data-stage='pinball'] { --glint:#c1dcff; --edge-light:#566e9c; }
+  [data-stage='experience'] { --glint:#a0f2e3; --edge-light:#34766e; }
+  [data-stage='contact'] { --glint:#ffe1ab; --edge-light:#ac6337; }
+  @supports (background-clip:text) {
+    .caption > .water-title {
+      color:transparent;
+      background:linear-gradient(175deg,#fffef1 28%,var(--ice) 64%,var(--glint) 80%,#fffef1 94%);
+      background-clip:text;
+      text-shadow:none;
+      filter:drop-shadow(0 1px var(--edge-light)) drop-shadow(0 2px 6px #020506c9);
+    }
+    .contact.caption > .water-title {
+      --ice:#fff4dc;
+    }
+  }
+}
+@media (prefers-reduced-motion:no-preference) and (forced-colors:none) and (prefers-contrast:no-preference) {
+  /* Keep the native text edges on small letters. A cool lower highlight
+     and a little reflected light on each line read at 13px as well as 24px. */
+  .passage {
+    --pool-rim:#417b91;
+    --pool-light:#b2eaff;
+  }
+  .passage[data-stage='experience'] { --pool-rim:#236e68; --pool-light:#b9efe5; }
+  .passage[data-stage='contact'] { --pool-rim:#96512a; --pool-light:#ffdfb6; }
+  .passage[data-ready='ready'][data-still='false'] :is(.nav a,.external,.role,.story,.mailbox a,.copy,.git-log dd,.detail h1,.play-table h2) {
+    text-shadow:0 .7px color-mix(in srgb,var(--pool-rim) 78%,transparent),0 2px 4px #010a17b0;
+  }
+  .passage[data-ready='ready'][data-still='false'] .primary {
+    text-shadow:0 .8px #fff1c78a;
+  }
+  @supports ((background-clip:text) and (height:1lh) and (color:color-mix(in srgb,red,blue))) {
+    .passage[data-ready='ready'][data-still='false'] :is(.caption p.story,.caption p.role,.mailbox a>span,.detail h1,.detail .story,.git-log h1):not([data-wet]:not([data-wet='parted'])):not([data-wet] *) {
+      --rim:var(--pool-light);
+      background-image:linear-gradient(179deg,
+        color-mix(in srgb,currentColor 52%,white) 21%,currentColor 40%,
+        color-mix(in srgb,currentColor 22%,var(--rim)) 61%,
+        color-mix(in srgb,currentColor 58%,white) 71%,var(--rim) 86%);
+      background-size:100% 1lh;
+      background-clip:text;
+      -webkit-text-fill-color:transparent;
+      text-shadow:none;
+      filter:drop-shadow(0 1px var(--pool-rim)) drop-shadow(0 2px 3px #010a17a8);
+    }
+    .caption .story:not([data-wet]) a:is(:hover,:focus-visible) {
+      -webkit-text-fill-color:var(--amber);
+    }
+    .passage[data-ready='ready'][data-still='false'] :is(.caption p.role,.mailbox a>span) {
+      --rim:#ffe3a5;
+      --pool-rim:#975122;
+    }
+    .passage ::selection { -webkit-text-fill-color:#061525; }
+  }
+  /* Only unpainted runs opt in. Icons, focus rings, button faces and all
+     hit targets remain native, including during a fast route reversal. */
+  html[data-water-start] [data-ready='starting'][data-still='false'] :is(.caption,.nav a):not(:focus-visible),
+  .passage[data-ready='ready'][data-still='false'] [data-wet]:not([data-wet='parted']) {
+    -webkit-text-fill-color:transparent;
+    text-shadow:none !important;
+  }
+  html[data-water-start] [data-ready='starting'][data-still='false'] .caption *,
+  [data-wet]:not([data-wet='parted']) a, a[data-wet] {
+    text-decoration-color:transparent !important;
+    text-shadow:none !important;
+  }
+  .passage[data-ready='ready'][data-still='false'] :is(.appear > *, .pinball .tester:not([hidden]), .pin span) {
+    animation:none;
+  }
+  .passage [data-wet='parted'] {
+    mask:linear-gradient(#000 0 0), linear-gradient(#000 0 0) var(--cut) no-repeat;
+    mask-composite:exclude;
+  }
+  html[data-water-start] [data-ready='starting'] .caption :is(.actions,.mailbox,.socials):not(:focus-within),
+  .passage [data-wet='waiting']:not(:focus-within) {
+    opacity:0;
+  }
+  .passage .caption :is(.actions,.socials,.mailbox) [data-wet='forming'] {
+    animation:arrive-in-water .16s ease-out;
+  }
+  @keyframes arrive-in-water { from { opacity:0; } to { opacity:1; } }
+  [data-wet]::selection, [data-wet] *::selection { color:#071825; -webkit-text-fill-color:#071825; }
+  html[data-water-start] [data-ready='starting'][data-still='false'] .water-title {
+    opacity:0;
+  }
+  [data-ready='ready'][data-still='false'] .water-title[data-flow] { opacity:0; }
+  .caption > .water-title[data-surface] {
+    color:transparent;
+    text-shadow:none;
+    background:none;
+    filter:none;
+  }
+  .water-title::selection { background:#ffcd7a; color:#071825; -webkit-text-fill-color:#071825; }
+  .passage[data-still='false']:has(.water-title[data-surface]) .shade { opacity:0; }
+  .reading:focus-visible:has(.water-title[data-flow]) {
+    outline:2px solid var(--amber);
+    outline-offset:-3px;
+  }
+}
+.passage :is(.caption .story,.role,.detail .story) { user-select:text; }
+.water-ink {
+  position:fixed; inset:0; width:100%; height:100%;
+  z-index:80; pointer-events:none; user-select:none;
+}
+.water-ink[hidden] { display:none; }
+.caption .role {
+  font:600 clamp(13px,1.09vw,16px)/1.36 var(--font-body);
+  color:var(--amber);
+  margin:6px 0 0;
+}
+.passage .caption .story {
+  font:445 clamp(16px,1.22vw,18px)/1.45 var(--font-body);
+  letter-spacing:0;
+  color:#f4f7f7;
+  text-wrap:balance;
+  max-width:min(100%,24em);
+  margin:10px 0 0;
+}
+.caption :is(.role,.story) a {
+  white-space:nowrap;
+  text-decoration:underline;
+  text-decoration-color:#ffcf81ad;
+  text-underline-offset:3px;
+  font-weight:570;
+}
+.caption .story a:hover { color:var(--amber); }
+.caption .story a:focus-visible { outline-offset:1px; }
+.caption .role a:hover { color:var(--paper); }
+.caption .credentials { width:100%; }
+.work-line { display:flex; flex-wrap:wrap; align-items:center; gap:0 .3em; }
+.work-line .internship {
+  display:inline-flex; align-items:center; gap:4px; font:inherit;
+  color:inherit; letter-spacing:inherit;
+}
+.work-line :is(a,button) { min-height:24px; margin-block:-3px; display:inline-flex; align-items:center; }
+.work-line :is(a,button):focus-visible { outline-offset:1px; }
+.work-line .internship:is(:hover,[aria-pressed='true']) { color:var(--paper); }
+@container(max-width:306px) {
+  .work-line { font-size:12px; gap:0 3px; }
+  .work-line .internship { gap:2px; }
+  .work-line .internship svg { width:12px; }
+}
+.passage .caption .credentials .story { margin-top:5px; }
+.passage .caption .credentials .role { margin-top:2px; }
+.passage .caption:is(.experience,.intro) { container-type:inline-size; }
+@container (max-width:399px) {
+  .passage .intro.caption .actions, .passage .experience.caption .actions { column-gap:14px; }
+  .activity-long { display:none; }
+}
+@container (max-width:336px) {
+  .cabinet-long { display:none; }
+}
+@container (max-width:308px) {
+  .passage .intro.caption .actions, .passage .experience.caption .actions { column-gap:10px; }
+  .passage .intro.caption .actions > * { font-size:13px; }
+  .passage .intro.caption .actions .primary { padding-inline:9px; }
+}
+@container (max-width:275px) {
+  .passage .intro.caption .actions .external svg, .experience .actions .external svg { display:none; }
+}
+.passage .caption .actions {
+  display:flex;
+  justify-content:flex-start;
+  align-items:center;
+  flex-wrap:wrap;
+  padding:0;
+  margin-top:12px;
+  gap:0 clamp(14px,1.65vw,24px);
+}
+.passage .caption .actions > * {
+  display:inline-flex;
+  min-height:44px;
+  align-items:center;
+  max-width:100%;
+  white-space:normal;
+  font:580 15px/1.25 var(--technical);
+  gap:6px;
+  margin:0;
+}
+.passage .caption .actions .primary {
+  text-shadow:none;
+  background:var(--amber);
+  border:1px solid #ffdc9e;
+  padding-inline:14px;
+  border-radius:6px;
+  font-weight:650;
+  box-shadow:0 2px 0 #965423,0 4px 9px #10090377;
+}
+.passage .caption .actions .primary:hover { background:#ffdc9e; }
+.passage .caption .actions .try-switch { color:var(--mute); gap:4px; }
+.passage .caption .actions .try-switch:is(:hover,[aria-expanded='true']),
+.caption .degree[aria-expanded='true'],
+.caption .biography[aria-pressed='true'] { color:var(--amber); }
+.caption .internship[aria-pressed='true'] svg,
+.caption .biography[aria-pressed='true'] svg,
+.caption :is(.degree,.try-switch)[aria-expanded='true'] svg {
+  --intent:rotate(45deg) scale(1.12);
+  transform:rotate(45deg);
+}
+.passage .caption .mailbox {
+  padding:0;
+  border:0;
+  margin:12px 0 0;
+  width:fit-content;
+  max-width:100%;
+  flex-wrap:wrap;
+  min-height:44px;
+  gap:12px;
+}
+.passage .caption .mailbox a {
+  max-width:100%;
+  overflow-wrap:anywhere;
+  display:inline-block;
+  padding-block:max(0px,calc(22px - .5lh));
+  font:620 clamp(18px,1.65vw,24px)/1.25 var(--font-display);
+  letter-spacing:-.02em;
+  min-height:44px;
+  color:var(--amber);
+}
+.passage .caption .copy {
+  min-width:42px;
+  height:42px;
+  background:transparent;
+  color:var(--paper);
+  padding:0 7px;
+  font-size:14px;
+  border:1px solid #eefbff47;
+  font-weight:560;
+}
+.passage .caption .mailbox[data-state='copied'] button { color:var(--mint); }
+.passage .caption .copy:hover { border-color:var(--amber); }
+@media (orientation:landscape) and (max-width:780px) {
+  .detail .sliders { column-gap:16px; }
+  .detail .sliders label > span { gap:4px; font-size:13px; }
+  .detail .sliders label output { font-size:12px; }
+}
+.passage .caption .socials { margin:1px 0 0; gap:0 20px; flex-wrap:wrap; }
+.passage .caption .socials a { font:550 15px/1.1 var(--technical); min-height:40px; }
+.passage[data-hydrated='false'] .caption :is(.enhanced-only, .actions button, .copy) {display:none;}
+@media (min-width:970px) and (max-width:1080px) {
+  .caption .activity-long { display:none; }
+}
+@media (max-width:970px), (max-height:670px) {
+  .passage .caption .story { font-size:15px; margin-top:7px; line-height:1.4; }
+  .passage .caption .actions { gap:0 14px; margin-top:10px; }
+  .passage .caption .actions > * { font-size:14px; gap:5px; }
+  .passage .caption .socials a { font-size:14px; }
+  .passage .caption .actions .primary { padding-inline:11px; }
+  .passage .caption .mailbox { margin-top:6px; gap:8px; }
+}
+@media (max-width:736px) and (orientation:portrait), (max-aspect-ratio:9/10) {
+  .caption > .water-title { font-size:clamp(32px,8.9vw,48px); }
+  .intro.caption > .water-title { font-size:clamp(18px,6.2vw,30px); }
+  .passage .caption .story { max-width:30em; font-size:clamp(15px,4.1vw,17px); }
+  .passage .caption .actions { gap:0 clamp(12px,4vw,21px); }
+  .passage .caption .socials { gap:18px; }
+}
+@media(max-width:365px), (orientation:landscape) and (max-width:750px) {
+  .passage .caption .actions { gap:0 12px; }
+  .passage .caption .actions > * { font-size:13px; gap:4px; }
+  .passage .caption .actions .primary { padding-inline:9px; }
+  .pinball .actions .external svg, .passage .caption .degree svg { display:none; }
+  .passage .caption .mailbox { gap:6px; }
+  .passage .caption .copy { min-width:40px; }
+  .passage .caption .copy span { position:absolute; clip-path:inset(50%); width:1px; height:1px; overflow:hidden; }
+}
+@media (orientation:landscape) and (max-height:550px), (orientation:portrait) and (max-height:630px) {
+  .caption > .water-title { font-size:clamp(26px,7.8dvh,36px); }
+  .intro.caption > .water-title { font-size:clamp(15px, min(3.2vw,5.2dvh),24px); }
+  .caption .role { font-size:12px; margin-top:2px; }
+  .passage .caption .story { font-size:14px; line-height:1.33; margin-top:5px; }
+  .passage .caption .actions { margin-top:8px; }
+  .passage .caption .actions > *, .passage .caption .socials a { min-height:36px; }
+  .passage .caption .mailbox { margin-top:3px; min-height:37px; }
+  .passage .caption .mailbox > * { min-height:36px; height:auto; }
+  .passage .caption .mailbox a { padding-block:max(0px,calc(18px - .5lh)); }
+}
+@media (orientation:portrait) and (max-height:630px) {
+  .passage .intro.caption > .water-title { font-size:clamp(18px,6.2vw,24px); }
+  .passage .chapter, .passage .chapter:has(.caption) { bottom:calc(8px + env(safe-area-inset-bottom)); }
+}
+@media (forced-colors:active) {
+  .passage .caption, .passage .caption .story, .passage .caption .actions .primary { text-shadow:none; }
+}
+/* The calendar, summary and slider use the same two edges. */
+.git-log { --cell-gap: 3px; --column: min(96%, 448px); }
+.git-log .year-stats, .git-log .garden-frame, .git-log .calendar-key,
+.git-log .scrub, .git-log .calendar-links { width: var(--column); }
+.year-stats {
+  display: grid;
+  grid-template-columns: 1.12fr 1fr max-content;
+  gap: 9px;
+  margin: 16px 0 0;
+  font-variant-numeric: tabular-nums;
+}
+.year-stats div { display: flex; flex-direction: column-reverse; gap: 3px; }
+.year-stats dt { font: 500 13px/1.2 var(--technical); color: var(--mute); }
+.year-stats dd { margin: 0; font-size: 27px; font-weight: 640; line-height: 1.05; }
+.year-stats div:first-child dd { color: #96f5b5; }
+.git-log .garden-frame {
+  display: grid;
+  grid-template-columns: 33px minmax(0,1fr);
+  grid-template-rows: auto auto;
+  row-gap: 5px;
+  margin-top: 22px;
+  --week-count: 13;
+}
+.git-log .garden-frame[data-rows='true'] { grid-template-columns: 50px minmax(0,1fr); --week-count: 7; }
+.calendar-axis, .calendar-side, .calendar-key {
+  display: grid;
+  font: 500 12px/1.15 var(--technical);
+  font-variant-numeric: tabular-nums;
+  color: var(--mute);
+  gap: var(--cell-gap);
+}
+.calendar-axis { grid-column: 2; grid-template-columns: repeat(var(--week-count),minmax(0,1fr)); text-align:center; }
+.calendar-side { grid-column: 1; grid-row: 2; grid-auto-rows: 1fr; align-items:center; }
+.git-log .garden { grid-column: 2; grid-row: 2; gap: var(--cell-gap); margin: 0; }
+.git-log .garden button { padding: 0; cursor: pointer; }
+@media (forced-colors:none) {
+  .git-log .level0 { background: #27384c; }
+  .git-log .level1 { background: #136641; }
+  .git-log .level2 { background: #199757; }
+  .git-log .level3 { background: #41d97c; }
+  .git-log .level4 { background: #a3ffac; }
+  .garden button[data-pointed='true']:not([aria-pressed='true']) { outline: 2px solid var(--paper); }
+}
+.calendar-key, .calendar-links {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: 9px;
+}
+.scale { display:flex; align-items:center; gap:3px; }
+.scale i { display:block; height:11px; width:11px; border-radius:2px; box-shadow:inset 0 0 0 1px #c8f0ff21; }
+.scale i:first-child { margin-left:4px; }
+.scale i:last-child { margin-right:4px; }
+.git-log .scrub {
+  border-top: 1px solid #34485f;
+  margin: 16px 0 0;
+  padding: 14px 0 0;
+  gap: 2px;
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+.git-log .scrub .selected-count { color: var(--paper); }
+.calendar-links { margin-top:0; gap: clamp(13px, 2.3vw, 26px); }
+.calendar-links .external { font-size: 14px; font-weight: 570; min-height: 36px; }
+.calendar-links a { margin-left:auto; gap: 4px; color:var(--mute); }
+@media (max-width: 969px), (max-height: 739px) {
+  .git-log { --column: min(100%, 496px); }
+  .git-log .year-stats { margin-top: 11px; }
+  .year-stats dd { font-size: 22px; }
+  .git-log .garden-frame { margin-top: 15px; }
+  .git-log .scrub { font-size: 14px; padding-top: 9px; margin-top: 12px; }
+  .git-log .garden button { height: 24px; }
+  .calendar-key, .calendar-side, .calendar-axis { font-size: 11.5px; }
+}
+@media (orientation:portrait) and (max-aspect-ratio:9/10) {
+  .git-log { --column: 100%; }
+}
+@media (orientation: landscape) and (max-height: 665px), (max-height: 739px) and (orientation: portrait) {
+  .git-log { --cell-gap:2px; }
+  .git-log .year-stats { margin-top:6px; }
+  .year-stats div { gap:1px; }
+  .year-stats dd { font-size: 18px; }
+  .year-stats dt { font-size: 11px; }
+  .git-log .garden-frame { margin-top: 9px; row-gap:3px; }
+  .calendar-key { margin-top: 6px; }
+  .git-log .scrub { margin-top: 7px; border:0; padding:0; font-size: 12px; gap:0; }
+  .git-log .calendar-links .external { min-height: 28px; font-size: 13px; }
+}
+@media (max-width: 370px), (orientation:landscape) and (max-width: 720px) {
+  .calendar-key,.calendar-side,.calendar-axis { font-size: 11px; }
+  .scale i { width:9px; height:9px; }
+  .scale { gap:2px; }
+  .git-log .scrub { font-size: 12px; }
+  .git-log .calendar-links { gap:12px; }
+  .git-log .calendar-links .external { font-size: 12px; }
+}
+@media (orientation:landscape) and (max-height:470px) {
+  .git-log .year-stats { display:flex; justify-content:space-between; margin-top:3px; gap:4px; }
+  .year-stats div { flex-direction:row-reverse; gap:4px; align-items:baseline; white-space:nowrap; }
+  .year-stats dd { font-size: 14px; }
+  .git-log .garden-frame { margin-top:6px; }
+  .git-log .calendar-key { margin-top:4px; }
+  .git-log .scrub { margin-top:5px; }
+}
+@media (orientation:landscape) and (max-height:359px) {
+  .git-log .back { min-height: 26px; }
+  .git-log h1 { font-size:21px; }
+  .git-log .garden-frame { margin-top: 4px; }
+  .git-log .calendar-links .external { min-height:24px; }
+  .git-log .scrub input { height:24px; }
+}
+@media (orientation:landscape) and (max-height:375px), (orientation:landscape) and (max-width:700px) {
+  .git-log .year-stats { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); }
+}
+@media (max-height:550px) and (orientation:portrait) {
+  .git-log .back { min-height: 29px; }
+  .git-log .garden-frame { margin-top:6px; }
+  .git-log .scrub { margin-top:5px; }
+}
