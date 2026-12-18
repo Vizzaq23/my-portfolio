@@ -16,8 +16,9 @@ type Props = {
  * Kept behind the hero sprite (lower z-index); sprite uses pointer-events-none so taps still hit the pipe.
  */
 export default function WarpPipeLink({ href, label, className = "" }: Props) {
+  const Anchor = href === "/contact" ? "a" : Link;
   return (
-    <Link
+    <Anchor
       href={href}
       className={`group transition hover:scale-[1.04] active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-yellow-400 ${className}`}
       aria-label={label}
@@ -28,6 +29,6 @@ export default function WarpPipeLink({ href, label, className = "" }: Props) {
           {label}
         </span>
       </span>
-    </Link>
+    </Anchor>
   );
 }

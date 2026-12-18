@@ -5,7 +5,6 @@ import ScrambleReveal from "./ScrambleReveal";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { createPortal } from "react-dom";
 import PortfolioWalk from "./PortfolioWalk";
 import { PlayerSprite, GreetingSprite } from "./HeroIdleSprite";
@@ -44,8 +43,20 @@ export default function PlayableHero() {
   const [exit, setExit] = useState<"/contact" | "/castle" | null>(null);
   useEffect(() => {
     if (!exit) return;
-    const timer = window.setTimeout(() => router.push(exit), 320);
-    return () => window.clearTimeout(timer);
+    const timer = window.setTimeout(() => {
+      // Contact is a standalone cave document. Only the castle uses the App Router.
+      if (exit === "/contact") window.location.assign(exit);
+      else router.push(exit);
+    }, 320);
+    // Back can restore the exact frame where the runner disappeared into the pipe.
+    const restorePlayer = (event: PageTransitionEvent) => {
+      if (event.persisted) setExit(null);
+    };
+    window.addEventListener("pageshow", restorePlayer);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("pageshow", restorePlayer);
+    };
   }, [exit, router]);
   const [exploring, setExploring] = useState(false);
   const [controlsTarget, setControlsTarget] = useState<HTMLElement | null>(null);
@@ -313,13 +324,13 @@ export default function PlayableHero() {
       <Platforms collected={collected.current} />
       <div className="absolute bottom-0 w-full"><Ground /></div>
       <WarpPipeLink href="/contact" label="Contact" className={`runner-obstacle ${styles.pipe}`} />
-      <Link href="/player-stats" aria-label="Player stats — about Quintin Vizza" title="View player stats" ref={player} data-exit={exit ?? undefined} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0">
+      <a href="/player-stats" aria-label="Player stats — about Quintin Vizza" title="View player stats" ref={player} data-exit={exit ?? undefined} className={`level-runner ${styles.player}`} data-pose="1" data-x="20" data-y="0">
         <PlayerSprite rigged />
         <span className={styles.greeting}><GreetingSprite /></span>
         {!playing && !exploring && !exit && <>
           <span className={styles.invite} aria-hidden="true">Pick me!</span>
         </>}
-      </Link>
+      </a>
       <div className="pointer-events-none absolute inset-0 z-[45]"><Staircase /><EndScene /></div>
       </div>
     </div>

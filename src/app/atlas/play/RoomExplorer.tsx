@@ -61,7 +61,7 @@ export default function RoomExplorer({frame}: {frame: RefObject<HTMLIFrameElemen
       </motion.article></AnimatePresence>
      </>:<div className={styles.notes}><p className={styles.intro}>I build full-stack products, data tools, and interactive systems—from production dashboards to software that powers physical hardware.</p>
       {experience.filter(e=>e.kind==='work'||e.kind==='education').map(e=><article key={e.id}><span className={styles.kicker}>{e.date}</span><h3>{e.title}</h3><strong>{e.org}</strong><p>{e.summary}</p>{e.tags&&<div className={styles.tags}>{e.tags.map(t=><span key={t}>{t}</span>)}</div>}</article>)}
-      <Link className={styles.link} href="/player-stats#about">More about me <ArrowUpRight size={17}/></Link>
+      <a className={styles.link} href="/player-stats#about">More about me <ArrowUpRight size={17}/></a>
      </div>}
     </motion.section>
    </Dialog.Content></Dialog.Portal>

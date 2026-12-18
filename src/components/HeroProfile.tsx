@@ -27,10 +27,10 @@ export default function HeroProfile() {
       <TitleCardEffects />
       <header className={card.bar}>
         <p><Gamepad2 size={25} aria-hidden="true" />Software × game systems</p>
-        <Link href="/contact">
+        <a href="/contact">
           <span aria-hidden="true" />Open to software engineering roles
           <ArrowUpRight size={16} aria-hidden="true" />
-        </Link>
+        </a>
       </header>
       <div className={`hero-profile-main ${card.identity}`}>
         <h1 aria-label="Quintin Vizza.">

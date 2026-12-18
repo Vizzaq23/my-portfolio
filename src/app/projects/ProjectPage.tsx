@@ -56,7 +56,7 @@ export default function ProjectPage({ project, role, children }: {
         <nav aria-label="After this project" className={styles.end}>
           <Link href={mapLink(id)} prefetch={false}>← Return to the map</Link>
           <a href="/resume">Résumé</a>
-          <Link href="/contact">Contact me →</Link>
+          <a href="/contact">Contact me →</a>
         </nav>
       </article>
     </div>
